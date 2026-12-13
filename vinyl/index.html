@@ -1066,6 +1066,132 @@
     .brass-keys { height: 50px; }
     .deck-dock { padding: 7px 10px; }
   }
+
+  /* ----- 手机竖屏专属适配（移动版视乐内嵌或手机直开） ----- */
+  .turntable-viewport,
+  .eyepiece-shell {
+    touch-action: none;
+  }
+
+  @media (max-width: 680px) {
+    html, body {
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #app {
+      width: 100%;
+      height: auto;
+      min-height: 100dvh;
+      padding: 8px 8px 20px;
+      gap: 10px;
+    }
+    body.embed-shiyue #app {
+      padding: 8px 8px 24px;
+    }
+    .topbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 8px 9px;
+    }
+    .disc-selector {
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      gap: 6px;
+    }
+    .disc-selector::-webkit-scrollbar { display: none; }
+    .top-actions {
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .disc-pill, .seg-btn, .action-btn {
+      min-height: 32px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: visible;
+    }
+    .plinth-stage {
+      flex: 0 0 auto;
+      overflow: hidden;
+    }
+    .turntable-viewport {
+      flex: 0 0 auto;
+      height: min(86vw, 355px);
+      min-height: 290px;
+    }
+    .stage-hud-tl {
+      top: 10px;
+      left: 12px;
+    }
+    .deck-dock {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 9px 10px;
+    }
+    .mech-controls,
+    .tools-rack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-start;
+    }
+    .mech-btn, .tool-btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+    }
+    .rpm-btn {
+      min-height: 34px;
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+    .side-column {
+      flex: 0 0 auto;
+      overflow: visible;
+      gap: 10px;
+    }
+    .scope-body {
+      grid-template-columns: 128px minmax(0, 1fr);
+      gap: 9px;
+    }
+    .eyepiece-shell {
+      width: 128px;
+      height: 128px;
+    }
+    .lab-card {
+      flex: 0 0 auto;
+      min-height: 0;
+    }
+    .lab-body {
+      overflow: visible;
+      max-height: none;
+    }
+    .exp-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .exp-btn {
+      padding: 8px 9px;
+      font-size: 11.5px;
+    }
+    .brass-keys {
+      height: 58px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1151,7 +1277,7 @@
             <span class="led"></span>落针
           </button>
           <div class="rpm-strip" id="rpmStrip">
-            <button class="rpm-btn active" data-rpm="33.333">33⅓</button>
+            <button class="rpm-btn active" data-rpm="33.333">33.3</button>
             <button class="rpm-btn" data-rpm="45">45</button>
             <button class="rpm-btn" data-rpm="78">78</button>
           </div>
@@ -4526,8 +4652,12 @@
   // =========================================================================
   // 启动初始化：瞬间压制首张母盘并唤醒 60fps 光学与物理引擎
   // =========================================================================
+  const isShiyueMobile = (new URLSearchParams(window.location.search)).get('mobile') === '1';
   if (isShiyueEmbed) {
     document.body.classList.add('embed-shiyue');
+  }
+  if (isShiyueMobile) {
+    document.body.classList.add('mobile-shiyue');
   }
   window.addEventListener('resize', resizeCanvases);
   pressMasterDisc(0);

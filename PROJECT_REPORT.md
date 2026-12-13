@@ -8,39 +8,28 @@
 
 ```mermaid
 flowchart TB
-  User["用户浏览器 (桌面 / 窄分屏 / 离线 file:// / 腾讯云静态托管)"] --> Entry["index.html<br/>《视乐》主应用容器"]
+  User["用户访问根路径 /"] --> Router{"设备自动路由<br/>(index.html 头部同步判别)"}
+  Router -- "桌面端 / ?view=desktop" --> Desktop["index.html<br/>桌面完整 7 舞台工作台（0 Canvas）"]
+  Router -- "手机端 (Android/iOS/微信/≤640px)" --> Mobile["mobile.html<br/>手机专属 4 标签触屏前端（0 Canvas）"]
 
-  subgraph Core["主应用核心模块（严格 0 Canvas）"]
-    Topbar["顶栏导航与全局控制<br/>7 舞台切换 / 素颜(X) / 3D(V) / 探针 / 指南(?) / 声音"]
-    OrchStage["第 1 舞台：表单交响厅<br/>168 radio + 72 checkbox + 36 range + 24 meter + details"]
-    SoloStages["第 2~6 舞台：五大独奏原生控件装置<br/>磁流 / 示波 / 光影 / 浮雕 / 虹膜"]
-    GuideModal["交互式 6 分页玩法指南弹层"]
-    AudioDSP["SymphonyAudioEngine<br/>SMF MIDI 解析 · 离线锁调扒谱 · 4 声部动态配器 · 实时交叉推子"]
-    PCMRenderer["renderVinylMasterPCM()<br/>纯内存 Float32Array 32.4s 极速离线压盘混音器"]
-  end
-
-  subgraph Assets["本地离线采样层 (samples/)"]
-    PianoBank["piano-bank.js + samples/piano/<br/>Salamander 大三角钢琴 22 点采样"]
-    EnsembleBank["ensemble-bank.js + 7 组目录<br/>8 套本地真乐器采样"]
+  subgraph SharedCore["双端共享核心层 (core/ + samples/)"]
+    AudioDSP["core/symphony-audio-engine.js<br/>SMF MIDI · 离线锁调扒谱 · 18 套真乐器 · renderVinylMasterPCM()"]
+    Director["core/symphony-director-pack.js<br/>4 首内置曲谱 (Never Gonna/卡农/爵士/折纸) · 演出导演"]
+    Banks["samples/piano-bank.js + ensemble-bank.js<br/>9 套本地离线采样（手机端 async 后台流式加载）"]
     CloudCDN["FluidR3_GM 云端按需扩展<br/>9 套风格化真乐器（断网自动回退）"]
   end
 
-  subgraph VinylStage["第 7 舞台：物理黑胶压盘工坊 (iframe 隔离)"]
+  subgraph VinylStage["物理黑胶压盘工坊 (iframe 隔离)"]
     Bridge["postMessage 双向总线<br/>(Transferable Float32Array Zero-Copy)"]
-    VinylApp["vinyl/index.html?embed=shiyue<br/>18 圈螺旋沟槽引擎 · 三代唱头 · 物理划痕/烤弯 · 40× 显微镜 · WAV 导出"]
+    VinylApp["vinyl/index.html<br/>?embed=shiyue（桌面双栏） / &mobile=1（手机竖屏触控搓盘）"]
   end
 
-  Entry --> Topbar
-  Entry --> OrchStage
-  Entry --> SoloStages
-  Entry --> GuideModal
-  OrchStage --> AudioDSP
-  SoloStages --> AudioDSP
-  AudioDSP --> PianoBank
-  AudioDSP --> EnsembleBank
+  Desktop --> SharedCore
+  Mobile --> SharedCore
+  AudioDSP --> Banks
   AudioDSP -.联网按需加载.-> CloudCDN
-  OrchStage --> PCMRenderer
-  PCMRenderer --> Bridge
+  Desktop --> Bridge
+  Mobile --> Bridge
   Bridge <--> VinylApp
 ```
 
@@ -50,8 +39,11 @@ flowchart TB
 
 | 路径 | 类型 | 核心职责 |
 | --- | --- | --- |
-| `index.html` | 主应用单页 | 《视乐》完整前端实现：定制 SVG 品牌徽标、7 舞台切换框架、前 6 舞台严格 `0 <canvas>` 原生表单视觉引擎、`SymphonyAudioEngine`（Web Audio DSP / SMF MIDI 解析 / 离线自动扒谱 / 18 套真实乐器管理 / 4 首内置曲目含原版《Never Gonna Give You Up》精编 / 一键默认乐器还原）、`renderVinylMasterPCM()` 离线黑胶母带混缩、与黑胶工坊 `postMessage` 桥接器及 6 分页内置指南。 |
-| `vinyl/index.html` | 嵌入/独立子应用 | 物理黑胶压盘与声学实验工坊（脱胎自《声纹凿刻仪 1924》）：支持独立双击打开，亦支持 `?embed=shiyue` 窄屏与嵌入联动模式；实现 18 圈真实振幅螺旋沟槽、三代唱头声学模型（1924 机械号角 / 1972 动磁 / 1989 激光干涉）、搓盘/倒放/惯性滑停、物理划痕跳针、热烤翘曲、灰尘绒刷、40× 暗场光学显微镜、红宝石直刻工坊与 `.wav` 导出。 |
+| `index.html` | 桌面端主入口 | 头部内置同步设备自动路由（手机 UA / 粗指针窄屏 / 微信自动无缝跳转 `mobile.html`，支持 `?view=desktop` 锁定桌面版）；承载 7 舞台桌面端原生表单交响工作台（严格 `0 <canvas>`）与 6 分页指南。 |
+| `mobile.html` | 手机端专属入口 | 面向手机竖屏单手/双拇指打造的纯原生表单前端（严格 `0 <canvas>`）：顶部状态栏（素颜 / 指南 / 声音）、底部 4 大应用导航（`交响` / `乐团` / `独奏` / `黑胶`）、触屏全览与单声部互动垫、8 键锁调触控键盘、`<details>` 物理静音声部卡、`↺ 一键默认`、5 大触控独奏台及后台异步采样加载。 |
+| `core/symphony-audio-engine.js` | 共享音频内核 | 桌面与手机双端共用：Web Audio DSP、SMF MIDI 解析、离线锁调扒谱、18 套真实乐器管理、`renderVinylMasterPCM()` 32.4s 离线黑胶母带混音器。 |
+| `core/symphony-director-pack.js` | 共享曲谱导演 | 桌面与手机双端共用：4 首内置曲谱（含完整 4,291 音符《Never Gonna Give You Up》精编）与演出动势导演引擎。 |
+| `vinyl/index.html` | 嵌入/独立黑胶工坊 | 物理黑胶压盘与声学实验工坊：新增 `@media (max-width: 680px)` 与 `?mobile=1` 竖屏自适应排版及 `touch-action: none` 防滚动误触搓盘，兼顾桌面双栏与手机竖屏；修复 Android 字体 `33.3` 显示。 |
 | `samples/piano-bank.js` | 离线音频桥接包 | Salamander Yamaha C5 大三角钢琴 22 点小三度实录采样 Base64 桥接包，支持 `file://` 双击断网零报错秒解。 |
 | `samples/ensemble-bank.js` | 离线音频桥接包 | 其余 8 套本地核心真乐器（钢弦木吉他、Rhodes 电钢、弦乐群、小提琴、大提琴、电贝斯、录音室架子鼓、爵士真刷鼓）多点采样桥接包。 |
 | `samples/<instrument>/*.mp3` | 原始音频采样 | 各本地乐器原始分音高/鼓件 MP3 采样文件，作为 HTTP 服务静态回退源。 |
@@ -98,6 +90,9 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 | `TC-S3` | 5 大独奏舞台与内置指南 | 切换 2~6 舞台各乐器选单正常切换且记忆独立；打开/关闭 6 分页指南正常；`X` 素颜与 `V` 3D 模式正常切换。 | 通过 |
 | `TC-S4` | 独立路径黑胶压盘闭环 | 切换第 7 舞台加载 `./vinyl/index.html?embed=shiyue`（无 `../contestant-2` 死链）；触发「`● 压制黑胶`」成功完成 32.4s 离线压盘并写入盘心标签（`VI · 《Never Gonna Give You Up》`）；`vinyl/index.html` 独立直开 0 报错。 | 通过 |
 | `TC-S5` | 多分辨率无溢出与无遮挡 | `1440×900`、`1280×720`、`760×900` 三个视口在交响厅与黑胶舞台均无水平/垂直意外滚动条（`ox=0, oy=0`），顶栏右侧按钮与舞台标签零重叠。 | 通过（6/6 全绿） |
+| `TC-M1` | 手机自动路由与零 Canvas 校验 | Android Mobile UA 访问根路径 `/` 自动跳转 `/mobile.html`；`?view=desktop` 锁定桌面版；`mobile.html` 严格 `0 <canvas>`、0 报错、0 404、`ox=0, oy=0`。 | 通过（退出码 0） |
+| `TC-M2` | 移动版乐团、独奏与黑胶闭环 | 移动版「乐团」改换乐器与「`↺ 一键默认`」、10 层 `<details>` 独奏虹膜、「素颜」模式及「`● 压黑胶`」加载 `./vinyl/index.html?embed=shiyue&mobile=1` 全部贯通。 | 通过 |
+| `TC-M3` | Android Studio 虚拟机实机验收 | 在 `TianBangBang_API35`（Android 15, `1080×2400`）Chrome 中打开 `http://10.0.2.2:5189/` 实测：自动跳转移动版、12 根竖屏三色 `<meter>` 齐整无裁切、4 标签切换流畅、压制《Never Gonna Give You Up》18 圈黑胶转盘与盘心标签实机渲染清晰、修复 `33.3` 字体缺字。 | 通过（实机截图逐张核验） |
 
 ---
 
@@ -116,4 +111,5 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-13 | 抽离共享音频与曲谱内核至 `core/`；新增手机专属零 Canvas 前端 `mobile.html`、根路径自动识别路由（含微信/Android/iOS/窄屏与 `?view=desktop` 互切）及 `vinyl/index.html` 竖屏触控搓盘适配；在 Android Studio 虚拟机 `TianBangBang_API35` 实机验收并修复了移动端 12 根 `<meter>` 频柱 Flex 溢出、首屏异步采样加速、黑胶去重顶栏与 Android `33.3` 缺字细节。 | `index.html`, `mobile.html`, `core/*`, `vinyl/index.html`, `README.md`, `PROJECT_REPORT.md` | 新增面向手机用户的专属前端与自动分流，确保朋友在手机上打开链接即获得原生应用级体验。 |
 | 2026-12-13 | 从 `html-arena` 抽离组建独立仓库 `shiyue`，根路径 `/` 直接提供《视乐》主程序，内嵌黑胶工坊迁移至 `vinyl/index.html` 并更新 iframe 相对路径，新增独立 `README.md`、`GUIDE.md`、`PROJECT_REPORT.md` 与 `.gitignore`，准备部署至腾讯云 EdgeOne Makers 供外部公开访问。 | `index.html`, `vinyl/index.html`, `samples/*`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md`, `.gitignore` | 满足“视乐单独建仓 + 前端部署至腾讯云供朋友访问”的交付需求。 |
