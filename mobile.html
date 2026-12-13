@@ -1947,7 +1947,7 @@
       <div class="vinyl-frame-wrap" id="m-vinyl-wrap">
         <div class="vinyl-overlay" id="m-vinyl-overlay">
           <div class="vinyl-spinner"></div>
-          <div style="font-size:14px;font-weight:700;" id="m-vinyl-ov-title">正在启动 18 圈物理黑胶工坊…</div>
+          <div style="font-size:14px;font-weight:700;" id="m-vinyl-ov-title">正在启动密纹 LP 物理黑胶工坊…</div>
           <div style="font-size:12px;color:#C9BA9E;" id="m-vinyl-ov-sub">正在铸造螺旋沟槽与三代唱头声学模型</div>
         </div>
       </div>
@@ -1996,7 +1996,7 @@
     </div>
     <div class="guide-item">
       <h4>4. 独奏乐器 &amp; 物理黑胶压盘</h4>
-      <p>「独奏」收录 5 套独立原生控件触屏乐器；点 <strong>「● 压黑胶」</strong> 可在 0.3 秒内将当前合奏压成 18 圈实体黑胶，在「黑胶」页用手指搓盘、划伤、烤弯并导出 WAV。</p>
+      <p>「独奏」收录 5 套独立原生控件触屏乐器；点 <strong>「● 压黑胶」</strong> 可把整首完整曲目（最长支持 10 分钟自适应密纹 LP）离线压成实体黑胶，在「黑胶」页用手指搓盘、拖唱臂跳转任意乐段、划伤、烤弯并导出完整 WAV。</p>
     </div>
     <a class="switch-desktop-link" href="./index.html?view=desktop" id="m-switch-desktop">切换到桌面完整版</a>
   </div>
@@ -3096,7 +3096,7 @@
   function ensureVinylMounted() {
     if (!appState.vinylFrame) {
       if (!appState.pressingVinyl) {
-        vinylOvTitle.textContent = '正在唤醒 18 圈物理黑胶工坊…';
+        vinylOvTitle.textContent = '正在唤醒密纹 LP 物理黑胶工坊…';
         vinylOvSub.textContent = '首次载入需约 1~2 秒铸造实体声纹沟槽';
         vinylOverlay.classList.add('show');
       }
@@ -3137,16 +3137,22 @@
     switchTab('vinyl');
 
     const title = audio.title || '视乐母带';
-    vinylOvTitle.textContent = `正在压制《${title}》黑胶母盘…`;
-    vinylOvSub.textContent = '离线合成 32.4s 真实多点采样与音乐厅混响';
+    const estDur = Math.min(601.2, Math.max(32.4, Math.ceil(((audio.duration || 32.4) + 1.4) / 1.8) * 1.8));
+    const estTurns = Math.max(18, Math.min(334, Math.round(estDur / 1.8)));
+    const estDurStr = `${String(Math.floor(estDur / 60)).padStart(2, '0')}:${String(Math.round(estDur % 60)).padStart(2, '0')}`;
+    vinylOvTitle.textContent = `正在压制《${title}》整曲 LP（${estDurStr}）…`;
+    vinylOvSub.textContent = `离线合成 ${estTurns} 圈密纹母带与音乐厅混响`;
     vinylOverlay.classList.add('show');
 
     try {
       const readyP = ensureVinylMounted();
       const master = await audio.renderVinylMasterPCM({
-        durationSec: 32.4,
-        sampleRate: 44100,
-        startOffsetSec: 0
+        durationSec: 'full',
+        startOffsetSec: 0,
+        onProgress(pct, detail) {
+          vinylOvTitle.textContent = `正在压制《${title}》整曲 LP（${pct}%）…`;
+          if (detail) vinylOvSub.textContent = detail;
+        }
       });
       await readyP;
       const buf = master.pcm.buffer;
@@ -3157,6 +3163,8 @@
         castSummary: master.castSummary,
         bpm: master.bpm,
         sampleRate: master.sampleRate,
+        durationSec: master.durationSec,
+        turns: master.turns,
         autoPlay: true,
         pcmBuffer: buf
       }, [buf]);
@@ -3180,7 +3188,10 @@
       postToVinyl({ type: 'shiyue:sync_mute', muted: !appState.soundEnabled });
     } else if (d.type === 'shiyue:vinyl_pressed') {
       vinylOverlay.classList.remove('show');
-      if (d.title) showToast(`已压入黑胶：《${d.title}》`);
+      if (d.title) {
+        const durTxt = d.durationSec ? `（${String(Math.floor(d.durationSec / 60)).padStart(2, '0')}:${String(Math.round(d.durationSec % 60)).padStart(2, '0')} · ${d.turns} 圈）` : '';
+        showToast(`已压入整曲黑胶：《${d.title}》${durTxt}`);
+      }
     } else if (d.type === 'shiyue:request_press') {
       pressVinylNow();
     }

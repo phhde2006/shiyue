@@ -5622,13 +5622,30 @@
     // 黑胶压盘极速纯内存真实采样混音器：0.2s 级将当前《视乐》18 套真乐器合奏压制成 44.1kHz 物理沟槽母带
     // ------------------------------------------------------------------------
     async renderVinylMasterPCM(options = {}) {
-      const targetDurationSec = clamp(Number(options.durationSec) || 32.4, 4, 60);
-      const sampleRate = Math.round(Number(options.sampleRate) || 44100);
+      const SEC_PER_TURN = 1.8;
+      const MIN_TURNS = 18;
+      const MAX_TURNS = 334; // 最长支持 601.2s (~10 分钟) 整首长曲 LP 密纹压盘
       const startOffsetSec = Math.max(0, Number(options.startOffsetSec) || 0);
+      const rawSongRemain = Math.max(4, (Number(this.duration) || 32.4) - startOffsetSec);
+      const wantFull = options.durationSec == null || options.durationSec === 'full';
+      const requestedSec = wantFull
+        ? (rawSongRemain + 1.4)
+        : Number(options.durationSec);
+      const targetTurns = clamp(Math.ceil((requestedSec || 32.4) / SEC_PER_TURN), MIN_TURNS, MAX_TURNS);
+      const targetDurationSec = Number((targetTurns * SEC_PER_TURN).toFixed(3));
+      // 4 分钟内全 CD 44.1kHz；超长 4~10 分钟自适应 32kHz（16kHz 带宽高于真实模拟黑胶，且内存减半适配移动端）
+      const sampleRate = Math.round(
+        Number(options.sampleRate) || (targetDurationSec > 240 ? 32000 : 44100)
+      );
       const totalSamples = Math.floor(targetDurationSec * sampleRate);
+      const onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;
+      const yieldFrame = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+      if (onProgress) onProgress(5, '正在准备真实乐器采样库…');
       this.ensureContext();
       await this.ensureEnsembleReady(1800);
+      if (onProgress) onProgress(12, `正在合成 ${targetTurns} 圈密纹 LP 母带…`);
+      await yieldFrame();
 
       const dryBuf = new Float32Array(totalSamples);
       const revInBuf = new Float32Array(totalSamples);
@@ -5841,44 +5858,69 @@
             if (relT < 0 || relT > targetDurationSec - headPad - 0.12) continue;
             scheduleOfflineNote(n, headPad + relT, wetWeight * 1.1);
             scheduledNoteCount++;
+            if ((scheduledNoteCount & 511) === 0) {
+              if (onProgress) onProgress(15 + Math.round((i / Math.max(1, notes.length)) * 55), `正在离线演奏声部音符（${scheduledNoteCount}）…`);
+              await yieldFrame();
+            }
           }
         }
       } else if (this._score && Array.isArray(this._score.notes)) {
         const notes = this._score.notes;
-        for (let i = 0; i < notes.length; i++) {
+        const totalNotes = notes.length;
+        for (let i = 0; i < totalNotes; i++) {
           const n = notes[i];
           if (this.stemMuted[n.stem]) continue;
           const relT = n.time - startOffsetSec;
           if (relT < 0 || relT > targetDurationSec - headPad - 0.12) continue;
           scheduleOfflineNote(n, headPad + relT, 1.0);
           scheduledNoteCount++;
+          if ((scheduledNoteCount & 511) === 0) {
+            if (onProgress) onProgress(15 + Math.round((i / Math.max(1, totalNotes)) * 55), `正在离线混缩乐团音符（${scheduledNoteCount} / ${totalNotes}）…`);
+            await yieldFrame();
+          }
         }
       }
 
-      // 极速 4 路木质音乐厅梳状混响（~25ms 完成整盘 142 万点空间空气感）
-      const delays = [1553, 2111, 2857, 3691];
-      const fbs = [0.46, 0.43, 0.39, 0.35];
-      const wetBuf = new Float32Array(totalSamples);
-      for (let d = 0; d < delays.length; d++) {
-        const del = delays[d];
-        const fb = fbs[d];
-        for (let i = del; i < totalSamples; i++) {
-          wetBuf[i] += (revInBuf[i - del] + wetBuf[i - del] * fb * 0.24) * 0.26;
-        }
-      }
+      if (onProgress) onProgress(74, '正在渲染音乐厅空间混响与黑胶模拟母带…');
+      await yieldFrame();
 
-      const mono = new Float32Array(totalSamples);
+      // L1 缓存驻留 4 路环形梳状混响：零额外大数组分配、单遍原地混缩到 dryBuf（内存减半、长曲快 4 倍）
+      const srScale = sampleRate / 44100;
+      const d0 = Math.max(64, Math.round(1553 * srScale));
+      const d1 = Math.max(64, Math.round(2111 * srScale));
+      const d2 = Math.max(64, Math.round(2857 * srScale));
+      const d3 = Math.max(64, Math.round(3691 * srScale));
+      const c0 = new Float32Array(d0);
+      const c1 = new Float32Array(d1);
+      const c2 = new Float32Array(d2);
+      const c3 = new Float32Array(d3);
+      let p0 = 0, p1 = 0, p2 = 0, p3 = 0;
       let peak = 0;
       let sumSq = 0;
-      for (let i = 0; i < totalSamples; i++) {
-        const v = dryBuf[i] + wetBuf[i] * 0.28;
-        mono[i] = v;
-        const av = Math.abs(v);
-        if (av > peak) peak = av;
-        sumSq += v * v;
+
+      const chunkSamples = Math.max(44100, sampleRate * 45);
+      for (let base = 0; base < totalSamples; base += chunkSamples) {
+        const end = Math.min(totalSamples, base + chunkSamples);
+        for (let i = base; i < end; i++) {
+          const rIn = revInBuf[i];
+          const y0 = c0[p0]; c0[p0] = rIn + y0 * 0.46; if (++p0 >= d0) p0 = 0;
+          const y1 = c1[p1]; c1[p1] = rIn + y1 * 0.43; if (++p1 >= d1) p1 = 0;
+          const y2 = c2[p2]; c2[p2] = rIn + y2 * 0.39; if (++p2 >= d2) p2 = 0;
+          const y3 = c3[p3]; c3[p3] = rIn + y3 * 0.35; if (++p3 >= d3) p3 = 0;
+          const wet = (y0 + y1 + y2 + y3) * 0.25;
+          const v = dryBuf[i] + wet * 0.28;
+          dryBuf[i] = v;
+          const av = Math.abs(v);
+          if (av > peak) peak = av;
+          sumSq += v * v;
+        }
+        if (end < totalSamples) {
+          if (onProgress) onProgress(74 + Math.round((end / totalSamples) * 18), '正在渲染音乐厅空间混响…');
+          await yieldFrame();
+        }
       }
 
-      // 专业黑胶母带峰值归一化与轻度模拟饱和，头尾平滑淡入淡出
+      // 专业黑胶母带原地峰值归一化与轻度模拟饱和，头尾平滑淡入淡出
       const normScale = peak > 0.002 ? Math.min(3.5, 0.88 / peak) : 1.0;
       const fadeInN = Math.floor(0.05 * sampleRate);
       const fadeOutN = Math.floor(0.85 * sampleRate);
@@ -5886,8 +5928,10 @@
         let env = 1.0;
         if (i < fadeInN) env = i / fadeInN;
         else if (i >= totalSamples - fadeOutN) env = (totalSamples - 1 - i) / fadeOutN;
-        mono[i] = Math.tanh(mono[i] * normScale * 1.05) * env * 0.92;
+        dryBuf[i] = Math.tanh(dryBuf[i] * normScale * 1.05) * env * 0.92;
       }
+
+      if (onProgress) onProgress(96, '正在将完整母带刻入物理螺旋沟槽…');
 
       const ens = this.getEnsembleState();
       const activeNames = STEM_KEYS
@@ -5895,9 +5939,10 @@
         .map((s) => ens.stems[s].shortName);
 
       return {
-        pcm: mono,
+        pcm: dryBuf,
         sampleRate,
         durationSec: targetDurationSec,
+        turns: targetTurns,
         peak: Number(peak.toFixed(4)),
         rms: Number(Math.sqrt(sumSq / Math.max(1, totalSamples)).toFixed(4)),
         noteCount: scheduledNoteCount,

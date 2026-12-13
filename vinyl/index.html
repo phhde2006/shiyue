@@ -1443,16 +1443,28 @@
   // =========================================================================
   // 模块 A：物理几何常量与核心状态
   // =========================================================================
-  const GROOVE_SR = 44100;
-  const TURNS = 18;                         // 18 圈高密度物理阿基米德螺旋
+  const DEFAULT_GROOVE_SR = 44100;
+  const DEFAULT_TURNS = 18;                 // 内置博物馆母盘默认 18 圈（32.4 秒）
+  const MAX_LP_TURNS = 334;                 // 长曲密纹 LP 模式最高支持 334 圈（~10 分钟整曲）
   const NOMINAL_RPM = 33.333333;
   const SEC_PER_TURN = 60 / NOMINAL_RPM;    // 1.8 秒 / 圈
-  const TOTAL_SEC = TURNS * SEC_PER_TURN;   // 32.4 秒满盘母带
-  const TOTAL_SAMPLES = Math.floor(TOTAL_SEC * GROOVE_SR); // 1,428,840 samples (~5.7MB)
-  const DAMAGE_DIV = 4;                     // 损伤脉冲场 1/4 降采样（0.09ms 极高精度）
-  const DAMAGE_LEN = Math.ceil(TOTAL_SAMPLES / DAMAGE_DIV);
   const TWO_PI = Math.PI * 2;
-  const MAX_PHASE = TWO_PI * TURNS;
+
+  // 动态物理盘面几何与采样参数（随曲目长度自适应 18~334 圈微沟槽间距！）
+  let GROOVE_SR = DEFAULT_GROOVE_SR;
+  let TURNS = DEFAULT_TURNS;
+  let TOTAL_SEC = TURNS * SEC_PER_TURN;
+  let TOTAL_SAMPLES = Math.floor(TOTAL_SEC * GROOVE_SR);
+  let DAMAGE_DIV = 4;                       // 损伤脉冲场降采样（短盘 1/4，长盘 1/8 控制内存）
+  let DAMAGE_LEN = Math.ceil(TOTAL_SAMPLES / DAMAGE_DIV);
+  let MAX_PHASE = TWO_PI * TURNS;
+
+  function formatVinylTime(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
 
   const R_OUTER = 0.935;                    // 沟槽起始外半径（归一化）
   const R_INNER = 0.365;                    // 沟槽终止内半径
@@ -1544,7 +1556,7 @@
       labelSub: '视乐交响厅 · 实时压制',
       labelColor: '#1a2e4c',
       labelAccent: '#f2d388',
-      desc: '承接《视乐》18 套真乐器合奏的 32.4s 物理黑胶母盘。',
+      desc: '承接《视乐》18 套真乐器合奏的整首长曲 LP 密纹物理黑胶母盘（最长支持 10 分钟）。',
       clue: '✦ 搓盘、换 1924 号角、划痕或烤弯，随时「↓ 导出 WAV」。'
     }
   ];
@@ -1560,12 +1572,41 @@
     }
   })();
 
-  // 主物理数据场（零 GC 复用）
-  const groove = new Float32Array(TOTAL_SAMPLES);         // 物理微沟槽横向位移 [-1, 1]
-  const damageBuf = new Float32Array(DAMAGE_LEN);         // 划痕物理脉冲场
+  // 主物理数据场（随盘面圈数自适应伸缩）
+  let groove = new Float32Array(TOTAL_SAMPLES);           // 物理微沟槽横向位移 [-1, 1]
+  let damageBuf = new Float32Array(DAMAGE_LEN);           // 划痕物理脉冲场
   const warpGrid = new Float32Array(WARP_ANG * WARP_RAD); // 盘面翘曲高度场 [-1, 1]
   const heatGrid = new Float32Array(WARP_ANG * WARP_RAD); // 盘面实时温度 [0, 1]
-  const turnEnergy = new Float32Array(TURNS * 4);         // 用于渲染真实黑胶反光音轨环带
+  const ENERGY_BANDS = 96;                                // 固定 96 环带 O(1) 极速渲染音轨光泽
+  const turnEnergy = new Float32Array(ENERGY_BANDS);
+
+  function configureDiscGeometry(turnsCount, sampleRate) {
+    const nextTurns = Math.max(DEFAULT_TURNS, Math.min(MAX_LP_TURNS, Math.round(turnsCount || DEFAULT_TURNS)));
+    const nextSr = Math.max(22050, Math.min(48000, Math.round(sampleRate || DEFAULT_GROOVE_SR)));
+    const nextTotalSec = nextTurns * SEC_PER_TURN;
+    const nextTotalSamples = Math.floor(nextTotalSec * nextSr);
+    const nextDamageDiv = nextTurns > 45 ? 8 : 4;
+    const nextDamageLen = Math.ceil(nextTotalSamples / nextDamageDiv);
+
+    const needRealloc =
+      nextTotalSamples !== TOTAL_SAMPLES ||
+      nextDamageLen !== DAMAGE_LEN ||
+      !groove ||
+      !damageBuf;
+
+    GROOVE_SR = nextSr;
+    TURNS = nextTurns;
+    TOTAL_SEC = nextTotalSec;
+    TOTAL_SAMPLES = nextTotalSamples;
+    DAMAGE_DIV = nextDamageDiv;
+    DAMAGE_LEN = nextDamageLen;
+    MAX_PHASE = TWO_PI * TURNS;
+
+    if (needRealloc) {
+      groove = new Float32Array(TOTAL_SAMPLES);
+      damageBuf = new Float32Array(DAMAGE_LEN);
+    }
+  }
 
   // 核心系统状态
   const state = {
@@ -1833,8 +1874,13 @@
     }
   }
 
-  // 生成 5 张母盘的真实物理波形
+  // 生成 6 张母盘的真实物理波形（内置 0~4 为经典 18 圈；视乐母盘 5 自适应整曲 18~334 圈密纹 LP）
   function pressMasterDisc(discId) {
+    if (discId === 5 && shiyueMasterPcm && shiyueMasterMeta) {
+      configureDiscGeometry(shiyueMasterMeta.turns, shiyueMasterMeta.sampleRate);
+    } else {
+      configureDiscGeometry(DEFAULT_TURNS, DEFAULT_GROOVE_SR);
+    }
     groove.fill(0);
     damageBuf.fill(0);
     warpGrid.fill(0);
@@ -2082,18 +2128,20 @@
       addBellTone(groove, 29.6, midiToFreq(79), 2.6, 0.26);
       applyGentleRoomReverb(groove, 0.16);
     } else if (discId === 5) {
-      // ========== 母盘 VI：《视乐》联合压制母盘 ==========
+      // ========== 母盘 VI：《视乐》联合压制整曲 LP 母盘 ==========
       if (shiyueMasterPcm && shiyueMasterPcm.length > 0) {
-        const n = Math.min(TOTAL_SAMPLES, shiyueMasterPcm.length);
-        for (let i = 0; i < n; i++) {
-          groove[i] = shiyueMasterPcm[i];
+        if (shiyueMasterPcm.length === TOTAL_SAMPLES) {
+          groove.set(shiyueMasterPcm);
+        } else {
+          const n = Math.min(TOTAL_SAMPLES, shiyueMasterPcm.length);
+          groove.set(shiyueMasterPcm.subarray(0, n));
         }
       }
     }
     // discId === 4 是全新全零空白蜡盘！
 
-    // 淡入淡出头尾，杜绝起止爆音
-    const fadeN = Math.floor(0.12 * GROOVE_SR);
+    // 淡入淡出头尾，杜绝起止爆音（视乐母盘已有精细包络，仅做 0.03s 极短保护防止削弱开场鼓花）
+    const fadeN = Math.min(Math.floor(TOTAL_SAMPLES / 4), Math.floor((discId === 5 ? 0.03 : 0.12) * GROOVE_SR));
     for (let i = 0; i < fadeN; i++) {
       const f = i / fadeN;
       groove[i] *= f;
@@ -2106,17 +2154,20 @@
     updateArchiveUI();
   }
 
-  // 计算每 1/4 圈的平均振幅，用于在黑胶表面渲染极其逼真的“深浅反光音轨环带”
+  // 计算每环带平均振幅（自适应步长，长曲 LP 依然 <1ms 极速渲染反光音轨环带）
   function recomputeTurnEnergy() {
     const segs = turnEnergy.length;
-    const step = Math.floor(TOTAL_SAMPLES / segs);
+    const step = Math.max(1, Math.floor(TOTAL_SAMPLES / segs));
+    const stride = Math.max(24, Math.floor(step / 900));
     for (let s = 0; s < segs; s++) {
       let sum = 0;
+      let cnt = 0;
       const base = s * step;
-      for (let i = 0; i < step; i += 24) {
+      for (let i = 0; i < step; i += stride) {
         sum += Math.abs(groove[base + i]);
+        cnt++;
       }
-      turnEnergy[s] = Math.min(1, (sum / (step / 24)) * 3.8);
+      turnEnergy[s] = Math.min(1, (sum / Math.max(1, cnt)) * 3.8);
     }
   }
 
@@ -2601,11 +2652,13 @@
 
   // 纯原生零依赖导出当前物理黑胶（包含你亲手刻录的声纹 + 划出的真实划痕爆豆！）为标准 WAV 文件
   function exportCurrentDiscWav() {
-    showToast('正在将物理微沟槽与划痕压制成 16-bit WAV 音频…');
+    const durLabel = formatVinylTime(TOTAL_SEC);
+    showToast(`正在导出完整 ${durLabel} 物理微沟槽 16-bit WAV…`);
     setTimeout(() => {
       try {
         const numSamples = TOTAL_SAMPLES;
-        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const byteLen = 44 + numSamples * 2;
+        const buffer = new ArrayBuffer(byteLen);
         const view = new DataView(buffer);
         const writeStr = (off, str) => {
           for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
@@ -2629,7 +2682,7 @@
         const isRev = state.reverse;
         for (let i = 0; i < numSamples; i++) {
           const idx = isRev ? (numSamples - 1 - i) : i;
-          const dmg = damageBuf[Math.floor(idx / DAMAGE_DIV)];
+          const dmg = damageBuf[Math.min(DAMAGE_LEN - 1, Math.floor(idx / DAMAGE_DIV))];
           if (dmg > 0.02) y1 += dmg * 0.85;
           const pop = y1;
           const ny1 = 1.62 * y1 - 0.86 * y2;
@@ -2650,7 +2703,8 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showToast('✓ 已导出真实物理沟槽 WAV 文件（含你的划痕与刻录！）');
+        const mb = (byteLen / (1024 * 1024)).toFixed(1);
+        showToast(`✓ 已导出完整 ${durLabel} 物理沟槽 WAV（${mb} MB，含划痕与刻录！）`);
       } catch (e) {
         showToast('导出失败：' + e.message);
       }
@@ -2667,7 +2721,7 @@
     const dist = Math.hypot(dx, dy);
     if (dist < 0.004) return;
 
-    const steps = Math.max(4, Math.ceil(dist * 180));
+    const steps = Math.min(1400, Math.max(8, Math.ceil(dist * Math.max(180, TURNS * 3.5))));
     const depth = Math.min(1.0, 0.45 + dist * 4.5);
 
     // 1. 绘制到盘面物理损伤离屏纹理（真实白色崩边划痕）
@@ -2762,7 +2816,7 @@
       const turnIdx = Math.floor(radiusToTurn(rNorm));
       const pCenter = turnIdx * TWO_PI + wrapAngle(ALPHA_NEEDLE - thetaDisc);
       const sCenter = Math.floor((pCenter / MAX_PHASE) * (TOTAL_SAMPLES - 1));
-      const meltSpan = 1600;
+      const meltSpan = Math.round(0.036 * GROOVE_SR);
       const start = Math.max(2, sCenter - meltSpan);
       const end = Math.min(TOTAL_SAMPLES - 3, sCenter + meltSpan);
       let acc = groove[start];
@@ -2972,7 +3026,13 @@
 
     ctx.font = '600 11px Consolas, monospace';
     ctx.fillStyle = 'rgba(242, 213, 148, 0.65)';
-    ctx.fillText('33⅓ RPM · MICROGROOVE', H, H + lr * 0.62);
+    ctx.fillText(
+      TURNS > DEFAULT_TURNS
+        ? `33.3 RPM · LP ${formatVinylTime(TOTAL_SEC)} · ${TURNS}T`
+        : '33.3 RPM · MICROGROOVE',
+      H,
+      H + lr * 0.62
+    );
 
     // 装饰横线
     ctx.strokeStyle = 'rgba(242, 213, 148, 0.4)';
@@ -3600,8 +3660,8 @@
     const centerSample = (viewPhase / MAX_PHASE) * (TOTAL_SAMPLES - 1);
     const samplesPerTurn = TOTAL_SAMPLES / TURNS;
 
-    // 视野纵向显示 ±22ms 的真实物理沟槽（约 960 个采样点）
-    const spanSamples = 960;
+    // 视野纵向显示 ±22ms 的真实物理沟槽（按采样率自适应）
+    const spanSamples = Math.round(0.022 * GROOVE_SR);
     const trackSpacing = w * 0.195;
     const waveScale = w * 0.088;
 
@@ -4186,10 +4246,12 @@
   function updateTelemetryUI() {
     const rpmVal = (state.omega / TWO_PI) * 60;
     const turnNum = Math.min(TURNS, Math.max(1, Math.floor(state.phase / TWO_PI) + 1));
+    const curSec = Math.max(0, Math.min(TOTAL_SEC, (state.phase / MAX_PHASE) * TOTAL_SEC));
     const pickupNames = { horn: '机械号角', hifi: '动磁拾音', laser: '激光干涉' };
+    const turnPad = TURNS >= 100 ? 3 : 2;
 
     document.getElementById('hudRpm').textContent = `${rpmVal >= 0 ? '' : '-'}${Math.abs(rpmVal).toFixed(1)} RPM`;
-    document.getElementById('hudTrack').textContent = `第 ${String(turnNum).padStart(2, '0')} / ${TURNS} 圈 · ${pickupNames[state.pickup]}`;
+    document.getElementById('hudTrack').textContent = `${formatVinylTime(curSec)} / ${formatVinylTime(TOTAL_SEC)} · 第 ${String(turnNum).padStart(turnPad, '0')}/${TURNS} 圈 · ${pickupNames[state.pickup]}`;
 
     const dispUm = (state.stylusDisp * 48).toFixed(1);
     document.getElementById('teleDisp').textContent = `${dispUm} μm`;
@@ -4543,38 +4605,40 @@
   function mountShiyueVinylMaster(payload) {
     if (!payload || !payload.pcmBuffer) return;
     const incoming = new Float32Array(payload.pcmBuffer);
-    shiyueMasterPcm = new Float32Array(TOTAL_SAMPLES);
+    const srcSr = Math.max(22050, Math.min(48000, Math.round(Number(payload.sampleRate) || DEFAULT_GROOVE_SR)));
+    const incomingDurSec = Number(payload.durationSec) || (incoming.length / srcSr);
+    const desiredTurns = Number(payload.turns) || Math.ceil(incomingDurSec / SEC_PER_TURN);
+    configureDiscGeometry(desiredTurns, srcSr);
 
-    const srcSr = Number(payload.sampleRate) || GROOVE_SR;
-    if (srcSr === GROOVE_SR) {
-      const n = Math.min(TOTAL_SAMPLES, incoming.length);
-      for (let i = 0; i < n; i++) shiyueMasterPcm[i] = incoming[i];
+    if (incoming.length === TOTAL_SAMPLES) {
+      shiyueMasterPcm = incoming;
     } else {
-      // 线性重采样对齐 44.1kHz 物理沟槽采样率
-      const ratio = srcSr / GROOVE_SR;
-      const maxOut = Math.min(TOTAL_SAMPLES, Math.floor(incoming.length / ratio));
-      for (let i = 0; i < maxOut; i++) {
-        const pos = i * ratio;
-        const idx0 = Math.floor(pos);
-        const idx1 = Math.min(incoming.length - 1, idx0 + 1);
-        const frac = pos - idx0;
-        shiyueMasterPcm[i] = incoming[idx0] * (1 - frac) + incoming[idx1] * frac;
-      }
+      shiyueMasterPcm = new Float32Array(TOTAL_SAMPLES);
+      shiyueMasterPcm.set(incoming.subarray(0, Math.min(TOTAL_SAMPLES, incoming.length)));
     }
 
     const title = String(payload.title || '视乐母带').trim();
     const ensembleLabel = String(payload.ensembleLabel || '视乐真乐团').trim();
     const castSummary = String(payload.castSummary || '原生控件合奏').trim();
     const bpm = Math.round(Number(payload.bpm) || 120);
-    shiyueMasterMeta = { title, ensembleLabel, castSummary, bpm };
+    shiyueMasterMeta = {
+      title,
+      ensembleLabel,
+      castSummary,
+      bpm,
+      turns: TURNS,
+      durationSec: TOTAL_SEC,
+      sampleRate: GROOVE_SR
+    };
 
+    const durStr = formatVinylTime(TOTAL_SEC);
     const shortTitle = title.length > 14 ? title.slice(0, 14) + '…' : title;
     const shortSub = `${ensembleLabel} · ${bpm} BPM`;
     DISC_CATALOG[5].name = `VI · 《${title}》`;
     DISC_CATALOG[5].labelMain = shortTitle.toUpperCase();
     DISC_CATALOG[5].labelSub = shortSub.length > 22 ? shortSub.slice(0, 22) + '…' : shortSub;
-    DISC_CATALOG[5].desc = `阵容：${castSummary}（${bpm} BPM · 18 圈实录）`;
-    DISC_CATALOG[5].clue = `✦ 搓盘、划痕、换 1924 号角或烤弯，随时「↓ 导出 WAV」。`;
+    DISC_CATALOG[5].desc = `阵容：${castSummary}（${bpm} BPM · ${durStr} 整曲 · ${TURNS} 圈 LP）`;
+    DISC_CATALOG[5].clue = `✦ 拖唱臂可跳至全曲任意段落，支持搓盘、划痕、三代唱头与完整 WAV 导出。`;
 
     const pill = document.getElementById('discPillShiyue');
     if (pill) {
@@ -4600,7 +4664,7 @@
       state.armDown = false;
     }
     updateMechUI();
-    showToast(`✦ 《${title}》已压制进 18 圈实体黑胶！开始搓盘、划痕或切三代唱头把玩吧`);
+    showToast(`✦ 《${title}》整曲（${durStr} · ${TURNS} 圈 LP）已压制进实体黑胶！拖唱臂可直达任意乐段`);
 
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({
@@ -4609,7 +4673,9 @@
         ensembleLabel,
         castSummary,
         bpm,
-        turns: TURNS
+        turns: TURNS,
+        durationSec: Number(TOTAL_SEC.toFixed(2)),
+        sampleRate: GROOVE_SR
       }, '*');
     }
   }

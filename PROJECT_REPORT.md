@@ -68,9 +68,9 @@ flowchart TB
 
 ### 3.2 一键压制实体黑胶闭环链路
 1. **触发压盘**：用户在表单交响厅点击「`● 压制黑胶`」（或黑胶台顶栏「`✦ 压入视乐`」）→ `VinylWorkshopBridge.pressFromOrchestra()`。
-2. **极速离线混缩**：暂停实时合奏 → `renderVinylMasterPCM()` 在纯内存 `Float32Array` 中按当前曲目、实时所选乐器组合、各声部物理开关与交叉推子权重合成 `32.4s` 单声道母带波形（耗时 ~`0.3s`）。
-3. **跨 Frame 零拷贝传输**：`ensureFrameMounted()` 按需挂载 `<iframe src="./vinyl/index.html?embed=shiyue">` → 通过 `postMessage({ type: 'shiyue:press_master', pcm, sampleRate, title, subtitle }, '*', [pcm.buffer])` 零拷贝送入工坊。
-4. **物理沟槽压制与导出**：`vinyl/index.html` 接收母带 → 写入 18 圈螺旋物理沟槽与自定义盘心纸标 → 启动黑胶转盘物理引擎（支持搓盘、倒转、唱头滤波、划痕卡槽、热烤抖晃、40× 显微镜同步）→ 点击「`↓ 导出 WAV`」离线编码导出完整黑胶质感 `.wav`。
+2. **极速整曲密纹 LP 离线混缩**：暂停实时合奏 → `renderVinylMasterPCM({ durationSec: 'full' })` 按整曲真实时长自适应计算 LP 圈数（18~334 圈，最长支持 10 分钟整曲；≤4 分钟采用 CD 44.1kHz，4~10 分钟自适应 32kHz 控内存），通过 L1 缓存驻留 4 路环形梳状混响原地合成单声道母带波形并实时上报压盘进度。
+3. **跨 Frame 零拷贝传输**：`ensureFrameMounted()` 按需挂载 `<iframe src="./vinyl/index.html?embed=shiyue">` → 通过 `postMessage({ type: 'shiyue:press_vinyl', pcmBuffer, sampleRate, durationSec, turns, title, ... }, '*', [pcmBuffer])` 零拷贝送入工坊。
+4. **自适应密纹物理沟槽与完整导出**：`vinyl/index.html` 接收母带 → 动态调用 `configureDiscGeometry(turns, sampleRate)` 调整沟槽圈数与损伤场精度（经典 0~4 号盘保持 18 圈，6 号视乐盘全曲自适应 18~334 圈），HUD 实时显示 `MM:SS / MM:SS · 第 XXX/XXX 圈`，支持拖臂任意跳段、搓盘、倒转、唱头滤波、划痕卡槽、热烤抖晃、40× 显微镜同步与完整整曲 `.wav` 导出。
 
 ---
 
@@ -95,6 +95,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 | `TC-M3` | Android Studio 虚拟机实机验收 | 在 `TianBangBang_API35`（Android 15, `1080×2400`）Chrome 中打开 `http://10.0.2.2:5189/` 实测：自动跳转移动版、12 根竖屏三色 `<meter>` 齐整无裁切、4 标签切换流畅、压制《Never Gonna Give You Up》18 圈黑胶转盘与盘心标签实机渲染清晰、修复 `33.3` 字体缺字。 | 通过（实机截图逐张核验） |
 | `TC-U1` | 桌面与移动双端 WAV/MP3/MP4 上传与压盘（历史音频解码修复验证） | 运行 `verify_shiyue_uploads.js` 验证 `melArr` 离线扒谱与损坏文件兜底修复。 | 通过 |
 | `TC-M4` | 新增《第57次取消发送》、纯 MIDI 限制与「找 MIDI」导航回归 | 运行 `verify_shiyue_midi_update.js`：桌面（`1440×900` / `1280×720` / `760×900`）与移动（`390×844` / `360×800`）全部 `0 <canvas>`、`ox=0, oy=0`；5 首内置曲与《第57次取消发送》（85 BPM 钢琴独奏 + 鼓组休止 + `↺ 一键默认` + 压 18 圈黑胶）贯通；`.mid` 上传成功、误传 `.mp3` 自动拦截并弹出「找 MIDI」预填歌名与 6 个免费站点直达链接。 | 通过（退出码 0，0 报错） |
+| `TC-V1` | 整首长曲密纹 LP 黑胶压盘、物理实验与完整 WAV 导出 | 运行 `verify_shiyue_long_vinyl.js`：桌面整曲压制 3:29《Never Gonna Give You Up》（4,291 音符 → `118` 圈 `03:32` 44.1kHz LP，3.26s 完成）、HUD 显示 `00:01 / 03:32 · 第 001/118 圈`、划痕/烤弯/切换回 18 圈旧盘与切回 118 圈盘均正常、成功导出 `17.9 MB` 完整 `03:32` WAV；7 分钟超长曲自适应 `32kHz` 235 圈且末段 `412s` 实测有声；手机端整曲压制 3:08《第57次取消发送》（`106` 圈 `03:11` LP）全绿 0 报错。 | 通过（退出码 0，0 报错） |
 
 ---
 
@@ -113,6 +114,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-13 | 彻底突破黑胶工坊原 32.4s / 18 圈时长上限：将 `renderVinylMasterPCM()` 升级为整曲自适应密纹 LP 离线混缩（最长支持 10 分钟 / 334 圈，≤4 分钟 44.1kHz、4~10 分钟自适应 32kHz，改用 L1 缓存驻留 4 路环形梳状混响原地混缩使内存减半、渲染提速，并支持分段微让出与实时进度反馈）；重构 `vinyl/index.html` 为动态 `configureDiscGeometry(turns, sampleRate)` 物理架构（内置盘保持 18 圈，视乐盘自适应 18~334 圈密纹间距），HUD 升级显示 `当前时间 / 总时长 · 第 XXX/XXX 圈`，盘心纸标与划痕/烤弯/显微镜/完整 WAV 导出全链路同步适配。 | `core/symphony-audio-engine.js`, `vinyl/index.html`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 解决用户反馈“黑胶 32.4 秒太短不足以装下一首较长完整歌曲”的问题。 |
 | 2026-12-13 | 新增内置曲目《第57次取消发送》（源自原版 MIDI 1,665 音符 B 大调 85 BPM 精编，默认 Salamander 音乐厅大三角钢琴独奏、鼓组休止）；收紧桌面与手机双端导入及拖拽入口为仅支持 `.mid / .midi` 标准乐谱；新增桌面/手机双端「找 MIDI / 找谱」免费搜谱跳转弹层（支持关键词直达 BitMidi / FreeMidi / MidiWorld、复制关键词直达 MidiShow / VGMusic 以及 Spotify Basic Pitch 免费音频转 MIDI；误传非 MIDI 文件时自动弹出并预填曲名）。 | `core/symphony-director-pack.js`, `core/symphony-audio-engine.js`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 响应用户新增《第57次取消发送》、限制导入仅支持 MIDI 并提供免费 MIDI 网站搜索跳转的需求。 |
 | 2026-12-13 | 修复上传任意本地音频（WAV/MP3/M4A/OGG/FLAC/MP4）离线自动扒谱时因 `melEArr` 拼写笔误触发的 `ReferenceError` 崩溃（修正为 `melArr`）；完善空文件与浏览器 `decodeAudioData` 失败时的清晰中文提示；扩展桌面/手机文件选择器及全局拖拽接收舱以原生支持 `.mp4` / `.webm` / `.opus` / `.mov`（含音轨视频文件直接抽取音轨演奏与压黑胶）。 | `core/symphony-audio-engine.js`, `core/symphony-director-pack.js`, `index.html`, `mobile.html`, `PROJECT_REPORT.md` | 解决用户反馈线上上传 WAV / MP3 / MP4 全部解析失败的问题。 |
 | 2026-12-13 | 抽离共享音频与曲谱内核至 `core/`；新增手机专属零 Canvas 前端 `mobile.html`、根路径自动识别路由（含微信/Android/iOS/窄屏与 `?view=desktop` 互切）及 `vinyl/index.html` 竖屏触控搓盘适配；在 Android Studio 虚拟机 `TianBangBang_API35` 实机验收并修复了移动端 12 根 `<meter>` 频柱 Flex 溢出、首屏异步采样加速、黑胶去重顶栏与 Android `33.3` 缺字细节。 | `index.html`, `mobile.html`, `core/*`, `vinyl/index.html`, `README.md`, `PROJECT_REPORT.md` | 新增面向手机用户的专属前端与自动分流，确保朋友在手机上打开链接即获得原生应用级体验。 |

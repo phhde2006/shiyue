@@ -3121,7 +3121,7 @@
       <button type="button" class="engine-tab" data-engine="checkbox">复选光影 <code>&lt;checkbox&gt;</code></button>
       <button type="button" class="engine-tab" data-engine="meter">仪表浮雕 <code>&lt;meter&gt;</code></button>
       <button type="button" class="engine-tab" data-engine="details">折叠虹膜 <code>&lt;details&gt;</code></button>
-      <button type="button" class="engine-tab tab-vinyl" data-engine="vinyl" title="将《视乐》编排压制成 18 圈物理黑胶母盘 (快捷键 7)">
+      <button type="button" class="engine-tab tab-vinyl" data-engine="vinyl" title="将《视乐》整首编排压制成自适应密纹 LP 物理黑胶母盘 (快捷键 7)">
         <span class="tab-dot"></span>黑胶压盘
       </button>
     </nav>
@@ -3172,7 +3172,7 @@
                   <button type="button" class="orch-score-btn" data-score="neon_jazz">爵士</button>
                   <button type="button" class="orch-score-btn" data-score="origami_finale">折纸</button>
                 </div>
-                <button type="button" class="orch-press-btn" id="orch-btn-press-vinyl" title="将当前曲目与实时乐器配置离线压制成实体 18 圈黑胶母盘，进入黑胶工坊搓盘/划痕/导出 WAV" data-orch-role="离线压制实体黑胶母盘 <button>"><span class="vinyl-dot"></span>压制黑胶</button>
+                <button type="button" class="orch-press-btn" id="orch-btn-press-vinyl" title="将当前整首曲目与实时乐器配置离线压制成实体密纹 LP 黑胶母盘（最长支持 10 分钟），进入黑胶工坊搓盘/划痕/导出 WAV" data-orch-role="离线压制实体黑胶母盘 <button>"><span class="vinyl-dot"></span>压制黑胶</button>
               </div>
 
               <div class="orch-mix-box" id="orch-mix-box" title="在真乐器与 8-bit 机械（或原曲与重演）间自由滑移 · 快捷键 M">
@@ -3345,7 +3345,7 @@
           <div class="vinyl-press-overlay" id="vinyl-press-overlay" aria-live="polite">
             <div class="vinyl-press-card">
               <div class="vinyl-press-disc"></div>
-              <div class="vinyl-press-title" id="vinyl-press-title">正在离线压制 18 圈物理黑胶母盘…</div>
+              <div class="vinyl-press-title" id="vinyl-press-title">正在离线压制整曲密纹 LP 黑胶母盘…</div>
               <div class="vinyl-press-sub" id="vinyl-press-sub">正在合成 18 套真实乐器多点采样与音乐厅混响</div>
             </div>
           </div>
@@ -3618,8 +3618,8 @@
           <div class="guide-step">
             <div class="guide-num">1</div>
             <div class="guide-step-body">
-              <strong>一键离线压制实体 18 圈黑胶母盘</strong>
-              <span>在交响厅选好曲目（或上传自己的 .mid / .midi 乐谱）、自由改配 18 套真实乐器与声部开关后，点击曲目栏旁的<strong>「● 压制黑胶」</strong>，引擎将离线高速合成 32.4 秒真实母带并直接刻进 18 圈螺旋物理沟槽，盘心纸标也会实时印上你的曲名与乐团阵容。</span>
+              <strong>一键离线压制整曲密纹 LP 实体黑胶（最长 10 分钟）</strong>
+              <span>在交响厅选好曲目（或上传自己的 .mid / .midi 乐谱）、自由改配 18 套真实乐器与声部开关后，点击曲目栏旁的<strong>「● 压制黑胶」</strong>，引擎将按整首歌的完整时长自适应计算密纹圈数（如 3 分半曲目自动压成 118 圈 LP，最长支持 10 分钟），离线高速合成真实母带并直接刻进螺旋物理沟槽，盘心纸标也会实时印上你的曲名、时长与乐团阵容。</span>
             </div>
           </div>
           <div class="guide-step">
@@ -7637,18 +7637,25 @@
       }
 
       const title = (sym && sym.title) ? sym.title : '视乐母带';
-      setOverlay(true, `正在将《${title}》离线压制成 18 圈黑胶…`, '离线合成真实乐器多点采样、声部编排与音乐厅混响');
+      const estDur = Math.min(601.2, Math.max(32.4, Math.ceil(((sym && sym.duration ? sym.duration : 32.4) + 1.4) / 1.8) * 1.8));
+      const estTurns = Math.max(18, Math.min(334, Math.round(estDur / 1.8)));
+      const estMin = Math.floor(estDur / 60);
+      const estSec = Math.round(estDur % 60);
+      const estDurStr = `${String(estMin).padStart(2, '0')}:${String(estSec).padStart(2, '0')}`;
+      setOverlay(true, `正在将《${title}》整曲（${estDurStr} · ${estTurns} 圈 LP）离线压制成实体黑胶…`, '离线合成真实乐器多点采样、声部编排与音乐厅混响');
 
       try {
         const readyPromise = ensureFrameMounted();
         const master = await sym.renderVinylMasterPCM({
-          durationSec: 32.4,
-          sampleRate: 44100,
-          startOffsetSec: 0
+          durationSec: 'full',
+          startOffsetSec: 0,
+          onProgress(pct, detail) {
+            setOverlay(true, `正在压制《${title}》整曲 LP（${pct}%）…`, detail || `${estDurStr} · ${estTurns} 圈密纹黑胶`);
+          }
         });
         await readyPromise;
 
-        setOverlay(true, `正在将 ${master.noteCount || '实时'} 组声纹刻入黑胶沟槽…`, `${master.ensembleLabel} · ${master.castSummary}`);
+        setOverlay(true, `正在将 ${master.noteCount || '实时'} 组声纹刻入 ${master.turns} 圈密纹沟槽…`, `${master.ensembleLabel} · ${master.castSummary}`);
         const pcmBuf = master.pcm.buffer;
         postToFrame({
           type: 'shiyue:press_vinyl',
@@ -7657,6 +7664,8 @@
           castSummary: master.castSummary,
           bpm: master.bpm,
           sampleRate: master.sampleRate,
+          durationSec: master.durationSec,
+          turns: master.turns,
           autoPlay: options.autoPlay !== false,
           pcmBuffer: pcmBuf
         }, [pcmBuf]);
@@ -7668,6 +7677,8 @@
           ensembleLabel: master.ensembleLabel,
           castSummary: master.castSummary,
           bpm: master.bpm,
+          turns: master.turns,
+          durationSec: master.durationSec,
           peak: master.peak,
           rms: master.rms,
           noteCount: master.noteCount
