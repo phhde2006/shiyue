@@ -2535,7 +2535,7 @@
     let ensMelEnergySum = 0;
     for (let f = 0; f < numFrames; f++) {
       ensHiEnergySum += hihatArr[f];
-      ensMelEnergySum += melEArr[f];
+      ensMelEnergySum += melArr[f];
     }
     const highRatio = ensHiEnergySum / Math.max(1e-6, ensHiEnergySum + ensMelEnergySum);
     const ensemble = inferAudioEnsemble({
@@ -3054,6 +3054,10 @@
         throw new Error('当前环境不支持读取文件数据');
       }
 
+      if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+        throw new Error('文件内容为空（0 字节），请确认文件完整');
+      }
+
       const bytes = toUint8View(arrayBuffer);
       if (/\.(mid|midi)$/i.test(name) || isMidiHeader(bytes)) {
         return this.loadMidiArrayBuffer(arrayBuffer, title);
@@ -3062,6 +3066,10 @@
     }
 
     async loadAudioArrayBuffer(arrayBuffer, title = '本地音频') {
+      if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+        throw new Error('文件内容为空（0 字节），请确认文件完整');
+      }
+
       const bytes = toUint8View(arrayBuffer);
       if (isMidiHeader(bytes)) {
         return this.loadMidiArrayBuffer(arrayBuffer, title);
@@ -3076,16 +3084,29 @@
 
       // 复制一份独立 ArrayBuffer，防止 decodeAudioData detach 原缓冲
       const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      const decodeFailMsg = '浏览器未能解码该音频（文件可能不含音轨、已损坏或编码不受支持），建议改用标准 MP3 / WAV / M4A / MP4(含音轨) 或 MIDI';
       const decoded = await new Promise((resolve, reject) => {
+        let settled = false;
+        const ok = (buf) => {
+          if (settled) return;
+          settled = true;
+          resolve(buf);
+        };
+        const fail = (err) => {
+          if (settled) return;
+          settled = true;
+          const detail = err && err.message && !/unable to decode audio data/i.test(err.message)
+            ? `（${err.message}）`
+            : '';
+          reject(new Error(decodeFailMsg + detail));
+        };
         try {
-          const p = ctx.decodeAudioData(copy, resolve, (err) => {
-            reject(err || new Error('音频格式解码失败，请确认文件未损坏'));
-          });
+          const p = ctx.decodeAudioData(copy, ok, fail);
           if (p && typeof p.then === 'function') {
-            p.then(resolve, reject);
+            p.then(ok, fail);
           }
         } catch (err) {
-          reject(err);
+          fail(err);
         }
       });
 

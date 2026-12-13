@@ -39,7 +39,7 @@
 
   const SPARK_BARS = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
 
-  const SUPPORTED_EXT_RE = /\.(mp3|wav|ogg|m4a|flac|aac|mid|midi)$/i;
+  const SUPPORTED_EXT_RE = /\.(mp3|wav|ogg|m4a|flac|aac|mp4|webm|opus|mov|mid|midi)$/i;
   const MIDI_EXT_RE = /\.(mid|midi)$/i;
 
   function clamp(value, min, max) {
@@ -1533,8 +1533,8 @@
     if (isMidi || SUPPORTED_EXT_RE.test(name)) {
       return { ok: true, isMidi, ext: ext || (isMidi ? 'mid' : 'audio') };
     }
-    if (type.startsWith('audio/')) {
-      return { ok: true, isMidi: false, ext: ext || type.replace('audio/', '') };
+    if (type.startsWith('audio/') || type === 'video/mp4' || type === 'video/webm' || type === 'video/quicktime') {
+      return { ok: true, isMidi: false, ext: ext || type.split('/')[1] || 'audio' };
     }
     return { ok: false, isMidi: false, ext };
   }
@@ -1569,7 +1569,7 @@
         '  <p class="sym-drop-headline">松手！把这首歌交给 340+ 原生 HTML 表单现场拆轨合奏</p>',
         '  <p class="sym-drop-sub">支持任意本地音频与标准 MIDI 乐谱，松开鼠标瞬间自动解构四声部与实时频谱。</p>',
         '  <ul class="sym-drop-formats">',
-        '    <li>.MP3</li><li>.WAV</li><li>.OGG</li><li>.M4A</li><li>.FLAC</li><li>.MID / .MIDI</li>',
+        '    <li>.MP3</li><li>.WAV</li><li>.MP4</li><li>.OGG</li><li>.M4A</li><li>.FLAC</li><li>.MID / .MIDI</li>',
         '  </ul>',
         '  <div class="sym-drop-meter-row">',
         '    <span>拆轨舱就绪</span>',
@@ -1676,12 +1676,12 @@
 
       const check = isSupportedMediaFile(file);
       if (!check.ok) {
-        const reason = `暂不支持「${file.name || '该文件'}」格式，请拖入 MP3 / WAV / OGG / M4A / FLAC 或 MIDI 文件。`;
+        const reason = `暂不支持「${file.name || '该文件'}」格式，请拖入 MP3 / WAV / MP4 / OGG / M4A / FLAC 或 MIDI 文件。`;
         overlay.classList.add('is-visible', 'is-reject');
         overlay.classList.remove('is-accept');
-        if (legendEl) legendEl.textContent = '格式未识别 · 仅支持音频与 MIDI 乐谱';
+        if (legendEl) legendEl.textContent = '格式未识别 · 仅支持音视频含音轨与 MIDI 乐谱';
         if (headlineEl) headlineEl.textContent = `表单乐团暂时读不懂「${file.name || '这个文件'}」`;
-        if (subEl) subEl.textContent = '请拖入 .mp3 / .wav / .ogg / .m4a / .flac / .mid / .midi 文件再试一次。';
+        if (subEl) subEl.textContent = '请拖入 .mp3 / .wav / .mp4 / .ogg / .m4a / .flac / .mid / .midi 文件再试一次。';
 
         if (directorRef && typeof directorRef.notify === 'function') {
           directorRef.notify({ type: 'drop_reject', fileName: file.name || '未知文件', reason });

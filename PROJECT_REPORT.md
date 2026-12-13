@@ -93,6 +93,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 | `TC-M1` | 手机自动路由与零 Canvas 校验 | Android Mobile UA 访问根路径 `/` 自动跳转 `/mobile.html`；`?view=desktop` 锁定桌面版；`mobile.html` 严格 `0 <canvas>`、0 报错、0 404、`ox=0, oy=0`。 | 通过（退出码 0） |
 | `TC-M2` | 移动版乐团、独奏与黑胶闭环 | 移动版「乐团」改换乐器与「`↺ 一键默认`」、10 层 `<details>` 独奏虹膜、「素颜」模式及「`● 压黑胶`」加载 `./vinyl/index.html?embed=shiyue&mobile=1` 全部贯通。 | 通过 |
 | `TC-M3` | Android Studio 虚拟机实机验收 | 在 `TianBangBang_API35`（Android 15, `1080×2400`）Chrome 中打开 `http://10.0.2.2:5189/` 实测：自动跳转移动版、12 根竖屏三色 `<meter>` 齐整无裁切、4 标签切换流畅、压制《Never Gonna Give You Up》18 圈黑胶转盘与盘心标签实机渲染清晰、修复 `33.3` 字体缺字。 | 通过（实机截图逐张核验） |
+| `TC-U1` | 桌面与移动双端 WAV/MP3/MP4 上传与压盘 | 运行 `verify_shiyue_uploads.js`，使用 `ffmpeg` 实造标准 `.wav`、`.mp3` 与含 H.264+AAC 音轨的 `.mp4` 在桌面版与手机版真实触发文件上传：全量成功解码、自动锁调、自动编配乐团、支持将上传音频离线压制 18 圈实体黑胶；损坏文件给出友好中文提示，全程 0 未捕获异常。 | 通过（双端 3 格式全绿） |
 
 ---
 
@@ -111,5 +112,6 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-13 | 修复上传任意本地音频（WAV/MP3/M4A/OGG/FLAC/MP4）离线自动扒谱时因 `melEArr` 拼写笔误触发的 `ReferenceError` 崩溃（修正为 `melArr`）；完善空文件与浏览器 `decodeAudioData` 失败时的清晰中文提示；扩展桌面/手机文件选择器及全局拖拽接收舱以原生支持 `.mp4` / `.webm` / `.opus` / `.mov`（含音轨视频文件直接抽取音轨演奏与压黑胶）。 | `core/symphony-audio-engine.js`, `core/symphony-director-pack.js`, `index.html`, `mobile.html`, `PROJECT_REPORT.md` | 解决用户反馈线上上传 WAV / MP3 / MP4 全部解析失败的问题。 |
 | 2026-12-13 | 抽离共享音频与曲谱内核至 `core/`；新增手机专属零 Canvas 前端 `mobile.html`、根路径自动识别路由（含微信/Android/iOS/窄屏与 `?view=desktop` 互切）及 `vinyl/index.html` 竖屏触控搓盘适配；在 Android Studio 虚拟机 `TianBangBang_API35` 实机验收并修复了移动端 12 根 `<meter>` 频柱 Flex 溢出、首屏异步采样加速、黑胶去重顶栏与 Android `33.3` 缺字细节。 | `index.html`, `mobile.html`, `core/*`, `vinyl/index.html`, `README.md`, `PROJECT_REPORT.md` | 新增面向手机用户的专属前端与自动分流，确保朋友在手机上打开链接即获得原生应用级体验。 |
 | 2026-12-13 | 从 `html-arena` 抽离组建独立仓库 `shiyue`，根路径 `/` 直接提供《视乐》主程序，内嵌黑胶工坊迁移至 `vinyl/index.html` 并更新 iframe 相对路径，新增独立 `README.md`、`GUIDE.md`、`PROJECT_REPORT.md` 与 `.gitignore`，准备部署至腾讯云 EdgeOne Makers 供外部公开访问。 | `index.html`, `vinyl/index.html`, `samples/*`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md`, `.gitignore` | 满足“视乐单独建仓 + 前端部署至腾讯云供朋友访问”的交付需求。 |
