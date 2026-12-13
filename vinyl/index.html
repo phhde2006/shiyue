@@ -1,0 +1,4544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>声纹凿刻仪 · PHONO-LATHE 1924 — 零素材物理沟槽声学仿真台</title>
+<style>
+  :root {
+    --bg-deep: #110e0c;
+    --bg-wood: #1c1612;
+    --bg-panel: #171412;
+    --bg-panel-hi: #211c18;
+    --brass-hi: #f2d594;
+    --brass: #c99a49;
+    --brass-dim: #7f5d24;
+    --brass-dark: #473314;
+    --ivory: #ebe3d2;
+    --ivory-dim: #a99f8c;
+    --ruby: #dc3a2c;
+    --ruby-glow: rgba(220, 58, 44, 0.55);
+    --amber: #ff9442;
+    --laser: #ff2b4a;
+    --eye-green: #58e39a;
+    --line: rgba(212, 168, 83, 0.22);
+    --line-strong: rgba(212, 168, 83, 0.45);
+    --shadow-hard: 0 12px 32px rgba(0, 0, 0, 0.65);
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", -apple-system, sans-serif;
+    --font-mono: "SF Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 32% 45%, rgba(72, 48, 28, 0.34) 0%, rgba(17, 14, 12, 0.96) 68%),
+      linear-gradient(145deg, #1b1410 0%, #100d0b 52%, #17120e 100%);
+    color: var(--ivory);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 细微铸铁颗粒底纹 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image:
+      radial-gradient(#fff 0.6px, transparent 0.6px),
+      radial-gradient(#000 0.6px, transparent 0.6px);
+    background-size: 6px 6px;
+    background-position: 0 0, 3px 3px;
+    z-index: 0;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    padding: 10px 14px 12px;
+    gap: 10px;
+  }
+
+  /* ========== 顶部铭牌与母盘切换栏 ========== */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background: linear-gradient(180deg, #221c17 0%, #16120f 100%);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: inset 0 1px 0 rgba(242, 213, 148, 0.12), 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 65%, #9a702b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 1px 12px rgba(201, 154, 73, 0.25);
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--ivory-dim);
+    text-transform: uppercase;
+    opacity: 0.82;
+  }
+
+  .disc-selector {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .disc-selector::-webkit-scrollbar { display: none; }
+
+  .disc-pill {
+    position: relative;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(201, 154, 73, 0.22);
+    background: linear-gradient(180deg, #25201b 0%, #191512 100%);
+    color: var(--ivory-dim);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .disc-pill:hover {
+    border-color: var(--brass);
+    color: var(--ivory);
+    transform: translateY(-1px);
+  }
+
+  .disc-pill.active {
+    border-color: var(--brass-hi);
+    color: #18120c;
+    font-weight: 600;
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 100%);
+    box-shadow: 0 0 14px rgba(201, 154, 73, 0.35);
+  }
+
+  .disc-pill.blank-pill.active {
+    background: linear-gradient(180deg, #f37b6c 0%, var(--ruby) 100%);
+    border-color: #ffaaa0;
+    color: #fff8f5;
+    box-shadow: 0 0 16px var(--ruby-glow);
+  }
+
+  .disc-pill.shiyue-pill {
+    display: none;
+    border-color: rgba(114, 168, 255, 0.42);
+    color: #c8defc;
+  }
+
+  .disc-pill.shiyue-pill.visible,
+  body.embed-shiyue .disc-pill.shiyue-pill {
+    display: inline-flex;
+    order: -1;
+  }
+
+  .disc-pill.shiyue-pill.active {
+    background: linear-gradient(180deg, #4b8bff 0%, #2457c5 100%);
+    border-color: #b4d2ff;
+    color: #ffffff;
+    box-shadow: 0 0 16px rgba(59, 130, 246, 0.45);
+  }
+
+  .shiyue-only { display: none; }
+  body.embed-shiyue .shiyue-only { display: inline-flex; align-items: center; gap: 4px; }
+  body.embed-shiyue .brand,
+  body.embed-shiyue #btnMute { display: none; }
+  body.embed-shiyue #app { padding: 8px 10px 8px; }
+  body.embed-shiyue .topbar { padding: 6px 10px; gap: 8px; }
+  body.embed-shiyue .disc-pill { padding: 4px 8px; font-size: 11.5px; }
+  body.embed-shiyue .seg-btn { padding: 4px 7px; font-size: 11px; }
+  body.embed-shiyue .action-btn { padding: 4px 8px; font-size: 11.5px; }
+
+  .action-btn.shiyue-accent {
+    border-color: rgba(114, 168, 255, 0.55);
+    color: #dbeafe;
+    background: linear-gradient(180deg, #21375f 0%, #152442 100%);
+  }
+
+  .action-btn.shiyue-accent:hover {
+    border-color: #93c5fd;
+    color: #ffffff;
+    background: linear-gradient(180deg, #29467a 0%, #1b3057 100%);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    overflow: hidden;
+    background: #120f0d;
+  }
+
+  .seg-btn {
+    padding: 5px 9px;
+    border: none;
+    background: transparent;
+    color: var(--ivory-dim);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    border-right: 1px solid rgba(201, 154, 73, 0.14);
+    white-space: nowrap;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn:hover { color: var(--ivory); background: rgba(201, 154, 73, 0.1); }
+  .seg-btn.active {
+    background: rgba(201, 154, 73, 0.25);
+    color: var(--brass-hi);
+    font-weight: 600;
+  }
+  .seg-btn.laser-active {
+    background: rgba(255, 43, 74, 0.24);
+    color: #ff8a9c;
+    font-weight: 600;
+  }
+
+  .action-btn {
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #27211b 0%, #1a1511 100%);
+    color: var(--ivory);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .action-btn:hover {
+    border-color: var(--brass-hi);
+    color: var(--brass-hi);
+  }
+  .action-btn.muted {
+    border-color: rgba(220, 58, 44, 0.55);
+    color: #f3887d;
+  }
+
+  /* ========== 主体双栏工作台 ========== */
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.86fr);
+    gap: 12px;
+  }
+
+  /* ----- 左侧：主唱盘物理台 ----- */
+  .plinth-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 46% 48%, rgba(56, 40, 26, 0.45) 0%, rgba(19, 15, 13, 0.96) 72%),
+      linear-gradient(160deg, #241b14 0%, #15110e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(242, 213, 148, 0.12),
+      inset 0 0 60px rgba(0, 0, 0, 0.55),
+      var(--shadow-hard);
+    overflow: hidden;
+  }
+
+  /* 四角黄铜螺丝铆钉 */
+  .rivet {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--brass-hi), var(--brass-dim) 70%, #2a1d0b 100%);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.8), inset 0 0 1px rgba(255,255,255,0.4);
+    z-index: 4;
+    pointer-events: none;
+  }
+  .rivet::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 4.5px;
+    width: 6px;
+    height: 1px;
+    background: rgba(30, 18, 6, 0.7);
+    transform: rotate(-32deg);
+  }
+  .rivet.tl { top: 9px; left: 9px; }
+  .rivet.tr { top: 9px; right: 9px; }
+  .rivet.bl { bottom: 9px; left: 9px; }
+  .rivet.br { bottom: 9px; right: 9px; }
+
+  .turntable-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    cursor: grab;
+  }
+  .turntable-viewport.dragging { cursor: grabbing; }
+  .turntable-viewport.tool-scratch { cursor: crosshair; }
+  .turntable-viewport.tool-flame { cursor: none; }
+  .turntable-viewport.tool-dust { cursor: cell; }
+  .turntable-viewport.tool-brush { cursor: ew-resize; }
+
+  #turntableCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 真空管猫眼电瓶指示器 + 频闪标签 */
+  .stage-hud-tl {
+    position: absolute;
+    top: 14px;
+    left: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .magic-eye-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+    background: rgba(14, 11, 9, 0.78);
+    border: 1px solid rgba(201, 154, 73, 0.26);
+    backdrop-filter: blur(4px);
+  }
+
+  #magicEyeCanvas {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--brass-dim);
+    background: #08120c;
+  }
+
+  .hud-metric {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .hud-metric-val {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--brass-hi);
+    font-weight: 600;
+  }
+
+  .hud-metric-lbl {
+    font-size: 10px;
+    color: var(--ivory-dim);
+  }
+
+  /* 右上状态徽标（例如卡槽警告 / 刻录中 / 发现彩蛋） */
+  .stage-status-stack {
+    position: absolute;
+    top: 14px;
+    right: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .status-badge {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--line);
+    background: rgba(18, 14, 11, 0.86);
+    color: var(--ivory);
+    display: none;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  .status-badge.show { display: inline-flex; }
+  .status-badge.rec {
+    border-color: var(--ruby);
+    color: #ffb8b0;
+    background: rgba(56, 14, 12, 0.88);
+  }
+  .status-badge.locked {
+    border-color: var(--amber);
+    color: #ffd5a8;
+    background: rgba(56, 32, 10, 0.9);
+  }
+  .status-badge.secret {
+    border-color: var(--eye-green);
+    color: #c2ffe0;
+    background: rgba(12, 42, 28, 0.92);
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulseDot 1s infinite ease-in-out;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.75); }
+  }
+
+  /* 3秒极简引导浮层（零遮挡，点击即落针消失） */
+  .onboarding-pill {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(17, 13, 10, 0.92);
+    border: 1px solid var(--brass);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.72), 0 0 24px rgba(201, 154, 73, 0.22);
+    color: var(--ivory);
+    font-size: 12px;
+    cursor: pointer;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    white-space: nowrap;
+  }
+  .onboarding-pill:hover {
+    border-color: var(--brass-hi);
+    transform: translateX(-50%) translateY(-2px);
+  }
+  .onboarding-pill.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px);
+  }
+  .onboarding-cta {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+    color: #1a120a;
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  /* 唱盘底部实体控制台与物理工具带 */
+  .deck-dock {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, #1b1612 0%, #130f0d 100%);
+    z-index: 4;
+  }
+
+  .mech-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .mech-btn {
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(201, 154, 73, 0.28);
+    background: linear-gradient(180deg, #2a231c 0%, #191410 100%);
+    color: var(--ivory);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .mech-btn:hover {
+    border-color: var(--brass-hi);
+    color: var(--brass-hi);
+  }
+  .mech-btn.on {
+    border-color: var(--brass-hi);
+    background: linear-gradient(180deg, rgba(201, 154, 73, 0.34) 0%, rgba(127, 93, 36, 0.25) 100%);
+    color: var(--brass-hi);
+    box-shadow: 0 0 12px rgba(201, 154, 73, 0.22);
+  }
+  .mech-btn.rev-on {
+    border-color: var(--eye-green);
+    color: #9ff7c9;
+    background: rgba(24, 72, 48, 0.45);
+  }
+  .mech-btn .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4e463d;
+    transition: all 0.18s ease;
+  }
+  .mech-btn.on .led {
+    background: var(--amber);
+    box-shadow: 0 0 7px var(--amber);
+  }
+  .mech-btn.rev-on .led {
+    background: var(--eye-green);
+    box-shadow: 0 0 7px var(--eye-green);
+  }
+
+  .rpm-strip {
+    display: inline-flex;
+    border: 1px solid rgba(201, 154, 73, 0.24);
+    border-radius: 5px;
+    overflow: hidden;
+    background: #100d0b;
+  }
+  .rpm-btn {
+    padding: 5px 8px;
+    border: none;
+    background: transparent;
+    color: var(--ivory-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    border-right: 1px solid rgba(201, 154, 73, 0.14);
+    transition: all 0.14s ease;
+  }
+  .rpm-btn:last-child { border-right: none; }
+  .rpm-btn:hover { color: var(--ivory); }
+  .rpm-btn.active {
+    background: rgba(201, 154, 73, 0.28);
+    color: var(--brass-hi);
+    font-weight: 700;
+  }
+
+  .tools-rack {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tool-btn {
+    padding: 6px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(201, 154, 73, 0.22);
+    background: linear-gradient(180deg, #251f1a 0%, #171310 100%);
+    color: var(--ivory-dim);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .tool-btn:hover {
+    color: var(--ivory);
+    border-color: var(--brass);
+  }
+  .tool-btn.active {
+    border-color: var(--brass-hi);
+    color: #18120c;
+    font-weight: 600;
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 100%);
+    box-shadow: 0 0 12px rgba(201, 154, 73, 0.32);
+  }
+  .tool-btn.flame-active {
+    border-color: #ffb878;
+    color: #210c04;
+    background: linear-gradient(180deg, #ffba6b 0%, #e06127 100%);
+    box-shadow: 0 0 14px rgba(255, 132, 52, 0.45);
+  }
+
+  /* ----- 右侧：40× 暗场光学显微镜 + 直刻工坊舱 ----- */
+  .side-column {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 10px;
+  }
+
+  .scope-card {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #1d1814 0%, #13100e 100%);
+    box-shadow: inset 0 1px 0 rgba(242, 213, 148, 0.1), var(--shadow-hard);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--brass-hi);
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid rgba(201, 154, 73, 0.3);
+    color: var(--ivory-dim);
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  .scope-body {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+  }
+
+  .eyepiece-shell {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    padding: 7px;
+    background:
+      conic-gradient(from 25deg, #62471d, #d8ad5e, #7b5a23, #f3d796, #5c421a, #c79847, #62471d);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.75),
+      inset 0 2px 4px rgba(255, 240, 200, 0.35),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.7);
+    cursor: crosshair;
+  }
+
+  .eyepiece-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #070606;
+    border: 2px solid #1e1710;
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.9);
+  }
+
+  #scopeCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .eyepiece-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9.5px;
+    color: rgba(242, 213, 148, 0.85);
+    background: rgba(10, 8, 7, 0.72);
+    padding: 2px 7px;
+    border-radius: 99px;
+    border: 1px solid rgba(201, 154, 73, 0.3);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .tele-box {
+    padding: 6px 8px;
+    border-radius: 5px;
+    background: rgba(9, 8, 7, 0.65);
+    border: 1px solid rgba(201, 154, 73, 0.16);
+  }
+
+  .tele-lbl {
+    font-size: 10px;
+    color: var(--ivory-dim);
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .tele-val {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ivory);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tele-val.warn { color: var(--amber); }
+  .tele-val.danger { color: #ff7a6b; }
+  .tele-val.ok { color: var(--eye-green); }
+
+  .scope-note {
+    margin-top: 4px;
+    grid-column: 1 / -1;
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: var(--ivory-dim);
+    background: rgba(201, 154, 73, 0.06);
+    border-left: 2px solid var(--brass);
+    padding: 4px 7px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* ----- 右下：实验室档案 / 红宝石直刻工坊 ----- */
+  .lab-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #1d1814 0%, #13100e 100%);
+    box-shadow: inset 0 1px 0 rgba(242, 213, 148, 0.1), var(--shadow-hard);
+    overflow: hidden;
+  }
+
+  .lab-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(201, 154, 73, 0.18);
+    padding-bottom: 7px;
+  }
+
+  .tab-pills {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tab-btn {
+    padding: 4px 9px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ivory-dim);
+    font-size: 11.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .tab-btn:hover { color: var(--ivory); }
+  .tab-btn.active {
+    background: rgba(201, 154, 73, 0.2);
+    border-color: rgba(201, 154, 73, 0.45);
+    color: var(--brass-hi);
+    font-weight: 600;
+  }
+  .tab-btn.rec-tab.active {
+    background: rgba(220, 58, 44, 0.24);
+    border-color: rgba(220, 58, 44, 0.65);
+    color: #ffada4;
+  }
+
+  .lab-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .lab-pane.active { display: flex; }
+  .lab-pane::-webkit-scrollbar { width: 4px; }
+  .lab-pane::-webkit-scrollbar-thumb { background: var(--brass-dark); border-radius: 4px; }
+
+  .archive-card {
+    padding: 9px 10px;
+    border-radius: 6px;
+    background: rgba(10, 8, 7, 0.56);
+    border: 1px solid rgba(201, 154, 73, 0.2);
+  }
+  .archive-name {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    color: var(--brass-hi);
+    margin-bottom: 4px;
+  }
+  .archive-desc {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--ivory-dim);
+  }
+  .archive-clue {
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: rgba(88, 227, 154, 0.08);
+    border: 1px dashed rgba(88, 227, 154, 0.35);
+    color: #b7f5d4;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .quick-exp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .exp-btn {
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(201, 154, 73, 0.24);
+    background: linear-gradient(180deg, #241e19 0%, #181410 100%);
+    color: var(--ivory);
+    font-size: 11.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .exp-btn:hover {
+    border-color: var(--brass-hi);
+    transform: translateY(-1px);
+  }
+  .exp-btn small {
+    font-size: 10px;
+    color: var(--ivory-dim);
+  }
+
+  /* 直刻工坊内部 */
+  .lathe-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: rgba(220, 58, 44, 0.09);
+    border: 1px solid rgba(220, 58, 44, 0.35);
+  }
+
+  .lathe-cut-btn {
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: 1px solid #f07b6f;
+    background: linear-gradient(180deg, #e04637 0%, #a82419 100%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 0 14px rgba(220, 58, 44, 0.35);
+    transition: all 0.15s ease;
+  }
+  .lathe-cut-btn.cutting {
+    background: linear-gradient(180deg, #ff5d4d 0%, #d42617 100%);
+    box-shadow: 0 0 22px rgba(255, 76, 58, 0.65);
+  }
+
+  .synth-voice-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .brass-keys {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    height: 62px;
+  }
+
+  .bkey {
+    position: relative;
+    border: 1px solid rgba(201, 154, 73, 0.45);
+    border-radius: 4px 4px 6px 6px;
+    background: linear-gradient(180deg, #352b20 0%, #241c14 68%, #18120c 100%);
+    color: var(--brass-hi);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 5px;
+    gap: 2px;
+    transition: all 0.07s ease;
+    box-shadow: inset 0 1px 0 rgba(242, 213, 148, 0.2), 0 3px 0 #0e0a07;
+  }
+  .bkey:hover {
+    background: linear-gradient(180deg, #473928 0%, #2e2419 100%);
+  }
+  .bkey.pressed {
+    transform: translateY(2px);
+    box-shadow: inset 0 0 10px rgba(242, 213, 148, 0.45), 0 1px 0 #0e0a07;
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 100%);
+    color: #1a120a;
+  }
+  .bkey .note-lbl {
+    font-family: var(--font-serif);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .bkey .kbd-lbl {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    opacity: 0.65;
+  }
+
+  .glyph-box {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .glyph-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 9px;
+    border-radius: 5px;
+    border: 1px solid rgba(201, 154, 73, 0.35);
+    background: #0f0c0a;
+    color: var(--ivory);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .glyph-input:focus {
+    border-color: var(--brass-hi);
+    box-shadow: 0 0 0 2px rgba(201, 154, 73, 0.16);
+  }
+
+  .small-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--ivory-dim);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: 64px;
+    transform: translateX(-50%) translateY(-10px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(18, 14, 11, 0.94);
+    border: 1px solid var(--brass);
+    color: var(--brass-hi);
+    font-size: 12px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.28s ease;
+    z-index: 30;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 1220px) {
+    .workspace { grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.92fr); }
+    .scope-body { grid-template-columns: 156px minmax(0, 1fr); }
+    .eyepiece-shell { width: 156px; height: 156px; }
+    .brand-sub { display: none; }
+  }
+
+  @media (max-width: 1020px) {
+    .deck-dock { flex-wrap: wrap; gap: 6px; padding: 7px 10px; }
+    .mech-controls { gap: 5px; }
+    .tools-rack { gap: 4px; flex-wrap: wrap; }
+    .mech-btn, .tool-btn { padding: 4px 7px; font-size: 10.5px; }
+    .rpm-btn { padding: 4px 6px; font-size: 10px; }
+    .topbar { gap: 6px; padding: 5px 8px; }
+    .top-actions { gap: 5px; }
+    .disc-pill { padding: 3px 7px; font-size: 10.5px; }
+    .seg-btn { padding: 3px 6px; font-size: 10.5px; }
+    .action-btn { padding: 3px 7px; font-size: 10.5px; }
+  }
+
+  @media (max-width: 920px) {
+    .workspace { grid-template-columns: minmax(0, 1fr) minmax(295px, 0.95fr); gap: 8px; }
+    .scope-card { padding: 8px 9px; }
+    .scope-body { grid-template-columns: 124px minmax(0, 1fr); gap: 8px; }
+    .eyepiece-shell { width: 124px; height: 124px; }
+    .telemetry-grid { gap: 4px; }
+    .tele-box { padding: 4px 6px; }
+    .tele-val { font-size: 11.5px; }
+    .lab-card { padding: 8px 9px; }
+    .archive-card { padding: 7px 8px; }
+    .archive-name { font-size: 12.5px; }
+    .archive-desc, .archive-clue { font-size: 10.5px; line-height: 1.4; }
+    .exp-btn { padding: 6px 7px; font-size: 11px; }
+    .exp-btn small { font-size: 9.5px; }
+  }
+
+  @media (max-height: 760px) {
+    #app { padding: 7px 10px 8px; gap: 7px; }
+    .topbar { padding: 6px 12px; }
+    .scope-card { padding: 8px 10px; }
+    .scope-body { grid-template-columns: 164px minmax(0, 1fr); gap: 9px; }
+    .eyepiece-shell { width: 164px; height: 164px; }
+    .lab-card { padding: 8px 10px; }
+    .brass-keys { height: 50px; }
+    .deck-dock { padding: 7px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 顶部铭牌与母盘切换 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">声纹凿刻仪</span>
+      <span class="brand-sub">PHONO-LATHE 1924</span>
+    </div>
+
+    <div class="disc-selector" id="discSelector">
+      <button class="disc-pill active" data-disc="0" title="I · 月光八音盒与雨夜钟楼">I · 月光</button>
+      <button class="disc-pill" data-disc="1" title="II · 1927 逆时针秘档盘">II · 秘档</button>
+      <button class="disc-pill" data-disc="2" title="III · 芝加哥机械爵士三重奏">III · 爵士</button>
+      <button class="disc-pill" data-disc="3" title="IV · 自然微声物理标本">IV · 微声</button>
+      <button class="disc-pill blank-pill" data-disc="4" title="✦ 空白直刻蜡盘">✦ 空白盘</button>
+      <button class="disc-pill shiyue-pill" data-disc="5" id="discPillShiyue" title="由《视乐》18 套真实乐器交响厅压制的实体物理黑胶母盘">✦ 视乐母盘</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="action-btn shiyue-only shiyue-accent" id="btnShiyueRepress" title="重新离线压制当前《视乐》交响厅曲目与实时乐器配置">✦ 压入视乐</button>
+      <div class="seg-group" id="pickupGroup" title="切换物理拾音原理">
+        <button class="seg-btn" data-pickup="horn" title="1924 机械号角：云母振膜暖中频">1924 号角</button>
+        <button class="seg-btn active" data-pickup="hifi" title="1972 动磁唱头：宽频直读">1972 动磁</button>
+        <button class="seg-btn" data-pickup="laser" title="1989 激光干涉：无接触跨越划痕跳针">1989 激光</button>
+      </div>
+      <button class="action-btn" id="btnExportWav" title="将当前物理沟槽与划痕实时导出为真实 WAV 音频">↓ 导出 WAV</button>
+      <button class="action-btn" id="btnMute" title="静音或恢复声音">🔊 声学开启</button>
+    </div>
+  </header>
+
+  <!-- 主体双栏工作台 -->
+  <main class="workspace">
+    <!-- 左：物理唱盘工作台 -->
+    <section class="plinth-stage">
+      <span class="rivet tl"></span>
+      <span class="rivet tr"></span>
+      <span class="rivet bl"></span>
+      <span class="rivet br"></span>
+
+      <div class="turntable-viewport" id="turntableViewport">
+        <canvas id="turntableCanvas"></canvas>
+
+        <!-- 左上真空管猫眼与实时物理状态 -->
+        <div class="stage-hud-tl">
+          <div class="magic-eye-wrap">
+            <canvas id="magicEyeCanvas" width="56" height="56"></canvas>
+            <div class="hud-metric">
+              <span class="hud-metric-val" id="hudRpm">33.3 RPM</span>
+              <span class="hud-metric-lbl" id="hudTrack">第 01 / 18 圈 · 动磁拾音</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右上物理状态警报与彩蛋印章 -->
+        <div class="stage-status-stack">
+          <div class="status-badge rec" id="badgeRec">
+            <span class="pulse-dot"></span> 红宝石直刻中 · 实时凿入螺旋沟槽
+          </div>
+          <div class="status-badge locked" id="badgeLocked">
+            <span class="pulse-dot"></span> 卡槽跳针循环 · 可拖唱臂跨过或切激光读声
+          </div>
+          <div class="status-badge secret" id="badgeSecret">
+            ✦ 已破译 1927 逆时针密文声纹
+          </div>
+        </div>
+
+        <!-- 3 秒直觉引导浮标 -->
+        <div class="onboarding-pill" id="onboardingPill">
+          <span class="onboarding-cta">点击落针发声</span>
+          <span>按住黑胶搓盘 · 切底栏工具可划痕、烤弯或直刻</span>
+        </div>
+      </div>
+
+      <!-- 唱盘底部实体操纵杆与物理工具带 -->
+      <div class="deck-dock">
+        <div class="mech-controls">
+          <button class="mech-btn on" id="btnMotor" title="开关转盘马达（断电后真实惯性降调滑停）">
+            <span class="led"></span>马达
+          </button>
+          <button class="mech-btn" id="btnArm" title="液压抬臂 / 落针到当前沟槽">
+            <span class="led"></span>落针
+          </button>
+          <div class="rpm-strip" id="rpmStrip">
+            <button class="rpm-btn active" data-rpm="33.333">33⅓</button>
+            <button class="rpm-btn" data-rpm="45">45</button>
+            <button class="rpm-btn" data-rpm="78">78</button>
+          </div>
+          <button class="mech-btn" id="btnReverse" title="逆转马达方向（物理倒放当前沟槽！）">
+            <span class="led"></span>倒转
+          </button>
+        </div>
+
+        <div class="tools-rack" id="toolsRack">
+          <button class="tool-btn active" data-tool="hand" title="按住唱片搓盘/减速/倒放，或直接抓起黄铜唱头换圈">🖐 搓盘</button>
+          <button class="tool-btn" data-tool="scratch" title="在旋转的盘面划出真实物理划痕，造成爆豆与跳针卡槽">🔪 划痕</button>
+          <button class="tool-btn" data-tool="flame" title="用酒精灯炙烤盘面，使其物理翘曲抖晃、高温处沟槽热熔">🔥 烤弯</button>
+          <button class="tool-btn" data-tool="dust" title="撒下微尘纤维，唱针铲积绒毛后音色发闷">🌫 落尘</button>
+          <button class="tool-btn" data-tool="brush" title="天鹅绒刷轻拂盘面，清理针尖积灰">🧹 绒刷</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：40× 暗场光学显微镜 + 实验与凿刻工坊 -->
+    <aside class="side-column">
+      <!-- 40× 显微目镜 -->
+      <section class="scope-card">
+        <div class="card-head">
+          <div class="card-title">40× 微槽目镜</div>
+          <span class="card-tag" id="scopeModeTag">暗场光学</span>
+        </div>
+        <div class="scope-body">
+          <div class="eyepiece-shell" id="scopeShell" title="实时显微视野：开启「手绘微雕」后可在此直接画波形凿入沟槽">
+            <div class="eyepiece-inner">
+              <canvas id="scopeCanvas"></canvas>
+              <div class="eyepiece-hint" id="scopeHint">100 μm / 格</div>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-box">
+              <div class="tele-lbl">横向摆幅</div>
+              <div class="tele-val" id="teleDisp">0.0 μm</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-lbl">盘面翘曲</div>
+              <div class="tele-val" id="teleWarp">0.00 mm</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-lbl">划痕数</div>
+              <div class="tele-val" id="teleScratch">0 道</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-lbl">针尖积灰</div>
+              <div class="tele-val ok" id="teleLint">0%</div>
+            </div>
+            <div class="tele-box" style="grid-column: 1 / -1; padding: 4px 7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;gap:6px;">
+                <span class="tele-lbl" style="margin:0;">激光测高</span>
+                <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--ivory-dim);white-space:nowrap;" id="teleProfileTag">平整</span>
+              </div>
+              <canvas id="profileCanvas" width="220" height="22" style="display:block;width:100%;height:22px;"></canvas>
+            </div>
+            <div class="scope-note" id="scopeNote" style="margin-top:0;">
+              1972 动磁 · 实时微槽几何直读
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 下半舱：档案实验 & 红宝石直刻工坊 -->
+      <section class="lab-card">
+        <div class="lab-tabs">
+          <div class="tab-pills">
+            <button class="tab-btn active" data-tab="archive" id="tabBtnArchive">母盘与实验</button>
+            <button class="tab-btn rec-tab" data-tab="lathe" id="tabBtnLathe">✦ 直刻工坊</button>
+          </div>
+          <button class="action-btn" id="btnRestoreDisc" style="padding:3px 8px;font-size:10.5px;" title="压制一张无划痕、无翘曲的新碟">重置碟面</button>
+        </div>
+
+        <!-- 面板 1：母盘档案与快捷实验 -->
+        <div class="lab-pane active" id="paneArchive">
+          <div class="archive-card">
+            <div class="archive-name" id="archiveName">I · 月光八音盒（1924）</div>
+            <div class="archive-desc" id="archiveDesc">
+              纯数学钢齿模态合成，实时压入 18 圈螺旋物理沟槽。
+            </div>
+            <div class="archive-clue" id="archiveClue">
+              ✦ 按住碟面搓盘，或切「🔪 划痕」看目镜针尖撞击爆豆。
+            </div>
+          </div>
+
+          <div class="quick-exp-grid">
+            <button class="exp-btn" id="expJumpLathe">
+              <span>✦ 空白直刻</span>
+              <small>弹琴 · 刻字 · 手绘声波</small>
+            </button>
+            <button class="exp-btn" id="expSecretDisc">
+              <span>↺ 逆转秘档</span>
+              <small>倒放唤醒 1927 隐藏旋律</small>
+            </button>
+            <button class="exp-btn" id="expDemoScratch">
+              <span>⚡ 制造跳针</span>
+              <small>卡槽循环，切激光跨越</small>
+            </button>
+            <button class="exp-btn" id="expDemoWarp">
+              <span>🔥 高温烤弯</span>
+              <small>物理翘曲与音高抖晃</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- 面板 2：红宝石直刻工坊 -->
+        <div class="lab-pane" id="paneLathe">
+          <div class="lathe-bar">
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <strong style="font-size:12px;color:#ffd0ca;">红宝石直刻头</strong>
+              <span style="font-size:10.5px;color:var(--ivory-dim);" id="latheHint">下刀后，弹琴 / 刻字 / 手绘实时刻入沟槽</span>
+            </div>
+            <button class="lathe-cut-btn" id="btnCutToggle">● 下刀刻录</button>
+          </div>
+
+          <div class="synth-voice-row">
+            <span style="font-size:11px;color:var(--ivory-dim);">声源 (A-K)：</span>
+            <div class="seg-group" id="voiceGroup">
+              <button class="seg-btn active" data-voice="celesta">钢片琴</button>
+              <button class="seg-btn" data-voice="guzheng">古筝</button>
+              <button class="seg-btn" data-voice="tube">电子管</button>
+              <button class="seg-btn" data-voice="bell">铜钟</button>
+            </div>
+          </div>
+
+          <div class="brass-keys" id="brassKeys">
+            <button class="bkey" data-note="0"><span class="note-lbl">宫 C</span><span class="kbd-lbl">A</span></button>
+            <button class="bkey" data-note="1"><span class="note-lbl">商 D</span><span class="kbd-lbl">S</span></button>
+            <button class="bkey" data-note="2"><span class="note-lbl">角 E</span><span class="kbd-lbl">D</span></button>
+            <button class="bkey" data-note="3"><span class="note-lbl">清 F</span><span class="kbd-lbl">F</span></button>
+            <button class="bkey" data-note="4"><span class="note-lbl">徵 G</span><span class="kbd-lbl">G</span></button>
+            <button class="bkey" data-note="5"><span class="note-lbl">羽 A</span><span class="kbd-lbl">H</span></button>
+            <button class="bkey" data-note="6"><span class="note-lbl">变 B</span><span class="kbd-lbl">J</span></button>
+            <button class="bkey" data-note="7"><span class="note-lbl">高 C</span><span class="kbd-lbl">K</span></button>
+          </div>
+
+          <div class="glyph-box">
+            <input type="text" class="glyph-input" id="glyphInput" maxlength="8" value="声纹梦境" placeholder="输入汉字刻进沟槽…" />
+            <button class="mech-btn on" id="btnEngraveGlyph" style="flex-shrink:0;">刻进黑胶</button>
+          </div>
+
+          <div class="small-row">
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="chkMicroDraw" style="accent-color:#dc3a2c;" />
+              <span>开启目镜手绘微雕</span>
+            </label>
+            <button class="action-btn" id="btnMicOpt" style="padding:3px 7px;font-size:10px;">🎙 麦录</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 模块 A：物理几何常量与核心状态
+  // =========================================================================
+  const GROOVE_SR = 44100;
+  const TURNS = 18;                         // 18 圈高密度物理阿基米德螺旋
+  const NOMINAL_RPM = 33.333333;
+  const SEC_PER_TURN = 60 / NOMINAL_RPM;    // 1.8 秒 / 圈
+  const TOTAL_SEC = TURNS * SEC_PER_TURN;   // 32.4 秒满盘母带
+  const TOTAL_SAMPLES = Math.floor(TOTAL_SEC * GROOVE_SR); // 1,428,840 samples (~5.7MB)
+  const DAMAGE_DIV = 4;                     // 损伤脉冲场 1/4 降采样（0.09ms 极高精度）
+  const DAMAGE_LEN = Math.ceil(TOTAL_SAMPLES / DAMAGE_DIV);
+  const TWO_PI = Math.PI * 2;
+  const MAX_PHASE = TWO_PI * TURNS;
+
+  const R_OUTER = 0.935;                    // 沟槽起始外半径（归一化）
+  const R_INNER = 0.365;                    // 沟槽终止内半径
+  const R_LABEL = 0.325;                    // 纸标半径
+  const ALPHA_NEEDLE = 0.38;                // 唱针固定物理基准世界角（确保视觉划痕与音频爆豆 0.000° 绝对死锁同步！）
+
+  // 安全圆角矩形绘制（兼容所有浏览器版本）
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  // 翘曲热变形极坐标高度场（36 扇区 × 12 环）
+  const WARP_ANG = 36;
+  const WARP_RAD = 12;
+
+  // 母盘元数据档案
+  const DISC_CATALOG = [
+    {
+      id: 0,
+      short: 'I · 月光',
+      name: 'I · 月光八音盒（1924）',
+      labelMain: 'CLAIR DE BOÎTE',
+      labelSub: '1924 · 钢齿八音盒与雨夜钟楼',
+      labelColor: '#8d2b24',
+      labelAccent: '#e6c071',
+      desc: '纯数学钢齿模态合成，实时压入 18 圈螺旋物理沟槽。',
+      clue: '✦ 按住碟面搓盘，或切「🔪 划痕」看目镜针尖撞击爆豆。'
+    },
+    {
+      id: 1,
+      short: 'II · 秘档',
+      name: 'II · 逆时针密码（1927 秘档）',
+      labelMain: 'ARCHIVE No.1927',
+      labelSub: '绝密声纹 · 逆向压制母盘',
+      labelColor: '#1f4438',
+      labelAccent: '#d9be7a',
+      desc: '顺时针播放为反转密文杂响的 1927 实验蜡盘。',
+      clue: '✦ 点击「倒转」或逆时针回搓，隐藏管风琴咏叹调即刻苏醒。'
+    },
+    {
+      id: 2,
+      short: 'III · 爵士',
+      name: 'III · 芝加哥爵士三重奏（1958）',
+      labelMain: 'BLUE BRASS TRIO',
+      labelSub: '1958 · 拨弦低音与刷鼓热录音',
+      labelColor: '#253959',
+      labelAccent: '#ecc674',
+      desc: '物理拨弦行走贝斯、铜刷鼓与温暖爵士九和弦。',
+      clue: '✦ 切 45 RPM 搓盘，或用「🔥 烤弯」调出迷幻复古抖晃。'
+    },
+    {
+      id: 3,
+      short: 'IV · 微声',
+      name: 'IV · 自然微声标本',
+      labelMain: 'ACOUSTIC ATLAS',
+      labelSub: '自然声波微槽纹理图谱',
+      labelColor: '#4c3823',
+      labelAccent: '#e8cb86',
+      desc: '收录玻璃风铃、急雨、滚雷与怀表擒纵物理声纹。',
+      clue: '✦ 拖唱头换圈，在目镜下肉眼对比宽波滚雷与锯齿风铃。'
+    },
+    {
+      id: 4,
+      short: '✦ 空白盘',
+      name: 'V · 空白直刻漆盘',
+      labelMain: 'BLANK LACQUER',
+      labelSub: 'DIRECT-TO-DISC · 等待直刻',
+      labelColor: '#1b1918',
+      labelAccent: '#e05344',
+      desc: '全新镜面母盘，切入「✦ 直刻工坊」亲手雕刻声音。',
+      clue: '✦ 点「● 下刀刻录」后弹琴、刻汉字或目镜手绘声波。'
+    },
+    {
+      id: 5,
+      short: '✦ 视乐母盘',
+      name: 'VI · 《视乐》实录母盘',
+      labelMain: 'SHIYUE MASTER',
+      labelSub: '视乐交响厅 · 实时压制',
+      labelColor: '#1a2e4c',
+      labelAccent: '#f2d388',
+      desc: '承接《视乐》18 套真乐器合奏的 32.4s 物理黑胶母盘。',
+      clue: '✦ 搓盘、换 1924 号角、划痕或烤弯，随时「↓ 导出 WAV」。'
+    }
+  ];
+
+  // 《视乐》传入的物理母带缓存（支持“重压新碟”完好恢复）
+  let shiyueMasterPcm = null;
+  let shiyueMasterMeta = null;
+  const isShiyueEmbed = (() => {
+    try {
+      return new URLSearchParams(window.location.search).get('embed') === 'shiyue';
+    } catch (_) {
+      return false;
+    }
+  })();
+
+  // 主物理数据场（零 GC 复用）
+  const groove = new Float32Array(TOTAL_SAMPLES);         // 物理微沟槽横向位移 [-1, 1]
+  const damageBuf = new Float32Array(DAMAGE_LEN);         // 划痕物理脉冲场
+  const warpGrid = new Float32Array(WARP_ANG * WARP_RAD); // 盘面翘曲高度场 [-1, 1]
+  const heatGrid = new Float32Array(WARP_ANG * WARP_RAD); // 盘面实时温度 [0, 1]
+  const turnEnergy = new Float32Array(TURNS * 4);         // 用于渲染真实黑胶反光音轨环带
+
+  // 核心系统状态
+  const state = {
+    discId: 0,
+    pickup: 'hifi',        // 'horn' | 'hifi' | 'laser'
+    tool: 'hand',          // 'hand' | 'scratch' | 'flame' | 'dust' | 'brush'
+    motorOn: true,
+    reverse: false,
+    targetRpm: NOMINAL_RPM,
+    omega: (NOMINAL_RPM / 60) * TWO_PI, // 当前物理角速度 rad/s
+    platterAngle: 0,       // 当前转盘视觉旋转角 rad
+    armDown: false,        // 唱针是否落盘
+    armLift: 1.0,          // 0 = 落针咬合, 1 = 抬起悬空（液压平滑过渡）
+    phase: TWO_PI * 0.45,  // 唱针当前所处连续螺旋相位 [0, MAX_PHASE]
+    stylusDisp: 0,         // 当前针尖横向瞬时位移 [-1, 1]
+    stylusBounce: 0,       // 针尖遭划痕弹跳震动量
+    currentWarpH: 0,       // 唱针正下方当前盘面翘曲高度
+    currentWarpSlope: 0,   // 唱针正下方翘曲切向斜率（触发 Wow & Flutter）
+    maxWarpMm: 0,          // 全盘最大热翘曲毫米数
+    stylusLint: 0,         // 针尖积灰毛球 [0, 1]
+    muted: false,
+    audioReady: false,
+    onboarded: false,
+
+    // 卡槽跳针物理
+    scratches: [],         // 视觉与物理划痕线段记录
+    lockedZones: [],       // 会引发跳针循环的深划痕 { turn, theta, severity }
+    isLockedGroove: false,
+    lockedCooldown: 0,
+    secretUnlocked: false,
+    reverseListenSec: 0,
+
+    // 灰尘、切屑、烟雾、火星
+    dusts: [],             // 附着在盘面本体极坐标的微尘/水滴 { r, theta, size, type, alpha }
+    swarf: [],             // 刻录飞出的黑色卷曲切屑
+    sparks: [],            // 刻刀/划痕微观崩屑与热烟
+
+    // 交互状态
+    pointerDown: false,
+    draggingPlatter: false,
+    draggingArm: false,
+    hoveringHead: false,
+    scratchPrevDisc: null,
+    pointerClient: { x: 0, y: 0 },
+    pointerLocal: { x: 0, y: 0, inDisc: false, r: 0, thetaDisc: 0 },
+    prevPointerAng: 0,
+    handAngularVel: 0,
+
+    // 红宝石直刻工坊状态
+    cutting: false,
+    cutArmLift: 1.0,
+    cutPhase: TWO_PI * 0.5,
+    cutStartPhase: TWO_PI * 0.5,
+    prevCutIdx: -1,
+    customEngraveText: '',
+    voiceType: 'celesta',
+    microDrawEnabled: false,
+    microDrawing: false,
+    microDrawVal: 0,
+    microDrawPrev: 0,
+    micActive: false,
+    micSignal: 0,
+
+    // 电平统计（用于猫眼指示管）
+    rmsLevel: 0,
+    peakLevel: 0,
+
+    // 布局几何缓存
+    cx: 300,
+    cy: 300,
+    discRadius: 210,
+    pivotX: 520,
+    pivotY: 110,
+    armLen: 260,
+    headX: 400,
+    headY: 320
+  };
+
+  // =========================================================================
+  // 模块 B：极坐标/螺旋转换与翘曲场工具函数
+  // =========================================================================
+  function phaseToRadius(phase) {
+    const u = Math.max(0, Math.min(TURNS, phase / TWO_PI));
+    return R_OUTER - (u / TURNS) * (R_OUTER - R_INNER);
+  }
+
+  function radiusToTurn(rNorm) {
+    const t = (R_OUTER - rNorm) / (R_OUTER - R_INNER);
+    return Math.max(0, Math.min(TURNS - 0.001, t * TURNS));
+  }
+
+  function wrapAngle(a) {
+    let v = a % TWO_PI;
+    if (v < 0) v += TWO_PI;
+    return v;
+  }
+
+  function sampleWarp(rNorm, thetaDisc) {
+    const rf = Math.max(0, Math.min(0.999, (rNorm - R_LABEL) / (1.0 - R_LABEL))) * (WARP_RAD - 1);
+    const af = (wrapAngle(thetaDisc) / TWO_PI) * WARP_ANG;
+    const r0 = Math.floor(rf);
+    const r1 = Math.min(WARP_RAD - 1, r0 + 1);
+    const rt = rf - r0;
+    const a0 = Math.floor(af) % WARP_ANG;
+    const a1 = (a0 + 1) % WARP_ANG;
+    const at = af - Math.floor(af);
+
+    const h00 = warpGrid[r0 * WARP_ANG + a0];
+    const h10 = warpGrid[r0 * WARP_ANG + a1];
+    const h01 = warpGrid[r1 * WARP_ANG + a0];
+    const h11 = warpGrid[r1 * WARP_ANG + a1];
+
+    const h0 = h00 + (h10 - h00) * at;
+    const h1 = h01 + (h11 - h01) * at;
+    const h = h0 + (h1 - h0) * rt;
+
+    // 切向斜率 dH / dTheta（用于计算音高抖晃 Wow & Flutter）
+    const aPrev = (a0 - 1 + WARP_ANG) % WARP_ANG;
+    const aNext = (a0 + 1) % WARP_ANG;
+    const slope = (warpGrid[r0 * WARP_ANG + aNext] - warpGrid[r0 * WARP_ANG + aPrev]) * (WARP_ANG / (2 * TWO_PI));
+    return { h, slope };
+  }
+
+  // =========================================================================
+  // 模块 C：纯数学物理母盘压制器 + 汉字光声转译器
+  // =========================================================================
+  function midiToFreq(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  // 叠加一个物理金属八音盒音符（真实悬臂金属非谐波泛音模态）
+  function addMusicBoxNote(buf, startSec, freq, durSec, amp) {
+    const s0 = Math.floor(startSec * GROOVE_SR);
+    const len = Math.floor(durSec * GROOVE_SR);
+    const maxI = Math.min(buf.length - s0, len);
+    if (maxI <= 0 || s0 < 0) return;
+    const w1 = TWO_PI * freq / GROOVE_SR;
+    const w2 = TWO_PI * (freq * 2.756) / GROOVE_SR;
+    const w3 = TWO_PI * (freq * 5.404) / GROOVE_SR;
+    const w4 = TWO_PI * (freq * 2.0) / GROOVE_SR;
+    for (let i = 0; i < maxI; i++) {
+      const t = i / GROOVE_SR;
+      const atk = t < 0.003 ? t / 0.003 : 1;
+      const e1 = Math.exp(-t * 2.15);
+      const e2 = Math.exp(-t * 8.5);
+      const e3 = Math.exp(-t * 17.0);
+      const pluck = t < 0.0025 ? (Math.sin(t * 24000) * 0.25 * (1 - t / 0.0025)) : 0;
+      const v = (
+        Math.sin(w1 * i) * e1 * 0.72 +
+        Math.sin(w4 * i) * Math.exp(-t * 4.0) * 0.16 +
+        Math.sin(w2 * i) * e2 * 0.22 +
+        Math.sin(w3 * i) * e3 * 0.08 +
+        pluck
+      ) * atk * amp;
+      buf[s0 + i] += v;
+    }
+  }
+
+  // 柔和绒锤钢琴/钢片琴和弦音
+  function addFeltPianoNote(buf, startSec, freq, durSec, amp) {
+    const s0 = Math.floor(startSec * GROOVE_SR);
+    const len = Math.floor(durSec * GROOVE_SR);
+    const maxI = Math.min(buf.length - s0, len);
+    if (maxI <= 0 || s0 < 0) return;
+    const w = TWO_PI * freq / GROOVE_SR;
+    for (let i = 0; i < maxI; i++) {
+      const t = i / GROOVE_SR;
+      const atk = Math.min(1, t / 0.012);
+      const rel = t > durSec - 0.15 ? Math.max(0, (durSec - t) / 0.15) : 1;
+      const env = Math.exp(-t * 1.15) * atk * rel;
+      const v = (
+        Math.sin(w * i) * 0.68 +
+        Math.sin(w * 2 * i) * Math.exp(-t * 2.4) * 0.22 +
+        Math.sin(w * 3 * i) * Math.exp(-t * 4.5) * 0.08 +
+        Math.sin(w * 0.5 * i) * Math.exp(-t * 1.8) * 0.06
+      ) * env * amp;
+      buf[s0 + i] += v;
+    }
+  }
+
+  // 远方铜钟 / 教堂钟声
+  function addBellTone(buf, startSec, freq, durSec, amp) {
+    const s0 = Math.floor(startSec * GROOVE_SR);
+    const len = Math.floor(durSec * GROOVE_SR);
+    const maxI = Math.min(buf.length - s0, len);
+    if (maxI <= 0 || s0 < 0) return;
+    const ratios = [0.5, 1.0, 1.19, 1.5, 2.0, 2.51, 3.01];
+    const weights = [0.22, 0.52, 0.18, 0.14, 0.24, 0.11, 0.07];
+    const decays = [0.55, 0.85, 1.6, 2.1, 2.8, 4.2, 5.8];
+    for (let i = 0; i < maxI; i++) {
+      const t = i / GROOVE_SR;
+      const atk = Math.min(1, t / 0.005);
+      let sum = 0;
+      for (let k = 0; k < ratios.length; k++) {
+        sum += Math.sin(TWO_PI * freq * ratios[k] * t) * weights[k] * Math.exp(-t * decays[k]);
+      }
+      buf[s0 + i] += sum * atk * amp;
+    }
+  }
+
+  // 管风琴多音栓和声（用于 1927 逆向秘档盘）
+  function addOrganNote(buf, startSec, freq, durSec, amp) {
+    const s0 = Math.floor(startSec * GROOVE_SR);
+    const len = Math.floor(durSec * GROOVE_SR);
+    const maxI = Math.min(buf.length - s0, len);
+    if (maxI <= 0 || s0 < 0) return;
+    for (let i = 0; i < maxI; i++) {
+      const t = i / GROOVE_SR;
+      const atk = Math.min(1, t / 0.065);
+      const rel = t > durSec - 0.18 ? Math.max(0, (durSec - t) / 0.18) : 1;
+      const vib = 1 + Math.sin(t * 26) * 0.0018;
+      const p = TWO_PI * freq * t * vib;
+      const v = (
+        Math.sin(p) * 0.48 +
+        Math.sin(p * 2) * 0.24 +
+        Math.sin(p * 3) * 0.13 +
+        Math.sin(p * 4) * 0.08 +
+        Math.sin(p * 0.5) * 0.22 +
+        Math.sin(p * 1.004) * 0.18
+      ) * atk * rel * amp;
+      buf[s0 + i] += v;
+    }
+  }
+
+  // Karplus-Strong 真实拨弦低音/古筝
+  function addPluckedString(buf, startSec, freq, durSec, amp, bright = 0.45) {
+    const s0 = Math.floor(startSec * GROOVE_SR);
+    const len = Math.floor(durSec * GROOVE_SR);
+    const maxI = Math.min(buf.length - s0, len);
+    if (maxI <= 0 || s0 < 0) return;
+    const N = Math.max(16, Math.round(GROOVE_SR / freq));
+    const delay = new Float32Array(N);
+    let seed = Math.floor(freq * 137 + startSec * 997) & 0xffff;
+    for (let k = 0; k < N; k++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const rnd = (seed / 0xffffffff) * 2 - 1;
+      delay[k] = rnd * bright + Math.sin(TWO_PI * k / N) * (1 - bright);
+    }
+    let idx = 0;
+    const damp = 0.9962;
+    for (let i = 0; i < maxI; i++) {
+      const curr = delay[idx];
+      const next = delay[(idx + 1) % N];
+      delay[idx] = (curr * 0.52 + next * 0.48) * damp;
+      const rel = i > maxI - 1200 ? (maxI - i) / 1200 : 1;
+      buf[s0 + i] += curr * amp * rel;
+      idx = (idx + 1) % N;
+    }
+  }
+
+  // 轻柔简易混响润色（Schroeder 梳状滤波）
+  function applyGentleRoomReverb(buf, mix = 0.18) {
+    const delays = [1487, 1993, 2711, 3541];
+    const gains = [0.46, 0.42, 0.37, 0.33];
+    const wet = new Float32Array(buf.length);
+    for (let d = 0; d < delays.length; d++) {
+      const del = delays[d];
+      const g = gains[d];
+      for (let i = del; i < buf.length; i++) {
+        wet[i] += (buf[i - del] + wet[i - del] * g * 0.25) * 0.28;
+      }
+    }
+    for (let i = 0; i < buf.length; i++) {
+      buf[i] = Math.tanh((buf[i] * (1 - mix) + wet[i] * mix) * 1.15);
+    }
+  }
+
+  // 生成 5 张母盘的真实物理波形
+  function pressMasterDisc(discId) {
+    groove.fill(0);
+    damageBuf.fill(0);
+    warpGrid.fill(0);
+    heatGrid.fill(0);
+    state.scratches = [];
+    state.lockedZones = [];
+    state.dusts = [];
+    state.stylusLint = 0;
+    state.maxWarpMm = 0;
+    state.isLockedGroove = false;
+    state.reverseListenSec = 0;
+    state.customEngraveText = '';
+    state.prevCutIdx = -1;
+    state.discId = discId;
+
+    // 淡入保护区与结尾留空
+    if (discId === 0) {
+      // ========== 母盘 I：月光八音盒与雨夜钟楼（萨蒂式三拍子诗意圆舞曲）==========
+      const beat = 0.46; // 约 130 BPM 三拍子
+      const chords = [
+        [50, 57, 61, 66], // Dmaj7
+        [47, 54, 59, 62], // Bm7
+        [43, 50, 55, 59], // Gmaj7
+        [45, 52, 57, 61], // A7/6
+        [50, 57, 62, 66], // Dmaj7
+        [42, 49, 54, 57], // F#m7
+        [43, 50, 55, 61], // Gmaj9
+        [45, 52, 57, 64]  // Asus4 -> A
+      ];
+      // 忧郁晶莹的八音盒主旋律 [节拍偏移, MIDI音高, 时值]
+      const melody = [
+        [0, 78, 2.2], [2, 76, 1.0],
+        [3, 73, 2.4], [5, 71, 1.0],
+        [6, 69, 1.5], [7.5, 71, 0.8], [8, 74, 1.5],
+        [9, 73, 2.8],
+        [12, 81, 2.0], [14, 78, 1.2],
+        [15, 76, 2.2], [17, 73, 1.0],
+        [18, 74, 1.5], [19.5, 73, 0.8], [20, 71, 1.5],
+        [21, 69, 2.8]
+      ];
+      // 演奏两遍完整诗意乐段（第 2 遍升高八度叠加钟声与细雨）
+      for (let pass = 0; pass < 2; pass++) {
+        const baseSec = 0.7 + pass * (24 * beat);
+        for (let bar = 0; bar < 8; bar++) {
+          const barSec = baseSec + bar * 3 * beat;
+          const ch = chords[bar];
+          addFeltPianoNote(groove, barSec, midiToFreq(ch[0]), 2.9 * beat, 0.24);
+          addFeltPianoNote(groove, barSec + beat, midiToFreq(ch[1]), 1.9 * beat, 0.14);
+          addFeltPianoNote(groove, barSec + beat, midiToFreq(ch[2]), 1.9 * beat, 0.13);
+          addFeltPianoNote(groove, barSec + 2 * beat, midiToFreq(ch[3]), 1.3 * beat, 0.15);
+          if (pass === 1) {
+            addMusicBoxNote(groove, barSec + 0.5 * beat, midiToFreq(ch[3] + 12), 1.8, 0.14);
+          }
+        }
+        for (const [bOff, note, dur] of melody) {
+          const tSec = baseSec + bOff * beat;
+          addMusicBoxNote(groove, tSec, midiToFreq(note), dur * beat + 1.1, pass === 0 ? 0.34 : 0.28);
+          if (pass === 1) {
+            addMusicBoxNote(groove, tSec + 0.015, midiToFreq(note + 12), dur * beat + 0.8, 0.12);
+          }
+        }
+      }
+      // 结尾三声温柔钟楼钟鸣
+      addBellTone(groove, 23.6, midiToFreq(62), 4.6, 0.25);
+      addBellTone(groove, 26.1, midiToFreq(66), 4.4, 0.22);
+      addBellTone(groove, 28.4, midiToFreq(69), 3.6, 0.26);
+      // 极细腻雨夜窗边水滴
+      let rSeed = 1924;
+      for (let k = 0; k < 55; k++) {
+        rSeed = (rSeed * 1664525 + 1013904223) >>> 0;
+        const tDrop = 0.8 + (rSeed / 0xffffffff) * 29.5;
+        rSeed = (rSeed * 1664525 + 1013904223) >>> 0;
+        const fDrop = 1300 + (rSeed / 0xffffffff) * 1800;
+        const s0 = Math.floor(tDrop * GROOVE_SR);
+        for (let i = 0; i < 650 && s0 + i < TOTAL_SAMPLES; i++) {
+          const tt = i / GROOVE_SR;
+          groove[s0 + i] += Math.sin(TWO_PI * (fDrop + tt * 4200) * tt) * Math.exp(-tt * 220) * 0.045;
+        }
+      }
+      applyGentleRoomReverb(groove, 0.22);
+
+    } else if (discId === 1) {
+      // ========== 母盘 II：1927 逆时针密码盘（整段宏伟巴赫管风琴物理倒序刻录！）==========
+      const temp = new Float32Array(TOTAL_SAMPLES);
+      const step = 0.62;
+      // 庄严辉煌的 C 大调巴赫圣咏风格复调进行
+      const chorale = [
+        [48, 60, 64, 67, 2], // C
+        [45, 57, 60, 64, 2], // Am
+        [41, 53, 57, 60, 2], // F
+        [43, 55, 59, 62, 2], // G
+        [48, 64, 67, 72, 2], // C
+        [45, 60, 64, 69, 2], // Am
+        [43, 59, 62, 67, 2], // G
+        [48, 60, 64, 67, 4], // C
+        [41, 57, 60, 65, 2], // F
+        [43, 59, 62, 67, 2], // G
+        [40, 55, 59, 64, 2], // Em
+        [45, 57, 60, 64, 2], // Am
+        [41, 53, 57, 62, 2], // Dm7/F
+        [43, 55, 59, 62, 2], // G
+        [48, 60, 64, 72, 4]  // C 终结辉煌和弦
+      ];
+      let cur = 1.2;
+      for (const [b, t1, t2, s, beats] of chorale) {
+        const dur = beats * step;
+        addOrganNote(temp, cur, midiToFreq(b), dur, 0.28);
+        addOrganNote(temp, cur, midiToFreq(t1), dur, 0.18);
+        addOrganNote(temp, cur, midiToFreq(t2), dur, 0.18);
+        addOrganNote(temp, cur, midiToFreq(s), dur, 0.22);
+        // 顶部华丽竖琴琶音装饰
+        addMusicBoxNote(temp, cur, midiToFreq(s + 12), 1.4, 0.18);
+        addMusicBoxNote(temp, cur + step * 0.5, midiToFreq(t2 + 12), 1.2, 0.13);
+        cur += dur;
+      }
+      // 清晰明快的“1927”钟声暗号（只有在倒转时正序响起！）
+      const codeTimes = [24.2, 24.7, 25.4, 26.2, 26.7, 27.6, 28.4];
+      const codeNotes = [72, 76, 79, 84, 79, 76, 72];
+      for (let i = 0; i < codeTimes.length; i++) {
+        addBellTone(temp, codeTimes[i], midiToFreq(codeNotes[i]), 1.9, 0.26);
+      }
+      applyGentleRoomReverb(temp, 0.26);
+
+      // 关键颠覆步骤：把整条音频波形物理倒序刻入黑胶沟槽！
+      for (let i = 0; i < TOTAL_SAMPLES; i++) {
+        groove[i] = temp[TOTAL_SAMPLES - 1 - i];
+      }
+      // 再正向叠加极克制的古董怀表滴答（让正向也有神秘时空感）
+      for (let t = 0.5; t < TOTAL_SEC - 0.5; t += 0.9) {
+        const s0 = Math.floor(t * GROOVE_SR);
+        for (let i = 0; i < 240 && s0 + i < TOTAL_SAMPLES; i++) {
+          const tt = i / GROOVE_SR;
+          groove[s0 + i] += Math.sin(TWO_PI * 2600 * tt) * Math.exp(-tt * 700) * 0.07;
+        }
+      }
+
+    } else if (discId === 2) {
+      // ========== 母盘 III：1958 芝加哥黄铜爵士三重奏 ==========
+      const beat = 0.44; // ~136 BPM 摇摆乐
+      const bassLine = [
+        46, 50, 53, 55,  51, 55, 58, 57,  46, 50, 53, 56,  53, 50, 48, 45,
+        51, 55, 58, 60,  51, 54, 57, 55,  46, 50, 53, 58,  55, 53, 50, 48,
+        53, 57, 60, 58,  51, 55, 58, 53,  46, 53, 55, 53,  46, 50, 53, 51
+      ];
+      const jazzChords = [
+        [58, 62, 65, 68], // Bb7
+        [63, 67, 70, 73], // Eb7
+        [58, 62, 65, 68], // Bb7
+        [58, 62, 64, 68], // Bb7alt
+        [63, 67, 70, 73], // Eb7
+        [63, 66, 69, 72], // Edim7
+        [58, 62, 65, 69], // Bbmaj7
+        [55, 59, 62, 65], // G7
+        [60, 63, 67, 70], // Cm7
+        [53, 57, 60, 63], // F7
+        [58, 62, 65, 69], // Bbmaj7
+        [53, 57, 60, 65]  // F9
+      ];
+      const totalBeats = Math.floor((TOTAL_SEC - 1.5) / beat);
+      let nSeed = 1958;
+      for (let b = 0; b < totalBeats; b++) {
+        const t = 0.6 + b * beat;
+        // 1. Karplus-Strong 行走低音贝斯
+        const bNote = bassLine[b % bassLine.length];
+        addPluckedString(groove, t, midiToFreq(bNote), beat * 0.95, 0.42, 0.35);
+
+        // 2. 摇摆爵士刷鼓（1 拍重刷 + 反拍三连音轻刷）
+        const s0 = Math.floor(t * GROOVE_SR);
+        const brushLen = Math.floor(0.095 * GROOVE_SR);
+        let lp = 0;
+        for (let i = 0; i < brushLen && s0 + i < TOTAL_SAMPLES; i++) {
+          nSeed = (nSeed * 1664525 + 1013904223) >>> 0;
+          const wn = (nSeed / 0xffffffff) * 2 - 1;
+          const hp = wn - lp;
+          lp += (wn - lp) * 0.25;
+          const env = Math.exp(-(i / GROOVE_SR) * (b % 2 === 1 ? 30 : 52));
+          groove[s0 + i] += hp * env * (b % 2 === 1 ? 0.14 : 0.08);
+        }
+        if (b % 2 === 1) {
+          // 摇摆附点轻击
+          const sSwing = Math.floor((t + beat * 0.66) * GROOVE_SR);
+          for (let i = 0; i < 1600 && sSwing + i < TOTAL_SAMPLES; i++) {
+            nSeed = (nSeed * 1664525 + 1013904223) >>> 0;
+            const wn = (nSeed / 0xffffffff) * 2 - 1;
+            groove[sSwing + i] += wn * Math.exp(-(i / GROOVE_SR) * 75) * 0.09;
+          }
+        }
+        // 3. 切分爵士九和弦电钢
+        if (b % 4 === 0 || b % 4 === 2) {
+          const ch = jazzChords[Math.floor(b / 4) % jazzChords.length];
+          const shift = b % 4 === 2 ? beat * 0.66 : 0;
+          for (const mn of ch) {
+            addFeltPianoNote(groove, t + shift, midiToFreq(mn), beat * 1.15, 0.11);
+          }
+        }
+        // 4. 温暖爵士即兴旋律
+        if (b % 2 === 0 && (b % 8 !== 6)) {
+          const bluesScale = [70, 73, 75, 76, 77, 80, 82];
+          const mNote = bluesScale[(b * 3 + Math.floor(b / 4)) % bluesScale.length];
+          addMusicBoxNote(groove, t + (b % 4 === 2 ? beat * 0.33 : 0), midiToFreq(mNote), beat * 1.1, 0.19);
+        }
+      }
+      applyGentleRoomReverb(groove, 0.15);
+
+    } else if (discId === 3) {
+      // ========== 母盘 IV：自然微声物理标本（风铃 -> 急雨滚雷 -> 精密怀表）==========
+      let seed = 4040;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 0xffffffff;
+      };
+      // 第一段 0.5s - 11.5s：清澈玻璃风铃碰撞
+      const chimeNotes = [76, 79, 81, 83, 86, 88, 91, 93];
+      for (let t = 0.6; t < 11.2; t += 0.25 + rand() * 0.45) {
+        const n = chimeNotes[Math.floor(rand() * chimeNotes.length)];
+        addBellTone(groove, t, midiToFreq(n), 2.4, 0.16 + rand() * 0.14);
+      }
+      // 第二段 11.5s - 22.5s：密雨敲窗 + 两次巨大低频滚雷（显微镜里形成壮观宽幅峡谷！）
+      let lpRain = 0, lpThunder = 0;
+      for (let i = Math.floor(11.0 * GROOVE_SR); i < Math.floor(23.5 * GROOVE_SR); i++) {
+        const t = i / GROOVE_SR;
+        const rainEnv = Math.min(1, (t - 11.0) / 1.5) * Math.min(1, (23.5 - t) / 1.8);
+        const wn = rand() * 2 - 1;
+        lpRain += (wn - lpRain) * 0.18;
+        const rain = (wn - lpRain) * 0.12 * rainEnv;
+        // 滚雷包络（14.2s 与 19.0s）
+        let thEnv = 0;
+        if (t > 13.8 && t < 18.2) thEnv += Math.exp(-(t - 13.8) * 0.95) * Math.min(1, (t - 13.8) / 0.14);
+        if (t > 18.6 && t < 22.8) thEnv += Math.exp(-(t - 18.6) * 0.85) * Math.min(1, (t - 18.6) / 0.2);
+        lpThunder += (wn - lpThunder) * 0.009;
+        const rumble = Math.sin(TWO_PI * (42 + Math.sin(t * 7) * 9) * t) * 0.35 + lpThunder * 4.2;
+        groove[i] += rain + rumble * thEnv * 0.62;
+      }
+      // 第三段 22.8s - 31.6s：瑞士古董怀表精密擒纵滴答 + 柔和铜铃整点报时
+      for (let t = 23.0; t < 31.4; t += 0.2) {
+        const s0 = Math.floor(t * GROOVE_SR);
+        const hi = Math.round(t * 5) % 2 === 0 ? 3400 : 2850;
+        for (let i = 0; i < 320 && s0 + i < TOTAL_SAMPLES; i++) {
+          const tt = i / GROOVE_SR;
+          groove[s0 + i] += (Math.sin(TWO_PI * hi * tt) + Math.sin(TWO_PI * hi * 1.47 * tt) * 0.5) * Math.exp(-tt * 650) * 0.36;
+        }
+      }
+      addBellTone(groove, 25.0, midiToFreq(72), 3.2, 0.24);
+      addBellTone(groove, 27.4, midiToFreq(76), 3.2, 0.24);
+      addBellTone(groove, 29.6, midiToFreq(79), 2.6, 0.26);
+      applyGentleRoomReverb(groove, 0.16);
+    } else if (discId === 5) {
+      // ========== 母盘 VI：《视乐》联合压制母盘 ==========
+      if (shiyueMasterPcm && shiyueMasterPcm.length > 0) {
+        const n = Math.min(TOTAL_SAMPLES, shiyueMasterPcm.length);
+        for (let i = 0; i < n; i++) {
+          groove[i] = shiyueMasterPcm[i];
+        }
+      }
+    }
+    // discId === 4 是全新全零空白蜡盘！
+
+    // 淡入淡出头尾，杜绝起止爆音
+    const fadeN = Math.floor(0.12 * GROOVE_SR);
+    for (let i = 0; i < fadeN; i++) {
+      const f = i / fadeN;
+      groove[i] *= f;
+      groove[TOTAL_SAMPLES - 1 - i] *= f;
+    }
+
+    recomputeTurnEnergy();
+    renderBaseVinylTexture();
+    clearOverlayTexture();
+    updateArchiveUI();
+  }
+
+  // 计算每 1/4 圈的平均振幅，用于在黑胶表面渲染极其逼真的“深浅反光音轨环带”
+  function recomputeTurnEnergy() {
+    const segs = turnEnergy.length;
+    const step = Math.floor(TOTAL_SAMPLES / segs);
+    for (let s = 0; s < segs; s++) {
+      let sum = 0;
+      const base = s * step;
+      for (let i = 0; i < step; i += 24) {
+        sum += Math.abs(groove[base + i]);
+      }
+      turnEnergy[s] = Math.min(1, (sum / (step / 24)) * 3.8);
+    }
+  }
+
+  // 把任意汉字/文字的几何形状扫描为可听见的和声声纹，直接凿刻进当前黑胶沟槽！
+  function engraveGlyphToGroove(text) {
+    const str = (text || '').trim().slice(0, 8);
+    if (!str) return;
+    unlockAudio();
+
+    const off = document.createElement('canvas');
+    const W = 220;
+    const H = 48;
+    off.width = W;
+    off.height = H;
+    const octx = off.getContext('2d');
+    octx.fillStyle = '#000';
+    octx.fillRect(0, 0, W, H);
+    octx.fillStyle = '#fff';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    const fontSize = str.length <= 3 ? 38 : (str.length <= 5 ? 30 : 23);
+    octx.font = `700 ${fontSize}px "Songti SC", "STSong", "Microsoft YaHei", serif`;
+    octx.fillText(str, W / 2, H / 2 + 1);
+    const img = octx.getImageData(0, 0, W, H).data;
+
+    // 把纵轴 48 行映射为 16 个优美的五声泛音共振频率（ANS 光声合成器原理）
+    const scaleMidi = [50, 52, 55, 57, 59, 62, 64, 67, 69, 71, 74, 76, 79, 81, 83, 86];
+    const bands = scaleMidi.length;
+    const freqs = scaleMidi.map(midiToFreq);
+
+    // 刻录时长：约 3.2 圈（5.76 秒），从当前唱针/刻刀位置开始覆盖写入
+    const startPhase = state.cutting ? state.cutPhase : state.phase;
+    const startIdx = Math.floor((startPhase / MAX_PHASE) * (TOTAL_SAMPLES - 1));
+    const engraveSamples = Math.min(Math.floor(5.4 * GROOVE_SR), TOTAL_SAMPLES - startIdx - 1024);
+    if (engraveSamples < 4096) {
+      state.phase = TWO_PI * 0.5 + wrapAngle(state.platterAngle);
+      state.cutPhase = state.phase;
+    }
+    const baseIdx = engraveSamples < 4096 ? Math.floor(0.5 / TURNS * TOTAL_SAMPLES) : startIdx;
+    const len = Math.min(Math.floor(5.4 * GROOVE_SR), TOTAL_SAMPLES - baseIdx - 256);
+
+    const bandPhase = new Float32Array(bands);
+    const bandAmp = new Float32Array(bands);
+
+    for (let i = 0; i < len; i++) {
+      const col = Math.min(W - 1, Math.floor((i / len) * W));
+      // 每 128 采样读取一次该列文字像素密度，平滑包络
+      if ((i & 127) === 0) {
+        for (let b = 0; b < bands; b++) {
+          const yStart = Math.floor(((bands - 1 - b) / bands) * H);
+          const yEnd = Math.max(yStart + 1, Math.floor(((bands - b) / bands) * H));
+          let bright = 0;
+          for (let y = yStart; y < yEnd; y++) {
+            bright += img[(y * W + col) * 4] / 255;
+          }
+          const target = bright / (yEnd - yStart);
+          bandAmp[b] += (target - bandAmp[b]) * 0.35;
+        }
+      }
+      let sample = 0;
+      for (let b = 0; b < bands; b++) {
+        bandPhase[b] += TWO_PI * freqs[b] / GROOVE_SR;
+        if (bandAmp[b] > 0.01) {
+          sample += Math.sin(bandPhase[b]) * bandAmp[b];
+        }
+      }
+      const env = Math.min(1, i / 1200) * Math.min(1, (len - i) / 1800);
+      groove[baseIdx + i] = Math.tanh(sample * 0.24 * env);
+    }
+
+    // 刷新黑胶银光环带、在复古纸标上蚀刻专属铭文，并将放音唱针移至文字声纹起始圈！
+    state.customEngraveText = str;
+    recomputeTurnEnergy();
+    renderBaseVinylTexture();
+    const newPhase = (baseIdx / TOTAL_SAMPLES) * MAX_PHASE;
+    state.phase = newPhase;
+    state.platterAngle = wrapAngle(newPhase);
+    state.cutPhase = newPhase;
+    state.armDown = true;
+    state.motorOn = true;
+    state.reverse = false;
+    updateMechUI();
+    playMechanicalClick(920, 0.07);
+    spawnSwarfBurst(24);
+    showToast(`✦ 已将「${str}」的笔画几何镌刻为 3 圈物理声纹，并蚀刻于黑胶纸标，正在回放！`);
+  }
+
+  // =========================================================================
+  // 模块 D：Web Audio 零延迟物理唱针引擎 + 实时直刻合成器 + WAV 导出
+  // =========================================================================
+  let audioCtx = null;
+  let scriptNode = null;
+  let masterGain = null;
+  let micStreamNode = null;
+  let micAnalyser = null;
+  let micBuf = null;
+
+  // 唱针动力学与滤波状态（音频线程逐样本运算）
+  const dsp = {
+    smoothedOmega: 0,
+    scratchResY1: 0,
+    scratchResY2: 0,
+    dcX1: 0,
+    dcY1: 0,
+    lintLP: 0,
+    // 1924 黄铜号角带通滤波状态
+    hornHP: 0,
+    hornLP1: 0,
+    hornLP2: 0,
+    hornResY1: 0,
+    hornResY2: 0,
+    // 真实底噪生成种子
+    noiseSeed: 20261924,
+    noiseLP: 0,
+    // 实时直刻活动声源（钢琴键/古筝/电子管/古钟）
+    liveNotes: []
+  };
+
+  function fastNoise() {
+    dsp.noiseSeed = (dsp.noiseSeed * 1664525 + 1013904223) >>> 0;
+    return (dsp.noiseSeed / 0xffffffff) * 2 - 1;
+  }
+
+  function unlockAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        showToast('当前浏览器不支持 Web Audio API，将以纯视觉模式运行');
+        return;
+      }
+      try {
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = state.muted ? 0 : 0.85;
+        masterGain.connect(audioCtx.destination);
+
+        // 在 file:// 和 HTTP 下 100% 稳健零 CORS 报错的共享内存实时物理读头
+        scriptNode = audioCtx.createScriptProcessor(1024, 0, 2);
+        scriptNode.onaudioprocess = processPhysicalTurntable;
+        scriptNode.connect(masterGain);
+        state.audioReady = true;
+      } catch (err) {
+        console.warn('Audio init fallback:', err);
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    if (!state.onboarded) {
+      state.onboarded = true;
+      document.getElementById('onboardingPill').classList.add('hidden');
+    }
+  }
+
+  // UI 物理机械拟音（金属拨钮咔哒、落针噗咚、刮擦脆响）
+  function playMechanicalClick(freq = 1200, vol = 0.14) {
+    if (!audioCtx || state.muted) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.28, now + 0.032);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.038);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.042);
+    } catch (_) {}
+  }
+
+  function playNeedleDropThump() {
+    if (!audioCtx || state.muted) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.085);
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch (_) {}
+  }
+
+  function playScratchScrapeSfx() {
+    if (!audioCtx || state.muted) return;
+    try {
+      const now = audioCtx.currentTime;
+      const len = Math.floor(audioCtx.sampleRate * 0.055);
+      const b = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = b;
+      const filt = audioCtx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = 2800 + Math.random() * 1400;
+      filt.Q.value = 3.2;
+      const g = audioCtx.createGain();
+      g.gain.value = 0.18;
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(masterGain);
+      src.start(now);
+    } catch (_) {}
+  }
+
+  // 触发实时黄铜琴键音符（供监听 & 实时凿刻进沟槽！）
+  const SCALE_NOTES = [60, 62, 64, 65, 67, 69, 71, 72];
+  function triggerLiveKey(noteIdx) {
+    unlockAudio();
+    const freq = midiToFreq(SCALE_NOTES[noteIdx % SCALE_NOTES.length]);
+    dsp.liveNotes.push({
+      freq,
+      voice: state.voiceType,
+      age: 0,
+      phase: 0,
+      dur: state.voiceType === 'bell' ? 2.4 : 1.5,
+      amp: 0.45
+    });
+    if (dsp.liveNotes.length > 12) dsp.liveNotes.shift();
+  }
+
+  // 每采样计算实时直刻输入源（琴键 + 显微镜手绘微雕 + 可选麦克风）
+  function sampleLiveCuttingInput(dt) {
+    let sum = 0;
+    for (let i = dsp.liveNotes.length - 1; i >= 0; i--) {
+      const n = dsp.liveNotes[i];
+      n.age += dt;
+      if (n.age >= n.dur) {
+        dsp.liveNotes.splice(i, 1);
+        continue;
+      }
+      n.phase += TWO_PI * n.freq * dt;
+      const t = n.age;
+      const atk = Math.min(1, t / 0.006);
+      let s = 0;
+      if (n.voice === 'celesta') {
+        s = (Math.sin(n.phase) * 0.72 + Math.sin(n.phase * 2.756) * Math.exp(-t * 8) * 0.22 + Math.sin(n.phase * 2) * 0.14) * Math.exp(-t * 2.4);
+      } else if (n.voice === 'guzheng') {
+        s = (Math.sin(n.phase) * 0.55 + Math.sin(n.phase * 2) * Math.exp(-t * 3.5) * 0.3 + Math.sin(n.phase * 3) * Math.exp(-t * 6) * 0.18 + Math.sin(n.phase * 4) * Math.exp(-t * 9) * 0.1) * Math.exp(-t * 1.9);
+      } else if (n.voice === 'tube') {
+        s = Math.tanh((Math.sin(n.phase) * 0.8 + Math.sin(n.phase * 0.5) * 0.35 + Math.sin(n.phase * 2) * 0.25) * 1.4) * Math.exp(-t * 1.3);
+      } else {
+        s = (Math.sin(n.phase * 0.5) * 0.25 + Math.sin(n.phase) * 0.55 + Math.sin(n.phase * 1.5) * Math.exp(-t * 2) * 0.2 + Math.sin(n.phase * 2.51) * Math.exp(-t * 4) * 0.16) * Math.exp(-t * 1.15);
+      }
+      sum += s * atk * n.amp;
+    }
+
+    // 显微镜手绘微雕：鼠标画笔纵轴直接驱动可听几何声波（带高频载波谐振，画出即成声！）
+    if (state.microDrawEnabled && state.microDrawing) {
+      const delta = state.microDrawVal - state.microDrawPrev;
+      state.microDrawPrev += delta * 0.15;
+      // 鼠标位置直接作为基础波形偏移 + 随纵轴位置变化的物理弦音调制
+      const pitchFreq = 160 + (state.microDrawVal + 1) * 320;
+      state._drawOscPhase = (state._drawOscPhase || 0) + TWO_PI * pitchFreq * dt;
+      sum += Math.sin(state._drawOscPhase) * 0.36 + state.microDrawVal * 0.28 + delta * 1.6;
+    }
+
+    // 可选麦克风信号
+    if (state.micActive && micAnalyser && micBuf) {
+      sum += state.micSignal * 0.9;
+    }
+    return Math.tanh(sum);
+  }
+
+  // 主实时音频回调：真正的物理螺旋沟槽读取 + 划痕冲激 + 翘曲抖晃 + 拾音器物理建模
+  function processPhysicalTurntable(ev) {
+    const outL = ev.outputBuffer.getChannelData(0);
+    const outR = ev.outputBuffer.getChannelData(1);
+    const len = outL.length;
+    const sr = audioCtx ? audioCtx.sampleRate : 44100;
+    const dt = 1 / sr;
+
+    if (state.micActive && micAnalyser && micBuf) {
+      micAnalyser.getFloatTimeDomainData(micBuf);
+    }
+
+    // 读取本帧唱针正下方（严格物理对齐 ALPHA_NEEDLE - phase！）的翘曲高度与斜率
+    const curR = phaseToRadius(state.phase);
+    const curThetaDisc = wrapAngle(ALPHA_NEEDLE - state.phase);
+    const warpInfo = sampleWarp(curR, curThetaDisc);
+    state.currentWarpH = warpInfo.h;
+    state.currentWarpSlope = warpInfo.slope;
+
+    const isLaser = state.pickup === 'laser';
+    const isHorn = state.pickup === 'horn';
+    const armEngaged = state.armDown && state.armLift < 0.22;
+    const srRatio = Math.min(1.5, Math.max(0.4, 44100 / sr));
+
+    // 积灰低通滤波系数（激光唱机无视物理灰尘！）
+    const lintFactor = isLaser ? 0 : state.stylusLint;
+    const lintCutoff = 16500 * Math.pow(0.055, lintFactor);
+    const lintAlpha = Math.min(0.99, (TWO_PI * lintCutoff) / (TWO_PI * lintCutoff + sr));
+
+    let sqSum = 0;
+    let lastDisp = 0;
+    let peak = 0;
+
+    for (let i = 0; i < len; i++) {
+      // 平滑物理角速度
+      dsp.smoothedOmega += (state.omega - dsp.smoothedOmega) * (0.008 * srRatio);
+
+      // 实时热翘曲引起切向有效线速度起伏（Wow & Flutter！）
+      const wowFactor = 1 + state.currentWarpSlope * (isLaser ? 0.04 : 0.16);
+      const effOmega = dsp.smoothedOmega * wowFactor;
+      const speedAbs = Math.abs(effOmega);
+
+      // 实时读取可选麦样本
+      if (state.micActive && micBuf) {
+        state.micSignal = micBuf[Math.min(micBuf.length - 1, i)] || 0;
+      }
+
+      // 1. 红宝石实时直刻写入沟槽（连续跨样本插值写入，78 RPM 也绝无断续锯齿！）
+      const liveIn = sampleLiveCuttingInput(dt);
+      if (state.cutting && speedAbs > 0.08) {
+        state.cutPhase += effOmega * dt;
+        if (state.cutPhase >= MAX_PHASE - TWO_PI * 0.2) {
+          state.cutPhase = TWO_PI * 0.2;
+          state.prevCutIdx = -1;
+        } else if (state.cutPhase < 0) {
+          state.cutPhase = 0;
+          state.prevCutIdx = -1;
+        }
+        const cPos = Math.floor((state.cutPhase / MAX_PHASE) * (TOTAL_SAMPLES - 1));
+        if (cPos >= 0 && cPos < TOTAL_SAMPLES) {
+          const prev = state.prevCutIdx;
+          if (prev >= 0 && Math.abs(cPos - prev) <= 12) {
+            const stepDir = cPos >= prev ? 1 : -1;
+            for (let k = prev; k !== cPos + stepDir; k += stepDir) {
+              if (k >= 0 && k < TOTAL_SAMPLES) {
+                groove[k] = groove[k] * 0.28 + liveIn * 0.9;
+              }
+            }
+          } else {
+            groove[cPos] = groove[cPos] * 0.28 + liveIn * 0.9;
+          }
+          state.prevCutIdx = cPos;
+        }
+      } else {
+        state.prevCutIdx = -1;
+      }
+
+      // 2. 放音唱针沿物理螺旋沟槽读取
+      let rawSig = 0;
+      if (armEngaged) {
+        const prevPhase = state.phase;
+        state.phase += effOmega * dt;
+
+        // 到达内圈锁定槽 / 外圈边缘循环保护
+        if (state.phase >= MAX_PHASE - 0.02) {
+          state.phase = MAX_PHASE - TWO_PI; // 真实的黑胶内圈 Run-out 死循环！
+        } else if (state.phase < 0.02) {
+          state.phase = 0.02;
+        }
+
+        // 检查是否撞到深划痕引发物理卡槽跳针（仅机械/动磁唱头受影响，激光唱头免疫！）
+        if (!isLaser && state.lockedZones.length > 0 && effOmega > 0.15) {
+          if (state.lockedCooldown > 0) {
+            state.lockedCooldown -= dt;
+          } else {
+            const curTurn = state.phase / TWO_PI;
+            const curA = wrapAngle(state.phase);
+            const prevA = wrapAngle(prevPhase);
+            for (let z = 0; z < state.lockedZones.length; z++) {
+              const lz = state.lockedZones[z];
+              if (Math.abs(curTurn - lz.turn) < 0.42) {
+                const crossed = (prevA <= lz.theta && curA >= lz.theta) ||
+                                (prevA > curA && (lz.theta >= prevA || lz.theta <= curA));
+                if (crossed) {
+                  // 真·物理跳针回上一圈！
+                  state.phase = Math.max(0.1, state.phase - TWO_PI);
+                  state.isLockedGroove = true;
+                  state.lockedCooldown = 0.28;
+                  state.stylusBounce = 1.0;
+                  dsp.scratchResY1 += 0.95; // 剧烈机械弹跳声
+                  break;
+                }
+              }
+            }
+          }
+        } else if (isLaser) {
+          state.isLockedGroove = false;
+        }
+
+        // 连续浮点采样线性插值读取 groove[]
+        const fIdx = (state.phase / MAX_PHASE) * (TOTAL_SAMPLES - 1);
+        const i0 = Math.floor(fIdx);
+        const i1 = Math.min(TOTAL_SAMPLES - 1, i0 + 1);
+        const frac = fIdx - i0;
+        const gSample = groove[i0] + (groove[i1] - groove[i0]) * frac;
+        lastDisp = gSample;
+
+        // 速度耦合增益：停止转动时电磁/机械拾音归零；极慢搓盘保留清晰颗粒感
+        const velGain = Math.min(1, speedAbs / 0.28);
+        rawSig = gSample * velGain;
+
+        // 读取该微米位置的划痕物理脉冲场 damageBuf[]
+        const dIdx = Math.min(DAMAGE_LEN - 1, Math.floor(i0 / DAMAGE_DIV));
+        const dmg = damageBuf[dIdx];
+        if (dmg > 0.01 && speedAbs > 0.08) {
+          // 激光唱头受轻微划痕影响极小，机械唱头受强烈物理撞击！
+          const dmgScale = isLaser ? 0.12 : (isHorn ? 1.25 : 1.0);
+          const hit = dmg * dmgScale * Math.min(1.6, speedAbs / 3.0);
+          dsp.scratchResY1 += hit * (0.75 + fastNoise() * 0.4);
+          if (hit > 0.15) state.stylusBounce = Math.min(1, state.stylusBounce + hit * 0.7);
+        }
+
+        // 针尖陶瓷/压电谐振器（将划痕冲激转化为极其逼真的“咔！啪！”爆豆脉冲）
+        const resOut = dsp.scratchResY1;
+        const nextY1 = 1.62 * dsp.scratchResY1 - 0.86 * dsp.scratchResY2;
+        dsp.scratchResY2 = dsp.scratchResY1;
+        dsp.scratchResY1 = nextY1 * 0.96;
+
+        // 虫胶/黑胶真实物理摩擦底噪（激光模式下几乎无机械摩擦噪）
+        const wn = fastNoise();
+        dsp.noiseLP += (wn - dsp.noiseLP) * 0.14;
+        const surfaceFloor = isLaser ? 0.002 : (isHorn ? 0.028 : 0.011);
+        const lintNoise = lintFactor * 0.052 * (wn - dsp.noiseLP * 0.5);
+        const warpRub = Math.abs(state.currentWarpH) * (isLaser ? 0.002 : 0.022) * dsp.noiseLP;
+        const mechNoise = (dsp.noiseLP * surfaceFloor + lintNoise + warpRub) * velGain;
+
+        // 叠加原始沟槽音 + 划痕爆豆脉冲 + 物理摩擦底噪
+        let sig = rawSig + resOut * 0.65 + mechNoise;
+
+        // 积灰机械高频衰减
+        dsp.lintLP += (sig - dsp.lintLP) * lintAlpha;
+        sig = dsp.lintLP;
+
+        // 三种物理拾音器声学塑形
+        if (isHorn) {
+          // 1924 黄铜机械声学号角：中频聚焦（340Hz-3200Hz）+ 温暖振膜谐振
+          dsp.hornHP += (sig - dsp.hornHP) * (0.048 * srRatio);
+          const hp = sig - dsp.hornHP;
+          dsp.hornLP1 += (hp - dsp.hornLP1) * Math.min(0.95, 0.34 * srRatio);
+          dsp.hornLP2 += (dsp.hornLP1 - dsp.hornLP2) * Math.min(0.95, 0.34 * srRatio);
+          // 轻微 1.1kHz 黄铜号角鼻音共鸣
+          const rNext = 1.78 * dsp.hornResY1 - 0.84 * dsp.hornResY2 + dsp.hornLP2 * 0.14;
+          dsp.hornResY2 = dsp.hornResY1;
+          dsp.hornResY1 = rNext;
+          sig = Math.tanh((dsp.hornLP2 * 1.45 + dsp.hornResY1 * 0.55) * 1.25) * 0.92;
+        } else if (isLaser) {
+          // 1989 激光干涉光学：晶莹通透、零积灰损耗、极低谐波失真
+          sig = sig * 1.05;
+        } else {
+          // 1972 动磁高保真 + 温暖电子管偶次饱和
+          sig = Math.tanh(sig * 1.12) * 0.96;
+        }
+
+        // DC 隔离高通（20Hz），杜绝极低速搓盘时产生直流偏置
+        const dcOut = sig - dsp.dcX1 + 0.996 * dsp.dcY1;
+        dsp.dcX1 = sig;
+        dsp.dcY1 = dcOut;
+        rawSig = dcOut;
+      }
+
+      // 混入实时琴键/刻录监听声（即使放音针抬起，在工坊弹琴也能听见）
+      const finalOut = Math.tanh((rawSig + liveIn * 0.68) * 0.92);
+
+      // 极轻微空间立体声微差（让动磁/激光模式更具空气感）
+      outL[i] = finalOut;
+      outR[i] = finalOut * 0.985 + (dsp.scratchResY2 * 0.04);
+
+      sqSum += finalOut * finalOut;
+      const af = Math.abs(finalOut);
+      if (af > peak) peak = af;
+    }
+
+    state.stylusDisp = lastDisp;
+    state.rmsLevel = state.rmsLevel * 0.72 + Math.sqrt(sqSum / len) * 0.28;
+    state.peakLevel = Math.max(peak, state.peakLevel * 0.88);
+  }
+
+  // 纯原生零依赖导出当前物理黑胶（包含你亲手刻录的声纹 + 划出的真实划痕爆豆！）为标准 WAV 文件
+  function exportCurrentDiscWav() {
+    showToast('正在将物理微沟槽与划痕压制成 16-bit WAV 音频…');
+    setTimeout(() => {
+      try {
+        const numSamples = TOTAL_SAMPLES;
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+        const writeStr = (off, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);           // PCM
+        view.setUint16(22, 1, true);           // Mono 物理沟槽原音
+        view.setUint32(24, GROOVE_SR, true);
+        view.setUint32(28, GROOVE_SR * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples * 2, true);
+
+        let y1 = 0, y2 = 0;
+        let offset = 44;
+        const isRev = state.reverse;
+        for (let i = 0; i < numSamples; i++) {
+          const idx = isRev ? (numSamples - 1 - i) : i;
+          const dmg = damageBuf[Math.floor(idx / DAMAGE_DIV)];
+          if (dmg > 0.02) y1 += dmg * 0.85;
+          const pop = y1;
+          const ny1 = 1.62 * y1 - 0.86 * y2;
+          y2 = y1;
+          y1 = ny1 * 0.95;
+          const s = Math.tanh((groove[idx] + pop * 0.65) * 0.95);
+          view.setInt16(offset, Math.max(-32767, Math.min(32767, Math.round(s * 32767))), true);
+          offset += 2;
+        }
+        const blob = new Blob([buffer], { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = state.discId === 5 && shiyueMasterMeta && shiyueMasterMeta.title
+          ? `shiyue-vinyl-${shiyueMasterMeta.title.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 28)}${isRev ? '-rev' : ''}.wav`
+          : `phono-lathe-disc-${state.discId + 1}${isRev ? '-rev' : ''}.wav`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('✓ 已导出真实物理沟槽 WAV 文件（含你的划痕与刻录！）');
+      } catch (e) {
+        showToast('导出失败：' + e.message);
+      }
+    }, 30);
+  }
+
+  // =========================================================================
+  // 模块 E：物理破坏操作（划痕投影、热烤翘曲与热熔、落尘、绒布清扫）
+  // =========================================================================
+  // 将盘面本体坐标上的划痕线段 (x1,y1)->(x2,y2) 真实投影到穿越的每一条螺旋沟槽中！
+  function applyPhysicalScratch(p1, p2) {
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 0.004) return;
+
+    const steps = Math.max(4, Math.ceil(dist * 180));
+    const depth = Math.min(1.0, 0.45 + dist * 4.5);
+
+    // 1. 绘制到盘面物理损伤离屏纹理（真实白色崩边划痕）
+    drawScratchOnOverlay(p1, p2, depth);
+
+    // 2. 计算划痕穿过哪些螺旋圈，并精准写入 damageBuf[] 与跳槽表
+    let hitTurns = new Set();
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const x = p1.x + dx * t;
+      const y = p1.y + dy * t;
+      const r = Math.hypot(x, y);
+      if (r < R_INNER || r > R_OUTER) continue;
+      const theta = wrapAngle(Math.atan2(y, x));
+      const turnF = radiusToTurn(r);
+      const turnIdx = Math.floor(turnF);
+      // 严格物理几何同步：碟面本体角 theta 经过世界角 ALPHA_NEEDLE 时的精确螺旋相位余数！
+      const phiInTurn = wrapAngle(ALPHA_NEEDLE - theta);
+      const phase = turnIdx * TWO_PI + phiInTurn;
+      if (phase >= 0 && phase < MAX_PHASE) {
+        const dCenter = Math.floor((phase / MAX_PHASE) * (DAMAGE_LEN - 1));
+        const halfW = Math.max(2, Math.floor(3 + depth * 5));
+        for (let k = -halfW; k <= halfW; k++) {
+          const j = dCenter + k;
+          if (j >= 0 && j < DAMAGE_LEN) {
+            const bell = 1 - Math.abs(k) / (halfW + 1);
+            damageBuf[j] = Math.min(1.35, Math.max(damageBuf[j], depth * bell * (0.85 + Math.random() * 0.35)));
+          }
+        }
+        hitTurns.add(turnIdx);
+
+        // 若深划痕切过沟槽且呈斜向（容易把唱针壁卡回上一圈），注册跳槽卡针点
+        if (depth > 0.68 && state.lockedZones.length < 10 && Math.random() < 0.14) {
+          const exists = state.lockedZones.some(z => Math.abs(z.turn - turnIdx) < 1 && Math.abs(z.theta - phiInTurn) < 0.35);
+          if (!exists) {
+            state.lockedZones.push({ turn: turnIdx, theta: phiInTurn, severity: depth });
+          }
+        }
+      }
+    }
+
+    if (hitTurns.size > 0) {
+      state.scratches.push({ p1, p2, depth });
+      if (Math.random() < 0.55) playScratchScrapeSfx();
+      // 飞出微小白色虫胶崩屑
+      const wx = state.cx + (p2.x * Math.cos(state.platterAngle) - p2.y * Math.sin(state.platterAngle)) * state.discRadius;
+      const wy = state.cy + (p2.x * Math.sin(state.platterAngle) + p2.y * Math.cos(state.platterAngle)) * state.discRadius;
+      for (let i = 0; i < 3; i++) {
+        state.sparks.push({
+          x: wx, y: wy,
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: (Math.random() - 0.5) * 2.4 - 0.8,
+          life: 1,
+          color: '#efe7d8',
+          size: 1.2 + Math.random() * 1.4
+        });
+      }
+    }
+  }
+
+  // 酒精灯持续炙烤局部盘面：物理翘曲隆起 + 超高温处沟槽高频热熔糊化！
+  function applyFlameHeat(rNorm, thetaDisc, dt) {
+    if (rNorm < R_LABEL || rNorm > 1.0) return;
+    const rfCenter = ((rNorm - R_LABEL) / (1.0 - R_LABEL)) * (WARP_RAD - 1);
+    const afCenter = (wrapAngle(thetaDisc) / TWO_PI) * WARP_ANG;
+
+    let maxH = 0;
+    for (let r = 0; r < WARP_RAD; r++) {
+      for (let a = 0; a < WARP_ANG; a++) {
+        let da = Math.abs(a - afCenter);
+        if (da > WARP_ANG / 2) da = WARP_ANG - da;
+        const dr = r - rfCenter;
+        const distSq = (dr * dr) / 3.2 + (da * da) / 5.5;
+        if (distSq < 3.5) {
+          const inf = Math.exp(-distSq * 0.9);
+          const idx = r * WARP_ANG + a;
+          heatGrid[idx] = Math.min(1, heatGrid[idx] + inf * dt * 1.6);
+          if (heatGrid[idx] > 0.22) {
+            // 物理翘曲：热胀产生平滑波浪隆起与边缘下垂
+            const dir = Math.sin(a * 0.7 + r * 0.4) >= 0 ? 1 : -0.65;
+            warpGrid[idx] = Math.max(-1.0, Math.min(1.0, warpGrid[idx] + inf * dir * dt * 0.55));
+          }
+        }
+        const ah = Math.abs(warpGrid[r * WARP_ANG + a]);
+        if (ah > maxH) maxH = ah;
+      }
+    }
+    state.maxWarpMm = maxH * 4.8;
+
+    // 真实“热熔糊化”：被高温炙烤的区域沟槽变软平滑，声音高频局部融化变闷！
+    if (rNorm >= R_INNER && rNorm <= R_OUTER) {
+      const turnIdx = Math.floor(radiusToTurn(rNorm));
+      const pCenter = turnIdx * TWO_PI + wrapAngle(ALPHA_NEEDLE - thetaDisc);
+      const sCenter = Math.floor((pCenter / MAX_PHASE) * (TOTAL_SAMPLES - 1));
+      const meltSpan = 1600;
+      const start = Math.max(2, sCenter - meltSpan);
+      const end = Math.min(TOTAL_SAMPLES - 3, sCenter + meltSpan);
+      let acc = groove[start];
+      for (let i = start; i < end; i++) {
+        acc += (groove[i] - acc) * 0.22;
+        groove[i] = groove[i] * 0.82 + acc * 0.18;
+      }
+      // 在盘面留下一圈极淡的热烤油雾焦痕
+      drawHeatScorchOnOverlay(rNorm, thetaDisc);
+    }
+  }
+
+  // 撒下微尘纤维或一滴水
+  function applyDustScatter(rNorm, thetaDisc) {
+    if (rNorm < R_LABEL || rNorm > 0.96) return;
+    if (state.dusts.length > 140) state.dusts.shift();
+    const isDrop = Math.random() < 0.16;
+    state.dusts.push({
+      r: Math.max(R_LABEL + 0.02, Math.min(0.95, rNorm + (Math.random() - 0.5) * 0.06)),
+      theta: wrapAngle(thetaDisc + (Math.random() - 0.5) * 0.14),
+      size: isDrop ? (2.8 + Math.random() * 2.5) : (1.1 + Math.random() * 2.2),
+      type: isDrop ? 'drop' : 'lint',
+      rot: Math.random() * Math.PI,
+      alpha: 0.72 + Math.random() * 0.25
+    });
+  }
+
+  // 天鹅绒刷轻拂清扫微尘与针尖积毛
+  function applyVelvetBrush(rNorm, thetaDisc) {
+    let cleaned = 0;
+    for (let i = state.dusts.length - 1; i >= 0; i--) {
+      const d = state.dusts[i];
+      let da = Math.abs(d.theta - thetaDisc);
+      if (da > Math.PI) da = TWO_PI - da;
+      const dist = Math.hypot(d.r - rNorm, da * d.r);
+      if (dist < 0.14) {
+        state.dusts.splice(i, 1);
+        cleaned++;
+      }
+    }
+    state.stylusLint = Math.max(0, state.stylusLint - 0.06 - cleaned * 0.04);
+  }
+
+  // =========================================================================
+  // 模块 F：高清离屏黑胶材质生成 + 主舞台 60fps 光学渲染器
+  // =========================================================================
+  const TEX_SIZE = 960;
+  const baseVinylCanvas = document.createElement('canvas');
+  baseVinylCanvas.width = TEX_SIZE;
+  baseVinylCanvas.height = TEX_SIZE;
+  const baseVinylCtx = baseVinylCanvas.getContext('2d');
+
+  const overlayCanvas = document.createElement('canvas');
+  overlayCanvas.width = TEX_SIZE;
+  overlayCanvas.height = TEX_SIZE;
+  const overlayCtx = overlayCanvas.getContext('2d');
+
+  function clearOverlayTexture() {
+    overlayCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+  }
+
+  function drawScratchOnOverlay(p1, p2, depth) {
+    const half = TEX_SIZE / 2;
+    const x1 = half + p1.x * half;
+    const y1 = half + p1.y * half;
+    const x2 = half + p2.x * half;
+    const y2 = half + p2.y * half;
+
+    // 阴影暗缝
+    overlayCtx.save();
+    overlayCtx.lineCap = 'round';
+    overlayCtx.strokeStyle = `rgba(0, 0, 0, ${0.55 + depth * 0.35})`;
+    overlayCtx.lineWidth = 1.6 + depth * 2.2;
+    overlayCtx.beginPath();
+    overlayCtx.moveTo(x1 + 0.8, y1 + 0.8);
+    overlayCtx.lineTo(x2 + 0.8, y2 + 0.8);
+    overlayCtx.stroke();
+
+    // 泛白虫胶崩裂高光边缘
+    overlayCtx.strokeStyle = `rgba(232, 224, 210, ${0.32 + depth * 0.48})`;
+    overlayCtx.lineWidth = 0.8 + depth * 1.15;
+    overlayCtx.beginPath();
+    overlayCtx.moveTo(x1, y1);
+    overlayCtx.lineTo(x2, y2);
+    overlayCtx.stroke();
+    overlayCtx.restore();
+  }
+
+  function drawHeatScorchOnOverlay(rNorm, thetaDisc) {
+    const half = TEX_SIZE / 2;
+    const x = half + Math.cos(thetaDisc) * rNorm * half;
+    const y = half + Math.sin(thetaDisc) * rNorm * half;
+    const g = overlayCtx.createRadialGradient(x, y, 2, x, y, 28);
+    g.addColorStop(0, 'rgba(135, 92, 52, 0.045)');
+    g.addColorStop(0.6, 'rgba(72, 58, 86, 0.028)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    overlayCtx.fillStyle = g;
+    overlayCtx.beginPath();
+    overlayCtx.arc(x, y, 28, 0, TWO_PI);
+    overlayCtx.fill();
+  }
+
+  // 绘制逼真黑胶表面：深邃虫胶底色 + 真实强弱音轨环带 + 细密螺旋微纹 + 复古精雕纸标
+  function renderBaseVinylTexture() {
+    const ctx = baseVinylCtx;
+    const S = TEX_SIZE;
+    const H = S / 2;
+    const meta = DISC_CATALOG[state.discId];
+
+    ctx.clearRect(0, 0, S, S);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(H, H, H - 1, 0, TWO_PI);
+    ctx.clip();
+
+    // 1. 漆黑黑胶基底
+    const bgGrad = ctx.createRadialGradient(H, H, H * R_LABEL, H, H, H);
+    bgGrad.addColorStop(0, '#0a0909');
+    bgGrad.addColorStop(0.5, '#121111');
+    bgGrad.addColorStop(0.95, '#0c0b0b');
+    bgGrad.addColorStop(1, '#1d1a18');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, S, S);
+
+    // 2. 根据每圈真实物理音频能量 turnEnergy 绘制深浅交替的“音轨环带（Bands）”
+    const segs = turnEnergy.length;
+    for (let s = 0; s < segs; s++) {
+      const rNorm = R_OUTER - (s / segs) * (R_OUTER - R_INNER);
+      const rPx = rNorm * H;
+      const e = turnEnergy[s];
+      const bright = Math.floor(14 + e * 38);
+      ctx.strokeStyle = `rgba(${bright + 12}, ${bright + 10}, ${bright + 16}, ${0.26 + e * 0.34})`;
+      ctx.lineWidth = (R_OUTER - R_INNER) * H / segs + 0.9;
+      ctx.beginPath();
+      ctx.arc(H, H, rPx, 0, TWO_PI);
+      ctx.stroke();
+    }
+
+    // 3. 180 条精密微螺旋纹理（让放大观感极具物理真实感）
+    const totalRings = 165;
+    for (let k = 0; k < totalRings; k++) {
+      const t = k / totalRings;
+      const rNorm = R_OUTER - t * (R_OUTER - R_INNER);
+      const eIdx = Math.min(segs - 1, Math.floor(t * segs));
+      const e = turnEnergy[eIdx];
+      const isBlank = state.discId === 4 && e < 0.015;
+      if (isBlank) continue; // 空白蜡盘尚未刻录的区域保持如镜面般光滑漆黑！
+      ctx.strokeStyle = k % 2 === 0
+        ? `rgba(255, 250, 240, ${0.025 + e * 0.075})`
+        : `rgba(0, 0, 0, ${0.42 + e * 0.25})`;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.arc(H, H, rNorm * H, 0, TWO_PI);
+      ctx.stroke();
+    }
+
+    // 外缘护边倒角高光与内圈锁定沟（Run-out Groove）
+    ctx.strokeStyle = 'rgba(255, 240, 215, 0.14)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(H, H, H * 0.985, 0, TWO_PI);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(H, H, H * (R_INNER - 0.014), 0, TWO_PI);
+    ctx.stroke();
+
+    // 4. 博物馆级复古印刷纸质中心标签（随黑胶精确旋转！）
+    const lr = H * R_LABEL;
+    const lg = ctx.createRadialGradient(H - lr * 0.2, H - lr * 0.2, 10, H, H, lr);
+    lg.addColorStop(0, meta.labelColor);
+    lg.addColorStop(1, '#110c0a');
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.arc(H, H, lr, 0, TWO_PI);
+    ctx.fill();
+
+    // 金箔双装饰环
+    ctx.strokeStyle = meta.labelAccent;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(H, H, lr * 0.91, 0, TWO_PI);
+    ctx.stroke();
+
+    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = 'rgba(242, 213, 148, 0.55)';
+    ctx.beginPath();
+    ctx.arc(H, H, lr * 0.84, 0, TWO_PI);
+    ctx.stroke();
+
+    // 标签刻度线与文字排版
+    ctx.fillStyle = meta.labelAccent;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 18px "Songti SC", Georgia, serif';
+    ctx.fillText(meta.labelMain, H, H - lr * 0.44);
+
+    ctx.fillStyle = 'rgba(238, 228, 208, 0.86)';
+    ctx.font = '13px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(
+      state.customEngraveText ? `手刻声纹 · 「${state.customEngraveText}」` : meta.labelSub,
+      H,
+      H + lr * 0.42
+    );
+
+    ctx.font = '600 11px Consolas, monospace';
+    ctx.fillStyle = 'rgba(242, 213, 148, 0.65)';
+    ctx.fillText('33⅓ RPM · MICROGROOVE', H, H + lr * 0.62);
+
+    // 装饰横线
+    ctx.strokeStyle = 'rgba(242, 213, 148, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(H - lr * 0.65, H - lr * 0.22);
+    ctx.lineTo(H + lr * 0.65, H - lr * 0.22);
+    ctx.moveTo(H - lr * 0.52, H + lr * 0.22);
+    ctx.lineTo(H + lr * 0.52, H + lr * 0.22);
+    ctx.stroke();
+
+    // 中心纸标压痕环
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(H, H, lr * 0.26, 0, TWO_PI);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // 主画布、猫眼画布、显微镜画布引用
+  const turntableCanvas = document.getElementById('turntableCanvas');
+  const tCtx = turntableCanvas.getContext('2d');
+  const scopeCanvas = document.getElementById('scopeCanvas');
+  const sCtx = scopeCanvas.getContext('2d');
+  const magicEyeCanvas = document.getElementById('magicEyeCanvas');
+  const eyeCtx = magicEyeCanvas.getContext('2d');
+  const profileCanvas = document.getElementById('profileCanvas');
+  const pCtx = profileCanvas.getContext('2d');
+
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let lastFrameTime = performance.now();
+  let strobeTime = 0;
+
+  function resizeCanvases() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vp = document.getElementById('turntableViewport');
+    const rect = vp.getBoundingClientRect();
+    turntableCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+    turntableCanvas.height = Math.max(280, Math.floor(rect.height * dpr));
+    tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width;
+    const h = rect.height;
+    state.discRadius = Math.min(w * 0.345, h * 0.415);
+    state.cx = w * 0.435;
+    state.cy = h * 0.505;
+    state.pivotX = state.cx + state.discRadius * 1.22;
+    state.pivotY = state.cy - state.discRadius * 0.64;
+    state.armLen = state.discRadius * 1.3;
+
+    const sc = document.querySelector('.eyepiece-inner');
+    const sRect = sc.getBoundingClientRect();
+    scopeCanvas.width = Math.max(120, Math.floor(sRect.width * dpr));
+    scopeCanvas.height = Math.max(120, Math.floor(sRect.height * dpr));
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // 计算精确 S 形黄铜唱臂末端唱头位置（唱针严格对齐物理基准角 ALPHA_NEEDLE！）
+  function computeTonearmGeometry() {
+    const rNorm = phaseToRadius(state.phase);
+    const rPx = rNorm * state.discRadius;
+    const headAngle = ALPHA_NEEDLE;
+    let hx = state.cx + Math.cos(headAngle) * rPx;
+    let hy = state.cy + Math.sin(headAngle) * rPx;
+
+    // 如果唱臂完全抬起，微微悬高偏移
+    const liftOffset = state.armLift * 14;
+    hx += liftOffset * 0.45;
+    hy -= liftOffset * 0.28;
+
+    state.headX = hx;
+    state.headY = hy;
+    return { hx, hy };
+  }
+
+  // 绘制主舞台（60fps）
+  function renderTurntable(nowSec) {
+    const w = turntableCanvas.width / dpr;
+    const h = turntableCanvas.height / dpr;
+    const ctx = tCtx;
+    const cx = state.cx;
+    const cy = state.cy;
+    const R = state.discRadius;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. 铸铁铝制频闪转盘基座（带 108 颗银色频闪测速点！）
+    const platterR = R * 1.068;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 12;
+    const rimGrad = ctx.createRadialGradient(cx - R * 0.2, cy - R * 0.2, R * 0.88, cx, cy, platterR);
+    rimGrad.addColorStop(0, '#4c463f');
+    rimGrad.addColorStop(0.86, '#2b2723');
+    rimGrad.addColorStop(0.96, '#847866');
+    rimGrad.addColorStop(1, '#1a1714');
+    ctx.fillStyle = rimGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, platterR, 0, TWO_PI);
+    ctx.fill();
+    ctx.restore();
+
+    // 真实光学频闪测速点（Stroboscope Dots）：配合 60Hz 橘色氖灯，33⅓ RPM 时产生视觉静止奇迹！
+    const strobeFlash = 0.65 + 0.35 * Math.sin(strobeTime * TWO_PI * 60);
+    const dotCount = 108;
+    const dotR = R * 1.036;
+    ctx.fillStyle = `rgba(245, 224, 185, ${0.42 + strobeFlash * 0.38})`;
+    for (let i = 0; i < dotCount; i++) {
+      const a = state.platterAngle + (i / dotCount) * TWO_PI;
+      const dx = cx + Math.cos(a) * dotR;
+      const dy = cy + Math.sin(a) * dotR;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.55, 0, TWO_PI);
+      ctx.fill();
+    }
+
+    // 左下角暗橘色频闪氖灯
+    const lampX = cx - platterR * 0.78;
+    const lampY = cy + platterR * 0.74;
+    const lampGlow = ctx.createRadialGradient(lampX, lampY, 1, lampX, lampY, 26);
+    lampGlow.addColorStop(0, state.motorOn ? `rgba(255, 130, 50, ${0.75 * strobeFlash})` : 'rgba(90, 45, 20, 0.2)');
+    lampGlow.addColorStop(1, 'rgba(255, 100, 30, 0)');
+    ctx.fillStyle = lampGlow;
+    ctx.beginPath();
+    ctx.arc(lampX, lampY, 26, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = state.motorOn ? '#ff984a' : '#4a3528';
+    ctx.beginPath();
+    ctx.arc(lampX, lampY, 3.6, 0, TWO_PI);
+    ctx.fill();
+
+    // 2. 旋转中的黑胶主体（基础音轨环带 + 物理划痕热熔叠加层）
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(state.platterAngle);
+    ctx.drawImage(baseVinylCanvas, -R, -R, R * 2, R * 2);
+    ctx.drawImage(overlayCanvas, -R, -R, R * 2, R * 2);
+
+    // 绘制附着在盘面上的物理灰尘纤维与水滴（随唱片本体旋转）
+    for (let i = 0; i < state.dusts.length; i++) {
+      const d = state.dusts[i];
+      const dx = Math.cos(d.theta) * d.r * R;
+      const dy = Math.sin(d.theta) * d.r * R;
+      if (d.type === 'drop') {
+        ctx.fillStyle = `rgba(185, 220, 245, ${d.alpha * 0.42})`;
+        ctx.beginPath();
+        ctx.arc(dx, dy, d.size, 0, TWO_PI);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.beginPath();
+        ctx.arc(dx - d.size * 0.3, dy - d.size * 0.3, d.size * 0.3, 0, TWO_PI);
+        ctx.fill();
+      } else {
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.rotate(d.rot);
+        ctx.strokeStyle = `rgba(218, 210, 196, ${d.alpha})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-d.size * 1.4, 0);
+        ctx.quadraticCurveTo(0, d.size * 0.9, d.size * 1.4, -0.4);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+
+    // 3. 核心视觉封神层：黑胶真实物理“各向异性丝光高光（Anisotropic Bow-Tie Sheen）”
+    // 当盘面被酒精灯烤弯时，这片蝴蝶结高光会随高度场 warpGrid 实时波浪扭曲飘动！
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, TWO_PI);
+    ctx.clip();
+
+    // 使用两片对称楔形径向丝光，受热翘曲偏转角度
+    const warpWobble = state.currentWarpH * 0.22 + Math.sin(state.platterAngle * 2) * state.maxWarpMm * 0.025;
+    const sheenAngles = [-0.62 + warpWobble, Math.PI - 0.62 - warpWobble * 0.8];
+    for (let s = 0; s < 2; s++) {
+      const a0 = sheenAngles[s];
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a0);
+      const grad = ctx.createLinearGradient(0, -R * 0.42, 0, R * 0.42);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      grad.addColorStop(0.32, 'rgba(210, 224, 255, 0.045)');
+      grad.addColorStop(0.5, 'rgba(255, 245, 226, 0.165)');
+      grad.addColorStop(0.68, 'rgba(255, 212, 185, 0.045)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, R, -0.34, 0.34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 额外热翘曲起伏明暗波纹（只有烤弯后才出现，极具立体塑料软化真实感！）
+    if (state.maxWarpMm > 0.08) {
+      for (let r = 1; r < WARP_RAD; r += 2) {
+        const rPx = (R_LABEL + (r / WARP_RAD) * (1 - R_LABEL)) * R;
+        for (let a = 0; a < WARP_ANG; a++) {
+          const hv = warpGrid[r * WARP_ANG + a];
+          if (Math.abs(hv) < 0.06) continue;
+          const worldA = state.platterAngle + (a / WARP_ANG) * TWO_PI;
+          const wx = cx + Math.cos(worldA) * rPx;
+          const wy = cy + Math.sin(worldA) * rPx;
+          ctx.fillStyle = hv > 0
+            ? `rgba(255, 232, 198, ${Math.min(0.22, hv * 0.24)})`
+            : `rgba(0, 0, 0, ${Math.min(0.35, -hv * 0.36)})`;
+          ctx.beginPath();
+          ctx.arc(wx, wy, R * 0.095, 0, TWO_PI);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 局部余热暗红微光（刚烤完时可见缓慢降温！）
+    for (let r = 0; r < WARP_RAD; r++) {
+      for (let a = 0; a < WARP_ANG; a++) {
+        const ht = heatGrid[r * WARP_ANG + a];
+        if (ht > 0.18) {
+          const rPx = (R_LABEL + (r / WARP_RAD) * (1 - R_LABEL)) * R;
+          const worldA = state.platterAngle + (a / WARP_ANG) * TWO_PI;
+          const wx = cx + Math.cos(worldA) * rPx;
+          const wy = cy + Math.sin(worldA) * rPx;
+          ctx.fillStyle = `rgba(255, 92, 32, ${(ht - 0.18) * 0.28})`;
+          ctx.beginPath();
+          ctx.arc(wx, wy, R * 0.075, 0, TWO_PI);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+
+    // 4. 中心精密黄铜金属主轴（Spindle）
+    const spGrad = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 8.5);
+    spGrad.addColorStop(0, '#fff3cf');
+    spGrad.addColorStop(0.55, '#c49642');
+    spGrad.addColorStop(1, '#3d2a10');
+    ctx.fillStyle = spGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7.5, 0, TWO_PI);
+    ctx.fill();
+
+    // 5. 左侧红宝石直刻刀臂（仅在直刻工坊/刻录激活时落下，否则停泊在左侧）
+    renderCuttingHeadArm(ctx, cx, cy, R);
+
+    // 6. 右侧精密黄铜 S 形放音唱臂 + 悬空阴影 + 三种真实形态唱头
+    renderPlaybackTonearm(ctx, cx, cy, R, nowSec);
+
+    // 7. 切屑、火星与热气青烟粒子
+    renderParticles(ctx);
+
+    // 8. 若当前为「🔥 烤弯」工具且鼠标在画布上，绘制实时摇曳的酒精灯蓝色焰心 + 橙黄外焰！
+    if (state.tool === 'flame' && state.pointerLocal.inCanvas) {
+      renderFlameCursor(ctx, state.pointerLocal.x, state.pointerLocal.y, nowSec, state.pointerDown);
+    }
+  }
+
+  // 绘制红宝石物理直刻刀头臂（位于左上/左侧轨道）
+  function renderCuttingHeadArm(ctx, cx, cy, R) {
+    const active = state.cutting || state.cutArmLift < 0.96;
+    const railY = cy - R * 0.88;
+    const railX1 = cx - R * 1.18;
+    const railX2 = cx - R * 0.22;
+
+    // 精密直线导轨（Lathe Leadscrew）
+    ctx.save();
+    ctx.strokeStyle = 'rgba(180, 152, 108, 0.35)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(railX1, railY);
+    ctx.lineTo(railX2, railY);
+    ctx.stroke();
+
+    // 刻录头滑块位置随 cutPhase 对应的半径精确直线推进！
+    const cutR = phaseToRadius(state.cutPhase) * R;
+    const targetX = cx - cutR * 0.92;
+    const targetY = cy - cutR * 0.38;
+    const parkX = cx - R * 1.06;
+    const parkY = cy - R * 0.72;
+    const hx = targetX + (parkX - targetX) * state.cutArmLift;
+    const hy = targetY + (parkY - targetY) * state.cutArmLift;
+
+    // 连杆
+    ctx.strokeStyle = active ? '#b98b40' : '#574837';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(Math.max(railX1, Math.min(railX2, hx - 12)), railY);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+
+    // 刻录磁头外壳
+    ctx.fillStyle = active ? '#2b1816' : '#1f1b18';
+    ctx.strokeStyle = active ? '#e4695b' : 'rgba(201, 154, 73, 0.35)';
+    ctx.lineWidth = 1.6;
+    drawRoundRect(ctx, hx - 11, hy - 8, 22, 16, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // 正在直刻时，在红宝石刀尖后方绘出一道温热的暗红新刻声纹微光弧！
+    if (state.cutting && Math.abs(state.omega) > 0.15) {
+      const cutWorldA = Math.atan2(hy - cy, hx - cx);
+      ctx.strokeStyle = 'rgba(255, 112, 92, 0.48)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cutR, cutWorldA, cutWorldA + 0.55);
+      ctx.stroke();
+    }
+
+    // 红宝石加热指示点
+    if (state.cutting) {
+      const rg = ctx.createRadialGradient(hx, hy, 1, hx, hy, 22);
+      rg.addColorStop(0, 'rgba(255, 68, 52, 0.95)');
+      rg.addColorStop(0.4, 'rgba(255, 58, 42, 0.35)');
+      rg.addColorStop(1, 'rgba(255, 58, 42, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 22, 0, TWO_PI);
+      ctx.fill();
+    }
+    ctx.fillStyle = state.cutting ? '#ff594a' : '#6b2a24';
+    ctx.beginPath();
+    ctx.arc(hx, hy, 3.2, 0, TWO_PI);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 绘制黄铜 S 形唱臂与 3 种真实物理拾音头（号角 / 动磁 / 激光光学）
+  function renderPlaybackTonearm(ctx, cx, cy, R, nowSec) {
+    const { hx, hy } = computeTonearmGeometry();
+    const px = state.pivotX;
+    const py = state.pivotY;
+
+    // 盘面翘曲高度驱动真实唱臂上下起伏 + 投影偏移！
+    const verticalLiftPx = state.armLift * 13 + (state.armDown ? state.currentWarpH * 6.5 : 0) + state.stylusBounce * 3.5;
+
+    ctx.save();
+
+    // 1. 悬空阴影（高度越高，阴影越偏、越淡，超强三维立体感！）
+    ctx.save();
+    ctx.strokeStyle = `rgba(0, 0, 0, ${Math.max(0.18, 0.56 - verticalLiftPx * 0.015)})`;
+    ctx.lineWidth = 7.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(px + 6, py + 8);
+    ctx.quadraticCurveTo(
+      (px + hx) * 0.5 + 34,
+      (py + hy) * 0.5 + 16,
+      hx + 5 + verticalLiftPx * 0.8,
+      hy + 7 + verticalLiftPx * 0.9
+    );
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. 精密黄铜万向支点底座（Gimbal Pivot Base）
+    const baseGrad = ctx.createRadialGradient(px - 8, py - 8, 4, px, py, 34);
+    baseGrad.addColorStop(0, '#f2d492');
+    baseGrad.addColorStop(0.45, '#9d7430');
+    baseGrad.addColorStop(0.85, '#3b2a11');
+    baseGrad.addColorStop(1, '#15100b');
+    ctx.fillStyle = baseGrad;
+    ctx.beginPath();
+    ctx.arc(px, py, 32, 0, TWO_PI);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245, 222, 168, 0.4)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // 平衡重锤尾端
+    const armAngle = Math.atan2(hy - py, hx - px);
+    const tailX = px - Math.cos(armAngle) * 32;
+    const tailY = py - Math.sin(armAngle) * 32;
+    ctx.strokeStyle = '#c5994c';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tailX, tailY);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+
+    ctx.fillStyle = '#4f3a1c';
+    ctx.strokeStyle = '#e5be70';
+    ctx.lineWidth = 1.5;
+    ctx.save();
+    ctx.translate(tailX, tailY);
+    ctx.rotate(armAngle);
+    drawRoundRect(ctx, -12, -9, 20, 18, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. 黄铜 S 形唱臂管（金属渐变光泽）
+    const tubeGrad = ctx.createLinearGradient(px, py, hx, hy);
+    tubeGrad.addColorStop(0, '#edd08d');
+    tubeGrad.addColorStop(0.4, '#b88a3c');
+    tubeGrad.addColorStop(0.75, '#f6de9e');
+    tubeGrad.addColorStop(1, '#8c6525');
+    ctx.strokeStyle = tubeGrad;
+    ctx.lineWidth = 5.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.quadraticCurveTo((px + hx) * 0.5 + 28, (py + hy) * 0.5 + 8, hx, hy);
+    ctx.stroke();
+
+    // 唱臂顶面细高光丝
+    ctx.strokeStyle = 'rgba(255, 248, 224, 0.45)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(px, py - 1);
+    ctx.quadraticCurveTo((px + hx) * 0.5 + 27, (py + hy) * 0.5 + 7, hx, hy - 1);
+    ctx.stroke();
+
+    // 4. 支点顶部黄铜螺帽
+    ctx.fillStyle = '#e8c477';
+    ctx.beginPath();
+    ctx.arc(px, py, 10, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = '#523b16';
+    ctx.beginPath();
+    ctx.arc(px, py, 4.2, 0, TWO_PI);
+    ctx.fill();
+
+    // 5. 唱头（根据三种物理拾音模式呈现完全不同的精密外观！）
+    const headRot = armAngle + 0.24;
+    ctx.save();
+    ctx.translate(hx, hy - verticalLiftPx * 0.35);
+    ctx.rotate(headRot);
+
+    if (state.pickup === 'horn') {
+      // 1924 圆形云母振膜声学拾音盒（Soundbox）
+      ctx.fillStyle = '#b9893a';
+      ctx.strokeStyle = '#f5da9a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(4, 0, 14, 0, TWO_PI);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#332619';
+      ctx.beginPath();
+      ctx.arc(4, 0, 9.5, 0, TWO_PI);
+      ctx.fill();
+      // 振膜辐射线
+      ctx.strokeStyle = 'rgba(242, 213, 148, 0.5)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(4, 0);
+      ctx.lineTo(14, 0);
+      ctx.stroke();
+    } else if (state.pickup === 'laser') {
+      // 1989 精密黑钢激光光学读头 + 射向沟槽的暗红激光光斑！
+      ctx.fillStyle = '#1b1d21';
+      ctx.strokeStyle = '#ff4b66';
+      ctx.lineWidth = 1.4;
+      drawRoundRect(ctx, -10, -8, 28, 16, 3);
+      ctx.fill();
+      ctx.stroke();
+      // 激光发射窗口
+      if (state.armDown) {
+        const lg = ctx.createRadialGradient(12, 0, 0.5, 12, 0, 18);
+        lg.addColorStop(0, 'rgba(255, 45, 78, 0.95)');
+        lg.addColorStop(0.35, 'rgba(255, 45, 78, 0.35)');
+        lg.addColorStop(1, 'rgba(255, 45, 78, 0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(12, 0, 18, 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.fillStyle = state.armDown ? '#ff5470' : '#552028';
+      ctx.beginPath();
+      ctx.arc(12, 0, 2.8, 0, TWO_PI);
+      ctx.fill();
+    } else {
+      // 1972 动磁高保真黑金唱头壳（Headshell）+ 挑臂指柄
+      ctx.fillStyle = '#1e1915';
+      ctx.strokeStyle = '#d9ac59';
+      ctx.lineWidth = 1.4;
+      drawRoundRect(ctx, -10, -8.5, 28, 17, 3);
+      ctx.fill();
+      ctx.stroke();
+      // 唱头挑柄
+      ctx.strokeStyle = '#edd08d';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(8, -8.5);
+      ctx.lineTo(18, -16);
+      ctx.stroke();
+      // 唱针定位白线
+      ctx.fillStyle = '#f2d594';
+      ctx.fillRect(14, -1.2, 5, 2.4);
+    }
+
+    // 微微脉冲提示：鼠标移到唱头上或拖拽时浮现可抓起换圈光晕
+    if (state.draggingArm || state.hoveringHead) {
+      ctx.strokeStyle = state.draggingArm ? 'rgba(242, 213, 148, 0.88)' : 'rgba(242, 213, 148, 0.42)';
+      ctx.lineWidth = state.draggingArm ? 1.4 : 1.0;
+      ctx.beginPath();
+      ctx.arc(4, 0, 20 + Math.sin(nowSec * 10) * 1.5, 0, TWO_PI);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function renderFlameCursor(ctx, x, y, nowSec, burning) {
+    ctx.save();
+    const scale = burning ? 1.25 : 0.92;
+    const flick = Math.sin(nowSec * 36) * 2.5 + Math.cos(nowSec * 23) * 1.5;
+    // 外热光晕
+    const g = ctx.createRadialGradient(x, y - 6, 2, x, y - 4, 42 * scale);
+    g.addColorStop(0, burning ? 'rgba(255, 165, 62, 0.72)' : 'rgba(255, 140, 50, 0.42)');
+    g.addColorStop(0.5, 'rgba(235, 85, 28, 0.2)');
+    g.addColorStop(1, 'rgba(235, 85, 28, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y - 4, 42 * scale, 0, TWO_PI);
+    ctx.fill();
+
+    // 摇曳外焰
+    ctx.fillStyle = 'rgba(255, 152, 54, 0.88)';
+    ctx.beginPath();
+    ctx.moveTo(x - 8 * scale, y + 6);
+    ctx.quadraticCurveTo(x - 10 * scale, y - 10 * scale, x + flick * 0.7, y - 26 * scale);
+    ctx.quadraticCurveTo(x + 10 * scale, y - 10 * scale, x + 8 * scale, y + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // 酒精灯蓝色焰心
+    ctx.fillStyle = 'rgba(110, 195, 255, 0.82)';
+    ctx.beginPath();
+    ctx.moveTo(x - 4 * scale, y + 5);
+    ctx.quadraticCurveTo(x - 4 * scale, y - 4 * scale, x + flick * 0.3, y - 12 * scale);
+    ctx.quadraticCurveTo(x + 4 * scale, y - 4 * scale, x + 4 * scale, y + 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function spawnSwarfBurst(count = 6) {
+    const cutR = phaseToRadius(state.cutPhase) * state.discRadius;
+    const hx = state.cx - cutR * 0.92;
+    const hy = state.cy - cutR * 0.38;
+    for (let i = 0; i < count; i++) {
+      if (state.swarf.length > 90) state.swarf.shift();
+      state.swarf.push({
+        x: hx,
+        y: hy,
+        vx: (Math.random() - 0.6) * 2.2,
+        vy: -0.8 - Math.random() * 1.8,
+        rot: Math.random() * TWO_PI,
+        vr: (Math.random() - 0.5) * 0.25,
+        life: 1.0
+      });
+    }
+  }
+
+  function renderParticles(ctx) {
+    // 黑色卷曲黑胶切屑（Swarf）
+    for (let i = state.swarf.length - 1; i >= 0; i--) {
+      const p = state.swarf[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.rot += p.vr;
+      p.life -= 0.018;
+      if (p.life <= 0) {
+        state.swarf.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.strokeStyle = `rgba(185, 165, 140, ${p.life * 0.72})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.8, 0, Math.PI * 1.35);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 划痕白色崩屑与烤盘青烟
+    for (let i = state.sparks.length - 1; i >= 0; i--) {
+      const p = state.sparks[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.smoke ? 0.014 : 0.032;
+      if (p.life <= 0) {
+        state.sparks.splice(i, 1);
+        continue;
+      }
+      ctx.fillStyle = p.smoke
+        ? `rgba(195, 185, 175, ${p.life * 0.24})`
+        : p.color;
+      ctx.globalAlpha = p.smoke ? 1 : p.life;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.smoke ? p.size * (2.2 - p.life) : p.size, 0, TWO_PI);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // =========================================================================
+  // 模块 G：40× 暗场光学显微镜实时渲染器（3D 立体沟槽 + 针尖咬合 + 激光干涉）
+  // =========================================================================
+  function renderMicroscope(nowSec) {
+    const w = scopeCanvas.width / dpr;
+    const h = scopeCanvas.height / dpr;
+    const ctx = sCtx;
+    const cx = w / 2;
+    const cy = h / 2;
+    const isLaser = state.pickup === 'laser';
+
+    // 暗场底色（激光模式切换为深红干涉仪视野！）
+    ctx.fillStyle = isLaser ? '#120508' : '#080707';
+    ctx.fillRect(0, 0, w, h);
+
+    // 确定视野中央正在观察的相位（直刻时优先看刻刀或放音针）
+    const viewPhase = (state.cutting && !state.armDown) ? state.cutPhase : state.phase;
+    const centerSample = (viewPhase / MAX_PHASE) * (TOTAL_SAMPLES - 1);
+    const samplesPerTurn = TOTAL_SAMPLES / TURNS;
+
+    // 视野纵向显示 ±22ms 的真实物理沟槽（约 960 个采样点）
+    const spanSamples = 960;
+    const trackSpacing = w * 0.195;
+    const waveScale = w * 0.088;
+
+    // 绘制 5 条相邻的真实螺旋微沟槽（-2, -1, 0 中央读轨, +1, +2）
+    for (let offsetTurn = -2; offsetTurn <= 2; offsetTurn++) {
+      const baseX = cx + offsetTurn * trackSpacing;
+      const isCenter = offsetTurn === 0;
+      const trackCenterSample = centerSample + offsetTurn * samplesPerTurn;
+
+      // 构造 3D 沟槽路径点（沟槽随物理转速实时流过视野！）
+      const pts = [];
+      const dmgHits = [];
+      const rowSteps = 68;
+      for (let r = 0; r <= rowSteps; r++) {
+        const y = (r / rowSteps) * h;
+        // 上方是即将到来的沟槽，下方是已经划过的沟槽
+        const sIdx = Math.floor(trackCenterSample + ((0.5 - r / rowSteps) * spanSamples));
+        let val = 0;
+        let dmg = 0;
+        if (sIdx >= 0 && sIdx < TOTAL_SAMPLES) {
+          val = groove[sIdx];
+          dmg = damageBuf[Math.floor(sIdx / DAMAGE_DIV)];
+        }
+        const x = baseX + val * waveScale;
+        pts.push({ x, y });
+        if (dmg > 0.08) dmgHits.push({ x, y, dmg });
+      }
+
+      // 1. 沟槽深黑凹底
+      ctx.strokeStyle = isLaser ? 'rgba(38, 6, 14, 0.95)' : 'rgba(2, 2, 2, 0.95)';
+      ctx.lineWidth = isCenter ? 13 : 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+        else ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.stroke();
+
+      // 2. 左侧壁冷光受光面（3D 立体峡谷错觉核心！）
+      ctx.strokeStyle = isLaser
+        ? (isCenter ? 'rgba(255, 86, 118, 0.85)' : 'rgba(185, 36, 62, 0.34)')
+        : (isCenter ? 'rgba(235, 206, 152, 0.78)' : 'rgba(145, 134, 118, 0.34)');
+      ctx.lineWidth = isCenter ? 2.1 : 1.3;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        if (i === 0) ctx.moveTo(pts[i].x - 4.2, pts[i].y);
+        else ctx.lineTo(pts[i].x - 4.2, pts[i].y);
+      }
+      ctx.stroke();
+
+      // 3. 右侧壁暗铜反射壁
+      ctx.strokeStyle = isLaser
+        ? (isCenter ? 'rgba(255, 150, 170, 0.45)' : 'rgba(110, 22, 38, 0.22)')
+        : (isCenter ? 'rgba(165, 132, 82, 0.46)' : 'rgba(92, 84, 76, 0.22)');
+      ctx.lineWidth = isCenter ? 1.5 : 1.0;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        if (i === 0) ctx.moveTo(pts[i].x + 4.2, pts[i].y);
+        else ctx.lineTo(pts[i].x + 4.2, pts[i].y);
+      }
+      ctx.stroke();
+
+      // 4. 在显微镜中渲染真实的白色划痕裂缝峡谷！
+      for (let d = 0; d < dmgHits.length; d++) {
+        const hit = dmgHits[d];
+        ctx.strokeStyle = isLaser
+          ? `rgba(255, 195, 208, ${Math.min(0.95, hit.dmg)})`
+          : `rgba(248, 240, 224, ${Math.min(0.95, hit.dmg)})`;
+        ctx.lineWidth = 1.6 + hit.dmg * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(hit.x - 16, hit.y - 5);
+        ctx.lineTo(hit.x + 16, hit.y + 5);
+        ctx.stroke();
+      }
+    }
+
+    // 5. 激光模式下的干涉衍射散斑环
+    if (isLaser) {
+      const tipX = cx + state.stylusDisp * waveScale;
+      for (let k = 1; k <= 4; k++) {
+        const r = k * 9 + Math.sin(nowSec * 24 + k) * 1.4;
+        ctx.strokeStyle = `rgba(255, 64, 98, ${0.42 / k})`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(tipX, cy, r, 0, TWO_PI);
+        ctx.stroke();
+      }
+      const spot = ctx.createRadialGradient(tipX, cy, 0.5, tipX, cy, 12);
+      spot.addColorStop(0, '#fff2f5');
+      spot.addColorStop(0.3, 'rgba(255, 43, 74, 0.92)');
+      spot.addColorStop(1, 'rgba(255, 43, 74, 0)');
+      ctx.fillStyle = spot;
+      ctx.beginPath();
+      ctx.arc(tipX, cy, 12, 0, TWO_PI);
+      ctx.fill();
+    } else {
+      // 机械/动磁模式：半透明金刚石棱锥唱针尖死死咬在中央沟槽里实时横摆！
+      const tipX = cx + state.stylusDisp * waveScale;
+      const bounceY = -state.stylusBounce * 8;
+      const tipY = cy + bounceY;
+
+      // 针尖缠绕的灰色绒毛球（随 stylusLint 真实长大！）
+      if (state.stylusLint > 0.04) {
+        ctx.save();
+        const lintR = 4 + state.stylusLint * 16;
+        ctx.fillStyle = `rgba(182, 174, 162, ${0.28 + state.stylusLint * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY + 3, lintR, 0, TWO_PI);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(220, 212, 198, ${0.4 + state.stylusLint * 0.4})`;
+        ctx.lineWidth = 0.8;
+        for (let f = 0; f < 6; f++) {
+          const fa = f * 1.05 + state.stylusDisp * 2;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY + 3);
+          ctx.lineTo(tipX + Math.cos(fa) * lintR * 1.25, tipY + 3 + Math.sin(fa) * lintR * 1.1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 金属针杆（Cantilever）
+      ctx.strokeStyle = 'rgba(215, 195, 160, 0.8)';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(cx + 34, -6);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      // 金刚石晶锥针尖（亮晶折射高光）
+      ctx.save();
+      ctx.translate(tipX, tipY);
+      ctx.fillStyle = state.armDown ? 'rgba(248, 240, 224, 0.92)' : 'rgba(180, 170, 155, 0.45)';
+      ctx.strokeStyle = '#f2d594';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.lineTo(-5.5, -5);
+      ctx.lineTo(5.5, -5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. 光学十字分划板标尺（Reticle）
+    ctx.strokeStyle = isLaser ? 'rgba(255, 110, 130, 0.24)' : 'rgba(242, 213, 148, 0.2)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(w, cy);
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx, h);
+    ctx.stroke();
+
+    // 刻度短线
+    for (let k = -4; k <= 4; k++) {
+      if (k === 0) continue;
+      ctx.beginPath();
+      ctx.moveTo(cx + k * 18, cy - 3);
+      ctx.lineTo(cx + k * 18, cy + 3);
+      ctx.stroke();
+    }
+
+    // 如果开启手绘微雕模式，显示微雕指示红环
+    if (state.microDrawEnabled) {
+      ctx.strokeStyle = 'rgba(255, 88, 72, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, w * 0.44, 0, TWO_PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 边缘暗角（光学透镜球差感）
+    const vig = ctx.createRadialGradient(cx, cy, w * 0.26, cx, cy, w * 0.52);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(0.75, 'rgba(0,0,0,0.18)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.78)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // 绘制复古真空管猫眼电瓶指示器（Magic Eye EM84 / 6E5 风格）
+  function renderMagicEye() {
+    const ctx = eyeCtx;
+    const S = 56;
+    const H = S / 2;
+    ctx.clearRect(0, 0, S, S);
+
+    ctx.fillStyle = '#07120c';
+    ctx.beginPath();
+    ctx.arc(H, H, H - 1, 0, TWO_PI);
+    ctx.fill();
+
+    // 荧光扇叶随真实音频物理电平开合！
+    const openAngle = Math.max(0.08, 1.05 - state.rmsLevel * 2.6);
+    const glow = ctx.createRadialGradient(H, H, 5, H, H, H - 2);
+    glow.addColorStop(0, '#c8ffe0');
+    glow.addColorStop(0.55, state.cutting ? '#ff594a' : '#3ee08e');
+    glow.addColorStop(1, '#0b3822');
+
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.moveTo(H, H);
+    ctx.arc(H, H, H - 3, Math.PI * 0.5 + openAngle, Math.PI * 2.5 - openAngle);
+    ctx.closePath();
+    ctx.fill();
+
+    // 中心阴影遮光帽
+    ctx.fillStyle = '#181412';
+    ctx.beginPath();
+    ctx.arc(H, H, 8, 0, TWO_PI);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(242, 213, 148, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // 绘制唱盘“侧视激光测高翘曲剖面仪”：平时如刀笔直，烤弯后如波浪实时翻涌并顶起唱针金点！
+  function renderProfileMeter() {
+    const w = profileCanvas.width;
+    const h = profileCanvas.height;
+    const ctx = pCtx;
+    const midY = h * 0.56;
+    ctx.clearRect(0, 0, w, h);
+
+    // 水平基准虚线
+    ctx.strokeStyle = 'rgba(201, 154, 73, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(0, midY);
+    ctx.lineTo(w, midY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 沿当前盘面直径采样实时旋转中的热翘曲高度剖面
+    ctx.strokeStyle = state.maxWarpMm > 0.35 ? '#ff9442' : '#c99a49';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    const samples = 44;
+    for (let i = 0; i <= samples; i++) {
+      const u = (i / samples) * 2 - 1; // [-1, 1] 盘面横截面
+      const x = (i / samples) * w;
+      const rNorm = Math.abs(u);
+      const worldA = u >= 0 ? ALPHA_NEEDLE : ALPHA_NEEDLE + Math.PI;
+      const discA = wrapAngle(worldA - state.platterAngle);
+      const hv = rNorm > R_LABEL ? sampleWarp(rNorm, discA).h : 0;
+      const y = midY - hv * (h * 0.42);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // 唱针实时所在半径位置对应的跳动金点
+    const needleR = phaseToRadius(state.phase);
+    const nx = (0.5 + needleR * 0.5) * w;
+    const ny = midY - state.currentWarpH * (h * 0.42) - (state.armLift * 4) - state.stylusBounce * 3;
+    ctx.fillStyle = state.pickup === 'laser' ? '#ff4b66' : '#f2d594';
+    ctx.beginPath();
+    ctx.arc(nx, ny, 3.0, 0, TWO_PI);
+    ctx.fill();
+  }
+
+  // =========================================================================
+  // 模块 H：主物理仿真步进循环（60fps 刚体转动、热冷却、积灰、彩蛋侦测）
+  // =========================================================================
+  let uiTick = 0;
+
+  function mainLoop(nowMs) {
+    const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
+    lastFrameTime = nowMs;
+    strobeTime += dt;
+
+    // 1. 唱盘刚体角速度动力学（马达扭矩 / 断电惯性滑停 / 徒手按压搓盘）
+    if (state.draggingPlatter) {
+      // 手指紧紧按住黑胶盘面，直接由手指角速度驱动
+      state.omega += (state.handAngularVel - state.omega) * 0.55;
+      state.handAngularVel *= 0.82;
+    } else if (state.motorOn) {
+      const targetOmega = (state.targetRpm / 60) * TWO_PI * (state.reverse ? -1 : 1);
+      // 真实皮带传动扭矩：平稳拉回标称转速
+      state.omega += (targetOmega - state.omega) * Math.min(1, dt * 4.6);
+    } else {
+      // 断电后转盘金属飞轮真实惯性摩擦滑停（音高悠长下滑！）
+      state.omega *= Math.pow(0.28, dt);
+      if (Math.abs(state.omega) < 0.008) state.omega = 0;
+    }
+
+    // 推进转盘视觉角度：音频引擎工作且落针时，直接由高精度音频相位驱动转盘，实现 0.000° 永久死锁同步！
+    if (state.audioReady && state.armDown && state.armLift < 0.22) {
+      state.platterAngle = wrapAngle(state.phase);
+    } else {
+      state.platterAngle = wrapAngle(state.platterAngle + state.omega * dt);
+      if (state.armDown && state.armLift < 0.25) {
+        state.phase = Math.floor(state.phase / TWO_PI) * TWO_PI + state.platterAngle;
+      }
+    }
+
+    // 2. 液压抬臂/落针阻尼动画
+    const armTarget = state.armDown ? 0 : 1;
+    state.armLift += (armTarget - state.armLift) * Math.min(1, dt * 9.5);
+    const cutTarget = state.cutting ? 0 : 1;
+    state.cutArmLift += (cutTarget - state.cutArmLift) * Math.min(1, dt * 8.5);
+    state.stylusBounce *= Math.pow(0.004, dt);
+
+    // 3. 直刻时定时喷出卷曲黑胶切屑，并周期刷新黑胶表面声纹环带
+    if (state.cutting && Math.abs(state.omega) > 0.2) {
+      if (Math.random() < 0.35) spawnSwarfBurst(1);
+      if (Math.floor(strobeTime * 4) !== Math.floor((strobeTime - dt) * 4)) {
+        recomputeTurnEnergy();
+        renderBaseVinylTexture();
+      }
+    }
+
+    // 4. 酒精灯持续按住炙烤 + 全盘自然缓慢散热
+    if (state.tool === 'flame' && state.pointerDown && state.pointerLocal.inDisc) {
+      applyFlameHeat(state.pointerLocal.r, state.pointerLocal.thetaDisc, dt);
+      if (Math.random() < 0.35) {
+        state.sparks.push({
+          x: state.pointerLocal.x + (Math.random() - 0.5) * 12,
+          y: state.pointerLocal.y - 12,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: -0.7 - Math.random() * 0.8,
+          life: 1.0,
+          size: 4 + Math.random() * 4,
+          smoke: true
+        });
+      }
+    }
+    for (let i = 0; i < heatGrid.length; i++) {
+      if (heatGrid[i] > 0) heatGrid[i] = Math.max(0, heatGrid[i] - dt * 0.14);
+    }
+
+    // 5. 唱针铲灰尘物理：盘面灰尘转到唱针下方时被铲到针尖积毛！
+    if (state.armDown && state.armLift < 0.2 && state.pickup !== 'laser' && Math.abs(state.omega) > 0.2 && state.dusts.length > 0) {
+      const needleR = phaseToRadius(state.phase);
+      const needleWorldA = Math.atan2(state.headY - state.cy, state.headX - state.cx);
+      const needleDiscA = wrapAngle(needleWorldA - state.platterAngle);
+      for (let i = state.dusts.length - 1; i >= 0; i--) {
+        const d = state.dusts[i];
+        let da = Math.abs(d.theta - needleDiscA);
+        if (da > Math.PI) da = TWO_PI - da;
+        if (Math.abs(d.r - needleR) < 0.032 && da < 0.075) {
+          state.dusts.splice(i, 1);
+          state.stylusLint = Math.min(1, state.stylusLint + (d.type === 'drop' ? 0.12 : 0.18));
+        }
+      }
+    }
+
+    // 6. 彩蛋侦测：在母盘 II（1927 秘档盘）倒转倾听超过 2.5 秒，解锁隐藏印章！
+    if (state.discId === 1 && state.armDown && state.omega < -1.0 && !state.secretUnlocked) {
+      state.reverseListenSec += dt;
+      if (state.reverseListenSec > 2.4) {
+        state.secretUnlocked = true;
+        showToast('✦ 隐藏密文已破译！你听见了 1927 年倒刻在物理沟槽里的管风琴圣咏！');
+      }
+    }
+
+    // 7. 渲染四大核心视觉画布
+    renderTurntable(nowMs / 1000);
+    renderMicroscope(nowMs / 1000);
+    renderMagicEye();
+    renderProfileMeter();
+
+    // 8. 降频更新右侧精密仪表读数（约 12fps，轻盈零抖动）
+    uiTick++;
+    if (uiTick % 5 === 0) updateTelemetryUI();
+
+    requestAnimationFrame(mainLoop);
+  }
+
+  // =========================================================================
+  // 模块 I：全直觉交互控制器（搓盘 / 抓唱头换圈 / 划痕 / 烤弯 / 撒尘 / 微雕）
+  // =========================================================================
+  const viewportEl = document.getElementById('turntableViewport');
+
+  function screenToDiscCoords(clientX, clientY) {
+    const rect = turntableCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const dx = x - state.cx;
+    const dy = y - state.cy;
+    const r = Math.hypot(dx, dy) / state.discRadius;
+    const worldA = Math.atan2(dy, dx);
+    const thetaDisc = wrapAngle(worldA - state.platterAngle);
+    return {
+      x, y,
+      r,
+      worldA,
+      thetaDisc,
+      discX: Math.cos(thetaDisc) * r,
+      discY: Math.sin(thetaDisc) * r,
+      inCanvas: x >= 0 && x <= rect.width && y >= 0 && y <= rect.height,
+      inDisc: r <= 1.0
+    };
+  }
+
+  viewportEl.addEventListener('pointerdown', (e) => {
+    unlockAudio();
+    const pt = screenToDiscCoords(e.clientX, e.clientY);
+    state.pointerDown = true;
+    state.pointerLocal = pt;
+    viewportEl.setPointerCapture(e.pointerId);
+
+    // 无论当前是什么工具，只要精确抓住了黄铜唱头（距离 < 28px），就能直接提起唱头放任意圈！
+    const distHead = Math.hypot(pt.x - state.headX, pt.y - state.headY);
+    if (distHead < 28) {
+      state.draggingArm = true;
+      state.isLockedGroove = false;
+      state.armDown = false;
+      playMechanicalClick(980, 0.08);
+      return;
+    }
+
+    // 首次点击唱片且唱针还抬着时，若是手势工具则顺势落针播放，实现 1 秒直觉上手！
+    if (state.tool === 'hand' && pt.inDisc) {
+      if (!state.armDown) {
+        // 落针瞬间把相位小数角度与当前转盘精确对齐，确保丝滑零跳变
+        state.phase = Math.floor(state.phase / TWO_PI) * TWO_PI + wrapAngle(state.platterAngle);
+        state.armDown = true;
+        playNeedleDropThump();
+        updateMechUI();
+      }
+      state.draggingPlatter = true;
+      state.prevPointerAng = pt.worldA;
+      state.handAngularVel = 0;
+      viewportEl.classList.add('dragging');
+    } else if (state.tool === 'scratch' && pt.inDisc) {
+      state.scratchPrevDisc = { x: pt.discX, y: pt.discY };
+    } else if (state.tool === 'dust' && pt.inDisc) {
+      for (let k = 0; k < 5; k++) applyDustScatter(pt.r, pt.thetaDisc);
+    } else if (state.tool === 'brush' && pt.inDisc) {
+      applyVelvetBrush(pt.r, pt.thetaDisc);
+    }
+  });
+
+  viewportEl.addEventListener('pointermove', (e) => {
+    const pt = screenToDiscCoords(e.clientX, e.clientY);
+    state.pointerLocal = pt;
+    state.hoveringHead = Math.hypot(pt.x - state.headX, pt.y - state.headY) < 28;
+
+    if (!state.pointerDown) return;
+
+    if (state.draggingArm) {
+      // 拖动黄铜唱头自由选择落针圈数（保留与转盘同步的当前角度）！
+      if (pt.r >= R_INNER - 0.04 && pt.r <= R_OUTER + 0.04) {
+        const t = Math.floor(radiusToTurn(Math.max(R_INNER, Math.min(R_OUTER, pt.r))));
+        state.phase = t * TWO_PI + wrapAngle(state.platterAngle);
+      }
+      return;
+    }
+
+    if (state.draggingPlatter) {
+      let da = pt.worldA - state.prevPointerAng;
+      if (da > Math.PI) da -= TWO_PI;
+      if (da < -Math.PI) da += TWO_PI;
+      state.prevPointerAng = pt.worldA;
+      // 换算成物理角速度 rad/s（极佳的 DJ 搓盘响应手感！）
+      state.handAngularVel = Math.max(-28, Math.min(28, da * 58));
+    } else if (state.tool === 'scratch' && pt.inDisc) {
+      const cur = { x: pt.discX, y: pt.discY };
+      if (state.scratchPrevDisc) {
+        applyPhysicalScratch(state.scratchPrevDisc, cur);
+      }
+      state.scratchPrevDisc = cur;
+    } else if (state.tool === 'dust' && pt.inDisc) {
+      if (Math.random() < 0.65) applyDustScatter(pt.r, pt.thetaDisc);
+    } else if (state.tool === 'brush' && pt.inDisc) {
+      applyVelvetBrush(pt.r, pt.thetaDisc);
+    }
+  });
+
+  function endViewportPointer() {
+    if (state.draggingArm) {
+      state.draggingArm = false;
+      state.phase = Math.floor(state.phase / TWO_PI) * TWO_PI + wrapAngle(state.platterAngle);
+      state.armDown = true;
+      playNeedleDropThump();
+      updateMechUI();
+    }
+    state.pointerDown = false;
+    state.draggingPlatter = false;
+    state.scratchPrevDisc = null;
+    viewportEl.classList.remove('dragging');
+  }
+
+  viewportEl.addEventListener('pointerup', endViewportPointer);
+  viewportEl.addEventListener('pointercancel', endViewportPointer);
+  viewportEl.addEventListener('pointerleave', () => {
+    if (!state.pointerDown) state.pointerLocal.inCanvas = false;
+  });
+
+  // 40× 显微镜目镜直接交互：开启「手绘微雕」后，直接在显微镜里画波形凿刻进黑胶！
+  const scopeShell = document.getElementById('scopeShell');
+  function updateMicroDrawFromEvent(e) {
+    const rect = scopeShell.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    state.microDrawVal = Math.max(-1, Math.min(1, nx * 1.15));
+  }
+  scopeShell.addEventListener('pointerdown', (e) => {
+    unlockAudio();
+    if (!state.microDrawEnabled) {
+      showToast('提示：勾选右下角「目镜手绘微雕」，即可直接在此画线雕刻声纹！');
+      return;
+    }
+    state.microDrawing = true;
+    if (!state.cutting) {
+      state.cutting = true;
+      updateLatheUI();
+    }
+    updateMicroDrawFromEvent(e);
+    scopeShell.setPointerCapture(e.pointerId);
+  });
+  scopeShell.addEventListener('pointermove', (e) => {
+    if (state.microDrawing) updateMicroDrawFromEvent(e);
+  });
+  scopeShell.addEventListener('pointerup', () => { state.microDrawing = false; });
+  scopeShell.addEventListener('pointercancel', () => { state.microDrawing = false; });
+
+  // =========================================================================
+  // 模块 J：界面控件绑定与中文状态反馈
+  // =========================================================================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function updateArchiveUI() {
+    const meta = DISC_CATALOG[state.discId];
+    document.getElementById('archiveName').textContent = meta.name;
+    document.getElementById('archiveDesc').textContent = meta.desc;
+    document.getElementById('archiveClue').textContent = meta.clue;
+
+    document.querySelectorAll('#discSelector .disc-pill').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.disc) === state.discId);
+    });
+  }
+
+  function updateMechUI() {
+    document.getElementById('btnMotor').classList.toggle('on', state.motorOn);
+    const armBtn = document.getElementById('btnArm');
+    armBtn.classList.toggle('on', state.armDown);
+    armBtn.innerHTML = `<span class="led"></span>${state.armDown ? '抬臂' : '落针'}`;
+    document.getElementById('btnReverse').classList.toggle('rev-on', state.reverse);
+    document.querySelectorAll('#rpmStrip .rpm-btn').forEach(btn => {
+      btn.classList.toggle('active', Math.abs(Number(btn.dataset.rpm) - state.targetRpm) < 0.2);
+    });
+  }
+
+  function updateLatheUI() {
+    const btn = document.getElementById('btnCutToggle');
+    btn.classList.toggle('cutting', state.cutting);
+    btn.textContent = state.cutting ? '■ 提刀停刻' : '● 下刀刻录';
+    document.getElementById('badgeRec').classList.toggle('show', state.cutting);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.getElementById('paneArchive').classList.toggle('active', tabName === 'archive');
+    document.getElementById('paneLathe').classList.toggle('active', tabName === 'lathe');
+  }
+
+  function setTool(toolName) {
+    state.tool = toolName;
+    document.querySelectorAll('#toolsRack .tool-btn').forEach(btn => {
+      const active = btn.dataset.tool === toolName;
+      btn.classList.toggle('active', active && toolName !== 'flame');
+      btn.classList.toggle('flame-active', active && toolName === 'flame');
+    });
+    viewportEl.classList.remove('tool-scratch', 'tool-flame', 'tool-dust', 'tool-brush');
+    if (toolName !== 'hand') viewportEl.classList.add('tool-' + toolName);
+  }
+
+  function updateTelemetryUI() {
+    const rpmVal = (state.omega / TWO_PI) * 60;
+    const turnNum = Math.min(TURNS, Math.max(1, Math.floor(state.phase / TWO_PI) + 1));
+    const pickupNames = { horn: '机械号角', hifi: '动磁拾音', laser: '激光干涉' };
+
+    document.getElementById('hudRpm').textContent = `${rpmVal >= 0 ? '' : '-'}${Math.abs(rpmVal).toFixed(1)} RPM`;
+    document.getElementById('hudTrack').textContent = `第 ${String(turnNum).padStart(2, '0')} / ${TURNS} 圈 · ${pickupNames[state.pickup]}`;
+
+    const dispUm = (state.stylusDisp * 48).toFixed(1);
+    document.getElementById('teleDisp').textContent = `${dispUm} μm`;
+
+    const warpEl = document.getElementById('teleWarp');
+    warpEl.textContent = `${state.maxWarpMm.toFixed(2)} mm`;
+    warpEl.className = 'tele-val ' + (state.maxWarpMm > 1.8 ? 'danger' : state.maxWarpMm > 0.4 ? 'warn' : '');
+    const profTag = document.getElementById('teleProfileTag');
+    profTag.textContent = state.maxWarpMm > 1.5 ? '重翘曲' : (state.maxWarpMm > 0.25 ? '轻翘曲' : '平整');
+    profTag.style.color = state.maxWarpMm > 1.5 ? '#ff7a6b' : (state.maxWarpMm > 0.25 ? '#ff9442' : '');
+
+    const scrEl = document.getElementById('teleScratch');
+    scrEl.textContent = `${state.scratches.length} 道`;
+    scrEl.className = 'tele-val ' + (state.scratches.length > 0 ? 'warn' : '');
+
+    const lintPct = Math.round(state.stylusLint * 100);
+    const lintEl = document.getElementById('teleLint');
+    lintEl.textContent = lintPct === 0 ? '0%' : `${lintPct}%`;
+    lintEl.className = 'tele-val ' + (lintPct > 55 ? 'danger' : lintPct > 15 ? 'warn' : 'ok');
+
+    document.getElementById('badgeLocked').classList.toggle('show', state.isLockedGroove && state.pickup !== 'laser');
+    document.getElementById('badgeSecret').classList.toggle('show', state.secretUnlocked && state.discId === 1);
+  }
+
+  // 绑定所有按钮事件
+  document.getElementById('onboardingPill').addEventListener('click', () => {
+    unlockAudio();
+    state.phase = Math.floor(state.phase / TWO_PI) * TWO_PI + wrapAngle(state.platterAngle);
+    state.armDown = true;
+    state.motorOn = true;
+    playNeedleDropThump();
+    updateMechUI();
+  });
+
+  document.querySelectorAll('#discSelector .disc-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      const id = Number(btn.dataset.disc);
+      if (id === 5 && !shiyueMasterPcm && isShiyueEmbed && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'shiyue:request_press' }, '*');
+        showToast('正在向《视乐》请求压制当前曲目母盘…');
+        return;
+      }
+      playMechanicalClick(760, 0.1);
+      pressMasterDisc(id);
+      state.phase = TWO_PI * 0.45;
+      state.cutPhase = TWO_PI * 0.45;
+      state.reverse = false;
+      if (id === 4) {
+        // 切到空白蜡盘时，自动打开红宝石直刻工坊并准备下刀
+        state.armDown = false;
+        state.cutting = true;
+        state.cutPhase = TWO_PI * 0.45;
+        state.cutStartPhase = state.cutPhase;
+        switchTab('lathe');
+        updateLatheUI();
+        showToast('已装入全新空白蜡盘 · 红宝石直刻头就绪，开始弹琴或刻入文字吧！');
+      } else {
+        state.cutting = false;
+        state.armDown = true;
+        playNeedleDropThump();
+        switchTab('archive');
+        updateLatheUI();
+      }
+      updateMechUI();
+    });
+  });
+
+  document.querySelectorAll('#pickupGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      state.pickup = btn.dataset.pickup;
+      playMechanicalClick(1320, 0.09);
+      document.querySelectorAll('#pickupGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b === btn && state.pickup !== 'laser');
+        b.classList.toggle('laser-active', b === btn && state.pickup === 'laser');
+      });
+      const tagMap = { horn: '1924 振膜', hifi: '暗场光学', laser: '激光干涉' };
+      const noteMap = {
+        horn: '1924 号角 · 云母振膜暖中频，百年留声机质感',
+        hifi: '1972 动磁 · 宽频直读，微槽几何 1:1 发声',
+        laser: '1989 激光 · 无接触光学读声，跨越划痕与积灰'
+      };
+      document.getElementById('scopeModeTag').textContent = tagMap[state.pickup];
+      document.getElementById('scopeNote').textContent = noteMap[state.pickup];
+      if (state.pickup === 'laser') {
+        state.isLockedGroove = false;
+        showToast('已切换激光干涉唱头：非接触激光读声，无视灰尘与跳针！');
+      }
+    });
+  });
+
+  document.getElementById('btnMotor').addEventListener('click', () => {
+    unlockAudio();
+    state.motorOn = !state.motorOn;
+    playMechanicalClick(state.motorOn ? 1150 : 620, 0.12);
+    updateMechUI();
+    if (!state.motorOn) showToast('马达已断电：聆听金属转盘的真实惯性降调滑停');
+  });
+
+  document.getElementById('btnArm').addEventListener('click', () => {
+    unlockAudio();
+    state.armDown = !state.armDown;
+    if (state.armDown) {
+      state.phase = Math.floor(state.phase / TWO_PI) * TWO_PI + wrapAngle(state.platterAngle);
+      playNeedleDropThump();
+    } else {
+      playMechanicalClick(840, 0.08);
+      state.isLockedGroove = false;
+    }
+    updateMechUI();
+  });
+
+  document.querySelectorAll('#rpmStrip .rpm-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      state.targetRpm = Number(btn.dataset.rpm);
+      playMechanicalClick(1040, 0.09);
+      updateMechUI();
+    });
+  });
+
+  document.getElementById('btnReverse').addEventListener('click', () => {
+    unlockAudio();
+    state.reverse = !state.reverse;
+    if (state.reverse && state.phase < TWO_PI * 1.5) {
+      // 如果在最外圈开启倒转，自动帮用户放到内圈以便持续畅快倒放！
+      state.phase = MAX_PHASE - TWO_PI * 1.2;
+    }
+    playMechanicalClick(state.reverse ? 1420 : 880, 0.1);
+    updateMechUI();
+    if (state.reverse) showToast('已开启马达物理倒转：唱针正逆向划过沟槽波形！');
+  });
+
+  document.querySelectorAll('#toolsRack .tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      playMechanicalClick(960, 0.06);
+      setTool(btn.dataset.tool);
+    });
+  });
+
+  document.getElementById('btnMute').addEventListener('click', () => {
+    unlockAudio();
+    state.muted = !state.muted;
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(state.muted ? 0 : 0.85, audioCtx.currentTime, 0.02);
+    }
+    const btn = document.getElementById('btnMute');
+    btn.classList.toggle('muted', state.muted);
+    btn.textContent = state.muted ? '🔇 已静音' : '🔊 声学开启';
+  });
+
+  document.getElementById('btnExportWav').addEventListener('click', () => {
+    unlockAudio();
+    exportCurrentDiscWav();
+  });
+
+  document.getElementById('btnRestoreDisc').addEventListener('click', () => {
+    unlockAudio();
+    playMechanicalClick(1100, 0.1);
+    pressMasterDisc(state.discId);
+    showToast('已重新压制一张完好无损的全新黑胶碟面');
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playMechanicalClick(900, 0.06);
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  // 快捷物理实验按钮
+  document.getElementById('expJumpLathe').addEventListener('click', () => {
+    document.querySelector('#discSelector .disc-pill[data-disc="4"]').click();
+  });
+
+  document.getElementById('expSecretDisc').addEventListener('click', () => {
+    unlockAudio();
+    pressMasterDisc(1);
+    state.phase = MAX_PHASE - TWO_PI * 1.1;
+    state.reverse = true;
+    state.motorOn = true;
+    state.armDown = true;
+    state.cutting = false;
+    playNeedleDropThump();
+    updateMechUI();
+    updateLatheUI();
+    showToast('已装入 1927 秘档盘并启动逆时针倒转，静听隐藏的管风琴圣咏！');
+  });
+
+  document.getElementById('expDemoScratch').addEventListener('click', () => {
+    unlockAudio();
+    if (!state.armDown) {
+      state.phase = Math.floor(state.phase / TWO_PI) * TWO_PI + wrapAngle(state.platterAngle);
+      state.armDown = true;
+      updateMechUI();
+    }
+    state.reverse = false;
+    state.motorOn = true;
+    if (state.pickup === 'laser') {
+      document.querySelector('#pickupGroup .seg-btn[data-pickup="hifi"]').click();
+    }
+    // 严格按物理同步角在唱针正上游 0.55 rad 处制造一道真实深划痕 + 卡槽锁定点！
+    // 0.16 秒后肉眼看着白色划痕撞进金刚石针尖，瞬间“啪”地跳针循环！
+    const r = phaseToRadius(state.phase);
+    const phiTarget = wrapAngle(state.phase + 0.55);
+    const discTheta = wrapAngle(ALPHA_NEEDLE - phiTarget);
+    const p1 = { x: Math.cos(discTheta) * Math.min(R_OUTER, r + 0.068), y: Math.sin(discTheta) * Math.min(R_OUTER, r + 0.068) };
+    const p2 = { x: Math.cos(discTheta + 0.12) * Math.max(R_INNER, r - 0.068), y: Math.sin(discTheta + 0.12) * Math.max(R_INNER, r - 0.068) };
+    applyPhysicalScratch(p1, p2);
+    const turnIdx = Math.floor(state.phase / TWO_PI);
+    state.lockedZones.push({ turn: turnIdx, theta: phiTarget, severity: 1.0 });
+    showToast('⚡ 已在唱针前方刻出深划痕卡槽！看白痕撞针跳槽循环，再切「激光干涉」跨越它！');
+  });
+
+  document.getElementById('expDemoWarp').addEventListener('click', () => {
+    unlockAudio();
+    if (!state.armDown) { state.armDown = true; updateMechUI(); }
+    for (let r = 0; r < WARP_RAD; r++) {
+      for (let a = 0; a < WARP_ANG; a++) {
+        const ang = (a / WARP_ANG) * TWO_PI;
+        const radScale = (r / WARP_RAD);
+        warpGrid[r * WARP_ANG + a] = Math.sin(ang * 2 + 0.4) * 0.78 * (0.35 + radScale * 0.65);
+      }
+    }
+    state.maxWarpMm = 3.74;
+    showToast('🔥 唱片已受热波浪翘曲：观察丝光高光扭曲、唱臂起伏与真实音高抖晃！');
+  });
+
+  // 红宝石直刻工坊控件
+  document.getElementById('btnCutToggle').addEventListener('click', () => {
+    unlockAudio();
+    state.cutting = !state.cutting;
+    playMechanicalClick(state.cutting ? 1380 : 720, 0.12);
+    if (state.cutting) {
+      state.motorOn = true;
+      state.reverse = false;
+      state.cutPhase = state.phase;
+      state.cutStartPhase = state.cutPhase;
+      updateMechUI();
+      showToast('● 红宝石刻刀已下刀：按键盘 A-K 弹琴或画波，声音正实时凿入黑胶沟槽！');
+    } else {
+      // 提刀后精准将放音唱针送回本次下刀的精确起始相位，立刻原样回放你刚才刻下的沟槽！
+      recomputeTurnEnergy();
+      renderBaseVinylTexture();
+      state.phase = state.cutStartPhase;
+      state.platterAngle = wrapAngle(state.phase);
+      state.armDown = true;
+      playNeedleDropThump();
+      updateMechUI();
+      showToast('已提刀停止刻录，并自动落放音唱针从起始刻痕回放！');
+    }
+    updateLatheUI();
+  });
+
+  document.querySelectorAll('#voiceGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.voiceType = btn.dataset.voice;
+      document.querySelectorAll('#voiceGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      playMechanicalClick(1050, 0.06);
+    });
+  });
+
+  document.querySelectorAll('#brassKeys .bkey').forEach(btn => {
+    btn.addEventListener('pointerdown', () => {
+      const idx = Number(btn.dataset.note);
+      btn.classList.add('pressed');
+      triggerLiveKey(idx);
+      if (state.cutting) spawnSwarfBurst(5);
+    });
+    const up = () => btn.classList.remove('pressed');
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('pointercancel', up);
+  });
+
+  // 键盘 A-K 弹奏黄铜琴键（避开输入框打字）
+  const KEY_MAP = { a: 0, s: 1, d: 2, f: 3, g: 4, h: 5, j: 6, k: 7 };
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+    if (k in KEY_MAP) {
+      const idx = KEY_MAP[k];
+      const btn = document.querySelector(`#brassKeys .bkey[data-note="${idx}"]`);
+      if (btn) btn.classList.add('pressed');
+      triggerLiveKey(idx);
+      if (state.cutting) spawnSwarfBurst(5);
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k in KEY_MAP) {
+      const btn = document.querySelector(`#brassKeys .bkey[data-note="${KEY_MAP[k]}"]`);
+      if (btn) btn.classList.remove('pressed');
+    }
+  });
+
+  document.getElementById('btnEngraveGlyph').addEventListener('click', () => {
+    const text = document.getElementById('glyphInput').value;
+    engraveGlyphToGroove(text);
+  });
+
+  document.getElementById('chkMicroDraw').addEventListener('change', (e) => {
+    state.microDrawEnabled = e.target.checked;
+    document.getElementById('scopeHint').textContent = state.microDrawEnabled
+      ? '✦ 按住此处左右拖拽画波成声'
+      : '100 μm / 格';
+    if (state.microDrawEnabled) {
+      showToast('已开启目镜手绘微雕：在上方圆形显微镜中按住拖动即可画出声音沟槽！');
+    }
+  });
+
+  // 可选麦克风录入（零强依赖，拒绝权限时优雅降级不报错）
+  document.getElementById('btnMicOpt').addEventListener('click', async () => {
+    unlockAudio();
+    const btn = document.getElementById('btnMicOpt');
+    if (state.micActive) {
+      state.micActive = false;
+      btn.textContent = '🎙 可选麦录';
+      btn.style.borderColor = '';
+      showToast('已关闭外部麦克风直刻通道');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('当前环境不支持麦克风，请直接使用黄铜琴键、画波或汉字刻录');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStreamNode = audioCtx.createMediaStreamSource(stream);
+      micAnalyser = audioCtx.createAnalyser();
+      micAnalyser.fftSize = 1024;
+      micBuf = new Float32Array(1024);
+      micStreamNode.connect(micAnalyser);
+      state.micActive = true;
+      state.cutting = true;
+      updateLatheUI();
+      btn.textContent = '🎙 麦录中';
+      btn.style.borderColor = '#dc3a2c';
+      showToast('麦克风已接入红宝石刻刀：对着说话，你的声音正实时刻成实体黑胶沟槽！');
+    } catch (_) {
+      showToast('未获得麦克风权限，可直接使用琴键、文字镌刻或手绘微雕');
+    }
+  });
+
+  // =========================================================================
+  // 模块 H：《视乐》联机压盘协议（接收离线真乐器压盘母带 & 静音/重压同步）
+  // =========================================================================
+  function mountShiyueVinylMaster(payload) {
+    if (!payload || !payload.pcmBuffer) return;
+    const incoming = new Float32Array(payload.pcmBuffer);
+    shiyueMasterPcm = new Float32Array(TOTAL_SAMPLES);
+
+    const srcSr = Number(payload.sampleRate) || GROOVE_SR;
+    if (srcSr === GROOVE_SR) {
+      const n = Math.min(TOTAL_SAMPLES, incoming.length);
+      for (let i = 0; i < n; i++) shiyueMasterPcm[i] = incoming[i];
+    } else {
+      // 线性重采样对齐 44.1kHz 物理沟槽采样率
+      const ratio = srcSr / GROOVE_SR;
+      const maxOut = Math.min(TOTAL_SAMPLES, Math.floor(incoming.length / ratio));
+      for (let i = 0; i < maxOut; i++) {
+        const pos = i * ratio;
+        const idx0 = Math.floor(pos);
+        const idx1 = Math.min(incoming.length - 1, idx0 + 1);
+        const frac = pos - idx0;
+        shiyueMasterPcm[i] = incoming[idx0] * (1 - frac) + incoming[idx1] * frac;
+      }
+    }
+
+    const title = String(payload.title || '视乐母带').trim();
+    const ensembleLabel = String(payload.ensembleLabel || '视乐真乐团').trim();
+    const castSummary = String(payload.castSummary || '原生控件合奏').trim();
+    const bpm = Math.round(Number(payload.bpm) || 120);
+    shiyueMasterMeta = { title, ensembleLabel, castSummary, bpm };
+
+    const shortTitle = title.length > 14 ? title.slice(0, 14) + '…' : title;
+    const shortSub = `${ensembleLabel} · ${bpm} BPM`;
+    DISC_CATALOG[5].name = `VI · 《${title}》`;
+    DISC_CATALOG[5].labelMain = shortTitle.toUpperCase();
+    DISC_CATALOG[5].labelSub = shortSub.length > 22 ? shortSub.slice(0, 22) + '…' : shortSub;
+    DISC_CATALOG[5].desc = `阵容：${castSummary}（${bpm} BPM · 18 圈实录）`;
+    DISC_CATALOG[5].clue = `✦ 搓盘、划痕、换 1924 号角或烤弯，随时「↓ 导出 WAV」。`;
+
+    const pill = document.getElementById('discPillShiyue');
+    if (pill) {
+      pill.classList.add('visible');
+      pill.textContent = `✦ ${title.length > 7 ? title.slice(0, 7) + '…' : title}`;
+    }
+
+    pressMasterDisc(5);
+    state.phase = TWO_PI * 0.25;
+    state.platterAngle = wrapAngle(state.phase);
+    state.cutPhase = state.phase;
+    state.reverse = false;
+    state.cutting = false;
+    state.motorOn = true;
+    switchTab('archive');
+    updateLatheUI();
+
+    if (payload.autoPlay !== false) {
+      unlockAudio();
+      state.armDown = true;
+      playNeedleDropThump();
+    } else {
+      state.armDown = false;
+    }
+    updateMechUI();
+    showToast(`✦ 《${title}》已压制进 18 圈实体黑胶！开始搓盘、划痕或切三代唱头把玩吧`);
+
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'shiyue:vinyl_pressed',
+        title,
+        ensembleLabel,
+        castSummary,
+        bpm,
+        turns: TURNS
+      }, '*');
+    }
+  }
+
+  const btnShiyueRepress = document.getElementById('btnShiyueRepress');
+  if (btnShiyueRepress) {
+    btnShiyueRepress.addEventListener('click', () => {
+      unlockAudio();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'shiyue:request_press' }, '*');
+        showToast('正在从《视乐》重新离线压制最新曲目与乐器阵容…');
+      }
+    });
+  }
+
+  window.addEventListener('message', (ev) => {
+    const data = ev && ev.data;
+    if (!data || typeof data !== 'object' || typeof data.type !== 'string') return;
+    if (data.type === 'shiyue:press_vinyl') {
+      mountShiyueVinylMaster(data);
+    } else if (data.type === 'shiyue:pause') {
+      state.armDown = false;
+      state.cutting = false;
+      state.isLockedGroove = false;
+      updateMechUI();
+      updateLatheUI();
+    } else if (data.type === 'shiyue:sync_mute') {
+      state.muted = Boolean(data.muted);
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(state.muted ? 0 : 0.85, audioCtx.currentTime, 0.02);
+      }
+      const btn = document.getElementById('btnMute');
+      if (btn) {
+        btn.classList.toggle('muted', state.muted);
+        btn.textContent = state.muted ? '🔇 已静音' : '🔊 声学开启';
+      }
+    }
+  });
+
+  // =========================================================================
+  // 启动初始化：瞬间压制首张母盘并唤醒 60fps 光学与物理引擎
+  // =========================================================================
+  if (isShiyueEmbed) {
+    document.body.classList.add('embed-shiyue');
+  }
+  window.addEventListener('resize', resizeCanvases);
+  pressMasterDisc(0);
+  resizeCanvases();
+  updateMechUI();
+  updateLatheUI();
+  requestAnimationFrame(mainLoop);
+  if (isShiyueEmbed && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'shiyue:vinyl_ready' }, '*');
+  }
+})();
+</script>
+</body>
+</html>
