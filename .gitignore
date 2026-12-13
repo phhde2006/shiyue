@@ -9,6 +9,7 @@ Thumbs.db
 desktop.ini
 *.log
 *.tmp
+*.zip
 
 # 依赖与本地构建产物
 node_modules/
