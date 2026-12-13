@@ -31,9 +31,13 @@ cd shiyue
 npx serve .
 ```
 
-### 方式二：在线访问
+### 方式二：在线永久静态访问
 
-项目采用纯静态单页结构，根目录 `/` 即为《视乐》主入口，可直接托管于腾讯云 EdgeOne Makers 或任意静态托管平台。
+- **永久静态主入口（自动识别电脑 / 手机端）**：`https://phhde2006.github.io/shiyue/`
+- **手机端直达**：`https://phhde2006.github.io/shiyue/mobile.html`
+- **电脑端直达**：`https://phhde2006.github.io/shiyue/index.html?view=desktop`
+
+项目采用纯静态相对路径结构，已通过 GitHub Pages（`main` 分支根目录 + `.nojekyll`）永久静态托管，无需后端、永不过期；同时支持腾讯云 EdgeOne Makers 或任意静态托管平台。
 
 ## 目录结构
 
