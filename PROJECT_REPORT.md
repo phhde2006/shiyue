@@ -14,7 +14,7 @@ flowchart TB
 
   subgraph SharedCore["双端共享核心层 (core/ + samples/)"]
     AudioDSP["core/symphony-audio-engine.js<br/>SMF MIDI · 离线锁调扒谱 · 18 套真乐器 · renderVinylMasterPCM()"]
-    Director["core/symphony-director-pack.js<br/>4 首内置曲谱 (Never Gonna/卡农/爵士/折纸) · 演出导演"]
+    Director["core/symphony-director-pack.js<br/>5 首内置曲谱 (Never Gonna/第57次取消发送/卡农/爵士/折纸) · 免费找 MIDI 导航 · 演出导演"]
     Banks["samples/piano-bank.js + ensemble-bank.js<br/>9 套本地离线采样（手机端 async 后台流式加载）"]
     CloudCDN["FluidR3_GM 云端按需扩展<br/>9 套风格化真乐器（断网自动回退）"]
   end
@@ -42,7 +42,7 @@ flowchart TB
 | `index.html` | 桌面端主入口 | 头部内置同步设备自动路由（手机 UA / 粗指针窄屏 / 微信自动无缝跳转 `mobile.html`，支持 `?view=desktop` 锁定桌面版）；承载 7 舞台桌面端原生表单交响工作台（严格 `0 <canvas>`）与 6 分页指南。 |
 | `mobile.html` | 手机端专属入口 | 面向手机竖屏单手/双拇指打造的纯原生表单前端（严格 `0 <canvas>`）：顶部状态栏（素颜 / 指南 / 声音）、底部 4 大应用导航（`交响` / `乐团` / `独奏` / `黑胶`）、触屏全览与单声部互动垫、8 键锁调触控键盘、`<details>` 物理静音声部卡、`↺ 一键默认`、5 大触控独奏台及后台异步采样加载。 |
 | `core/symphony-audio-engine.js` | 共享音频内核 | 桌面与手机双端共用：Web Audio DSP、SMF MIDI 解析、离线锁调扒谱、18 套真实乐器管理、`renderVinylMasterPCM()` 32.4s 离线黑胶母带混音器。 |
-| `core/symphony-director-pack.js` | 共享曲谱导演 | 桌面与手机双端共用：4 首内置曲谱（含完整 4,291 音符《Never Gonna Give You Up》精编）与演出动势导演引擎。 |
+| `core/symphony-director-pack.js` | 共享曲谱导演 | 桌面与手机双端共用：5 首内置曲谱（含完整 4,291 音符《Never Gonna Give You Up》与 1,665 音符《第57次取消发送》精编）、免费 MIDI 搜谱导航清单（`FREE_MIDI_SOURCES`）与纯 MIDI 拖放演出导演引擎。 |
 | `vinyl/index.html` | 嵌入/独立黑胶工坊 | 物理黑胶压盘与声学实验工坊：新增 `@media (max-width: 680px)` 与 `?mobile=1` 竖屏自适应排版及 `touch-action: none` 防滚动误触搓盘，兼顾桌面双栏与手机竖屏；修复 Android 字体 `33.3` 显示。 |
 | `samples/piano-bank.js` | 离线音频桥接包 | Salamander Yamaha C5 大三角钢琴 22 点小三度实录采样 Base64 桥接包，支持 `file://` 双击断网零报错秒解。 |
 | `samples/ensemble-bank.js` | 离线音频桥接包 | 其余 8 套本地核心真乐器（钢弦木吉他、Rhodes 电钢、弦乐群、小提琴、大提琴、电贝斯、录音室架子鼓、爵士真刷鼓）多点采样桥接包。 |
@@ -58,7 +58,7 @@ flowchart TB
 ## 3. 核心功能调用链
 
 ### 3.1 曲目加载、动态配器与实时原生表单演奏链路
-1. **入口触发**：点击内置示范曲（如 `Never Gonna`）或拖入本地 `.mid / .mp3 / .wav` 文件 → `OrchestraEngine.loadBuiltInScore()` / `loadUploadedFile()`。
+1. **入口触发**：点击内置示范曲（如 `Never Gonna` / `第57次`）或上传/拖入本地 `.mid / .midi` 文件 → `OrchestraEngine.loadBuiltInScore()` / `handleIncomingFile()`；若误选非 MIDI 文件，自动拒绝并呼出「找 MIDI」弹层预填曲名，一键直达免费 MIDI 网站搜索或音频转 MIDI。
 2. **解析与配器推导**：
    - MIDI 走零依赖 SMF 二进制解析器（提取 Tempo、GM Program 0–127、声道与多声部音符）；
    - 音频走 `OfflineAudioContext` + Radix-2 FFT + Krumhansl 调性锁死自动扒谱；
@@ -93,7 +93,8 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 | `TC-M1` | 手机自动路由与零 Canvas 校验 | Android Mobile UA 访问根路径 `/` 自动跳转 `/mobile.html`；`?view=desktop` 锁定桌面版；`mobile.html` 严格 `0 <canvas>`、0 报错、0 404、`ox=0, oy=0`。 | 通过（退出码 0） |
 | `TC-M2` | 移动版乐团、独奏与黑胶闭环 | 移动版「乐团」改换乐器与「`↺ 一键默认`」、10 层 `<details>` 独奏虹膜、「素颜」模式及「`● 压黑胶`」加载 `./vinyl/index.html?embed=shiyue&mobile=1` 全部贯通。 | 通过 |
 | `TC-M3` | Android Studio 虚拟机实机验收 | 在 `TianBangBang_API35`（Android 15, `1080×2400`）Chrome 中打开 `http://10.0.2.2:5189/` 实测：自动跳转移动版、12 根竖屏三色 `<meter>` 齐整无裁切、4 标签切换流畅、压制《Never Gonna Give You Up》18 圈黑胶转盘与盘心标签实机渲染清晰、修复 `33.3` 字体缺字。 | 通过（实机截图逐张核验） |
-| `TC-U1` | 桌面与移动双端 WAV/MP3/MP4 上传与压盘 | 运行 `verify_shiyue_uploads.js`，使用 `ffmpeg` 实造标准 `.wav`、`.mp3` 与含 H.264+AAC 音轨的 `.mp4` 在桌面版与手机版真实触发文件上传：全量成功解码、自动锁调、自动编配乐团、支持将上传音频离线压制 18 圈实体黑胶；损坏文件给出友好中文提示，全程 0 未捕获异常。 | 通过（双端 3 格式全绿） |
+| `TC-U1` | 桌面与移动双端 WAV/MP3/MP4 上传与压盘（历史音频解码修复验证） | 运行 `verify_shiyue_uploads.js` 验证 `melArr` 离线扒谱与损坏文件兜底修复。 | 通过 |
+| `TC-M4` | 新增《第57次取消发送》、纯 MIDI 限制与「找 MIDI」导航回归 | 运行 `verify_shiyue_midi_update.js`：桌面（`1440×900` / `1280×720` / `760×900`）与移动（`390×844` / `360×800`）全部 `0 <canvas>`、`ox=0, oy=0`；5 首内置曲与《第57次取消发送》（85 BPM 钢琴独奏 + 鼓组休止 + `↺ 一键默认` + 压 18 圈黑胶）贯通；`.mid` 上传成功、误传 `.mp3` 自动拦截并弹出「找 MIDI」预填歌名与 6 个免费站点直达链接。 | 通过（退出码 0，0 报错） |
 
 ---
 
@@ -112,6 +113,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-13 | 新增内置曲目《第57次取消发送》（源自原版 MIDI 1,665 音符 B 大调 85 BPM 精编，默认 Salamander 音乐厅大三角钢琴独奏、鼓组休止）；收紧桌面与手机双端导入及拖拽入口为仅支持 `.mid / .midi` 标准乐谱；新增桌面/手机双端「找 MIDI / 找谱」免费搜谱跳转弹层（支持关键词直达 BitMidi / FreeMidi / MidiWorld、复制关键词直达 MidiShow / VGMusic 以及 Spotify Basic Pitch 免费音频转 MIDI；误传非 MIDI 文件时自动弹出并预填曲名）。 | `core/symphony-director-pack.js`, `core/symphony-audio-engine.js`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 响应用户新增《第57次取消发送》、限制导入仅支持 MIDI 并提供免费 MIDI 网站搜索跳转的需求。 |
 | 2026-12-13 | 修复上传任意本地音频（WAV/MP3/M4A/OGG/FLAC/MP4）离线自动扒谱时因 `melEArr` 拼写笔误触发的 `ReferenceError` 崩溃（修正为 `melArr`）；完善空文件与浏览器 `decodeAudioData` 失败时的清晰中文提示；扩展桌面/手机文件选择器及全局拖拽接收舱以原生支持 `.mp4` / `.webm` / `.opus` / `.mov`（含音轨视频文件直接抽取音轨演奏与压黑胶）。 | `core/symphony-audio-engine.js`, `core/symphony-director-pack.js`, `index.html`, `mobile.html`, `PROJECT_REPORT.md` | 解决用户反馈线上上传 WAV / MP3 / MP4 全部解析失败的问题。 |
 | 2026-12-13 | 抽离共享音频与曲谱内核至 `core/`；新增手机专属零 Canvas 前端 `mobile.html`、根路径自动识别路由（含微信/Android/iOS/窄屏与 `?view=desktop` 互切）及 `vinyl/index.html` 竖屏触控搓盘适配；在 Android Studio 虚拟机 `TianBangBang_API35` 实机验收并修复了移动端 12 根 `<meter>` 频柱 Flex 溢出、首屏异步采样加速、黑胶去重顶栏与 Android `33.3` 缺字细节。 | `index.html`, `mobile.html`, `core/*`, `vinyl/index.html`, `README.md`, `PROJECT_REPORT.md` | 新增面向手机用户的专属前端与自动分流，确保朋友在手机上打开链接即获得原生应用级体验。 |
 | 2026-12-13 | 从 `html-arena` 抽离组建独立仓库 `shiyue`，根路径 `/` 直接提供《视乐》主程序，内嵌黑胶工坊迁移至 `vinyl/index.html` 并更新 iframe 相对路径，新增独立 `README.md`、`GUIDE.md`、`PROJECT_REPORT.md` 与 `.gitignore`，准备部署至腾讯云 EdgeOne Makers 供外部公开访问。 | `index.html`, `vinyl/index.html`, `samples/*`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md`, `.gitignore` | 满足“视乐单独建仓 + 前端部署至腾讯云供朋友访问”的交付需求。 |

@@ -3062,7 +3062,10 @@
       if (/\.(mid|midi)$/i.test(name) || isMidiHeader(bytes)) {
         return this.loadMidiArrayBuffer(arrayBuffer, title);
       }
-      return this.loadAudioArrayBuffer(arrayBuffer, title);
+      const err = new Error('当前仅支持标准 .mid / .midi 乐谱文件，可点「找 MIDI」免费搜歌或将音频转为 MIDI');
+      err.code = 'MIDI_ONLY';
+      err.suggestedQuery = title;
+      throw err;
     }
 
     async loadAudioArrayBuffer(arrayBuffer, title = '本地音频') {

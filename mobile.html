@@ -344,21 +344,28 @@
 
   .btn-icon {
     height: 38px;
-    min-width: 38px;
-    padding: 0 10px;
+    min-width: 36px;
+    padding: 0 8px;
     border-radius: 10px;
     border: 1px solid var(--line-strong);
     background: var(--bg-panel);
     color: var(--ink);
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     cursor: pointer;
     white-space: nowrap;
+  }
+
+  .btn-icon.find-midi {
+    border-color: rgba(109, 74, 255, 0.36);
+    background: rgba(109, 74, 255, 0.08);
+    color: #5B38F5;
+    font-weight: 700;
   }
 
   .btn-icon:active { transform: scale(0.95); }
@@ -1010,6 +1017,12 @@
 
   .btn-audition:active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
+  .upload-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
   .upload-zone-btn {
     width: 100%;
     height: 44px;
@@ -1018,7 +1031,20 @@
     background: var(--accent-soft);
     color: var(--accent);
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .find-zone-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(109, 74, 255, 0.38);
+    background: rgba(109, 74, 255, 0.08);
+    color: #5B38F5;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -1453,6 +1479,123 @@
     font-weight: 700;
   }
 
+  /* 免费找 MIDI 抽屉样式 */
+  .m-midi-alert {
+    display: none;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(226, 74, 43, 0.35);
+    background: rgba(226, 74, 43, 0.08);
+    color: #B42E16;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .m-midi-alert.show { display: block; }
+
+  .m-midi-search {
+    display: flex;
+    gap: 7px;
+  }
+
+  .m-midi-input {
+    flex: 1;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    outline: none;
+  }
+  .m-midi-input:focus { border-color: var(--accent); }
+
+  .m-midi-go {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .m-midi-hots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+
+  .m-midi-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-card);
+    color: var(--ink);
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .m-midi-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .m-midi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-card);
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .m-midi-card.is-converter {
+    border-color: rgba(109, 74, 255, 0.32);
+    background: rgba(109, 74, 255, 0.05);
+  }
+  .m-midi-card-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .m-midi-name { font-size: 13.5px; font-weight: 700; }
+  .m-midi-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .m-midi-card.is-converter .m-midi-badge {
+    background: rgba(109, 74, 255, 0.14);
+    color: #5B38F5;
+  }
+  .m-midi-desc {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .m-midi-go-txt {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
   /* ==================== 纯素颜透视模式 ==================== */
   body.raw-mode .app-shell,
   body.raw-mode .player-card,
@@ -1544,8 +1687,8 @@
 
   <div class="raw-banner">纯素颜透视：零皮肤修饰 · 系统原装 HTML 表单控件现场演奏</div>
 
-  <!-- 隐藏文件选择器（MIDI / 音频） -->
-  <input type="file" id="m-file-input" accept=".mid,.midi,.mp3,.wav,.mp4,.m4a,.ogg,.flac,.aac,.webm,.opus,audio/*,video/mp4,video/webm" style="display:none">
+  <!-- 隐藏文件选择器（仅限标准 MIDI 乐谱） -->
+  <input type="file" id="m-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" style="display:none">
 
   <!-- 主内容区 -->
   <main class="m-main">
@@ -1569,18 +1712,20 @@
         </div>
 
         <div class="transport-row">
-          <button type="button" class="btn-play-main" id="m-btn-play">▶ 开始合奏</button>
+          <button type="button" class="btn-play-main" id="m-btn-play">▶ 播放</button>
           <button type="button" class="btn-icon active" id="m-btn-loop" title="循环播放">↻</button>
-          <button type="button" class="btn-icon" id="m-btn-upload">↑ 上传</button>
+          <button type="button" class="btn-icon" id="m-btn-upload" title="仅支持上传 .mid / .midi 乐谱">↑ MIDI</button>
+          <button type="button" class="btn-icon find-midi" id="m-btn-find-midi" title="前往免费 MIDI 网站搜歌">找谱</button>
           <button type="button" class="btn-press-vinyl" id="m-btn-press">
             <span class="v-dot"></span>压黑胶
           </button>
         </div>
       </div>
 
-      <!-- 4 首内置曲速切 -->
+      <!-- 5 首内置曲速切 -->
       <div class="score-strip" id="m-score-strip">
         <button type="button" class="score-chip active" data-score="never_gonna">Never Gonna</button>
+        <button type="button" class="score-chip" data-score="cancel_57">第57次取消发送</button>
         <button type="button" class="score-chip" data-score="canon">表单卡农</button>
         <button type="button" class="score-chip" data-score="neon_jazz">芯片爵士</button>
         <button type="button" class="score-chip" data-score="origami_finale">星际折纸</button>
@@ -1755,7 +1900,10 @@
           <input type="range" id="m-vol-slider" min="0" max="100" value="84">
           <span class="slider-val" id="m-vol-val">84%</span>
         </div>
-        <button type="button" class="upload-zone-btn" id="m-btn-upload-big">＋ 上传本地 MIDI / MP3 / WAV / MP4 自动配器</button>
+        <div class="upload-action-row">
+          <button type="button" class="upload-zone-btn" id="m-btn-upload-big">＋ 上传 .mid 乐谱</button>
+          <button type="button" class="find-zone-btn" id="m-btn-find-midi-big">免费找 MIDI 谱</button>
+        </div>
       </div>
     </section>
 
@@ -1843,14 +1991,31 @@
       <p>在「交响」舞台切换 <strong>旋律 / 和弦 / 贝斯 / 频谱</strong>，直接用手指横滑重塑波表、锁调即兴加花、DJ 共振扫频或按住频柱 +7dB 聚焦；底部 8 键怎么弹都不跑调。</p>
     </div>
     <div class="guide-item">
-      <h4>3. 18 套真实乐器 &amp; 上传曲子</h4>
-      <p>切到「乐团」可把 4 个声部任意换成 18 套真实录音室采样乐器，合上声部面板即可物理静音；改动后点 <strong>「↺ 一键默认」</strong> 秒还原，也可上传手机里的 MIDI / MP3。</p>
+      <h4>3. 18 套真实乐器 &amp; 上传 MIDI 乐谱</h4>
+      <p>内置 5 首精选曲目（含《Never Gonna Give You Up》《第57次取消发送》等）。切到「乐团」可把 4 声部任意换成 18 套真实乐器，改动后点 <strong>「↺ 一键默认」</strong> 秒还原；导入曲目仅支持 <strong>.mid / .midi</strong>，点 <strong>「找谱」</strong> 可直达免费 MIDI 网站搜歌下载。</p>
     </div>
     <div class="guide-item">
       <h4>4. 独奏乐器 &amp; 物理黑胶压盘</h4>
       <p>「独奏」收录 5 套独立原生控件触屏乐器；点 <strong>「● 压黑胶」</strong> 可在 0.3 秒内将当前合奏压成 18 圈实体黑胶，在「黑胶」页用手指搓盘、划伤、烤弯并导出 WAV。</p>
     </div>
     <a class="switch-desktop-link" href="./index.html?view=desktop" id="m-switch-desktop">切换到桌面完整版</a>
+  </div>
+</div>
+
+<!-- 免费找 MIDI 搜索抽屉 -->
+<div class="sheet-backdrop" id="m-midi-sheet" role="dialog" aria-modal="true" aria-labelledby="m-midi-title">
+  <div class="sheet-panel">
+    <div class="sheet-hd">
+      <span class="sheet-title" id="m-midi-title">免费找 MIDI 乐谱</span>
+      <button type="button" class="sheet-close" id="m-midi-close" aria-label="关闭找谱">✕</button>
+    </div>
+    <div class="m-midi-alert" id="m-midi-alert"></div>
+    <div class="m-midi-search">
+      <input type="text" class="m-midi-input" id="m-midi-query" placeholder="输入歌名或歌手（如 周杰伦、晴天、Canon）…" autocomplete="off">
+      <button type="button" class="m-midi-go" id="m-midi-go">搜谱 →</button>
+    </div>
+    <div class="m-midi-hots" id="m-midi-hots"><span>热搜：</span></div>
+    <div class="m-midi-list" id="m-midi-sources"></div>
   </div>
 </div>
 
@@ -2381,7 +2546,7 @@
 
   function syncPlayBtn() {
     btnPlay.classList.toggle('playing', audio.playing);
-    btnPlay.textContent = audio.playing ? '❚❚ 暂停合奏' : '▶ 开始合奏';
+    btnPlay.textContent = audio.playing ? '❚❚ 暂停' : '▶ 播放';
   }
 
   function syncEnsembleUI(syncGates) {
@@ -2504,12 +2669,106 @@
       switchTab('orchestra');
       showToast(`已载入《${audio.title}》并自动配器`);
     } catch (err) {
-      showToast('解析失败：' + (err && err.message ? err.message : '不支持该格式'));
+      if (err && err.code === 'MIDI_ONLY') {
+        const q = err.suggestedQuery || String(file.name || '').replace(/\.[^.]+$/, '');
+        openMidiSheet({
+          query: q,
+          alertText: `仅支持 .mid / .midi 乐谱。已帮你填入「${q || '曲名'}」，可点下方免费网站搜谱，或点 Spotify Basic Pitch 把音频免费转成 .mid！`
+        });
+      } else {
+        showToast('解析失败：' + (err && err.message ? err.message : '仅支持 .mid / .midi 格式'));
+      }
       loadBuiltinScore(appState.currentScoreId || 'never_gonna', false);
     } finally {
       appState.loadingFile = false;
     }
   });
+
+  // 免费找 MIDI 搜索抽屉
+  const midiSheet = document.getElementById('m-midi-sheet');
+  const midiClose = document.getElementById('m-midi-close');
+  const midiAlert = document.getElementById('m-midi-alert');
+  const midiQuery = document.getElementById('m-midi-query');
+  const midiGo = document.getElementById('m-midi-go');
+  const midiHots = document.getElementById('m-midi-hots');
+  const midiList = document.getElementById('m-midi-sources');
+  const freeMidiSources = (directorPack && directorPack.FREE_MIDI_SOURCES) || [];
+  const freeMidiHots = (directorPack && directorPack.FREE_MIDI_HOT_QUERIES) || [];
+  const buildMidiUrl = (id, kw) =>
+    directorPack && typeof directorPack.buildFreeMidiUrl === 'function'
+      ? directorPack.buildFreeMidiUrl(id, kw)
+      : 'https://bitmidi.com/';
+
+  function renderMobileMidiCards() {
+    if (!midiList) return;
+    const kw = midiQuery ? midiQuery.value.trim() : '';
+    midiList.innerHTML = '';
+    for (const src of freeMidiSources) {
+      const a = document.createElement('a');
+      a.className = 'm-midi-card' + (src.isConverter ? ' is-converter' : '');
+      a.href = buildMidiUrl(src.id, kw);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.dataset.sourceId = src.id;
+      const goTxt = src.isConverter
+        ? '免费在线把 MP3/WAV 转成 .mid →'
+        : (kw
+          ? (src.supportsDirectQuery ? `直达搜索「${kw}」→` : `复制「${kw}」并前往官网 →`)
+          : '进入免费曲库选歌 →');
+      a.innerHTML = [
+        `<div class="m-midi-card-hd"><span class="m-midi-name">${src.name}</span><span class="m-midi-badge">${src.badge}</span></div>`,
+        `<p class="m-midi-desc">${src.desc}</p>`,
+        `<span class="m-midi-go-txt">${goTxt}</span>`
+      ].join('');
+      a.addEventListener('click', () => {
+        const curKw = midiQuery ? midiQuery.value.trim() : '';
+        a.href = buildMidiUrl(src.id, curKw);
+        if (curKw && src.copyKeywordOnOpen && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(curKw).catch(() => {});
+          showToast(`已复制「${curKw}」并打开 ${src.name}，粘贴搜索即可`);
+        }
+      });
+      midiList.appendChild(a);
+    }
+  }
+
+  for (const h of freeMidiHots) {
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'm-midi-chip';
+    c.textContent = h;
+    c.addEventListener('click', () => {
+      midiQuery.value = h;
+      renderMobileMidiCards();
+    });
+    midiHots.appendChild(c);
+  }
+
+  function openMidiSheet(opts = {}) {
+    if (opts.alertText) {
+      midiAlert.textContent = opts.alertText;
+      midiAlert.classList.add('show');
+    } else {
+      midiAlert.textContent = '';
+      midiAlert.classList.remove('show');
+    }
+    if (typeof opts.query === 'string') midiQuery.value = opts.query;
+    renderMobileMidiCards();
+    midiSheet.classList.add('open');
+  }
+
+  document.getElementById('m-btn-find-midi').addEventListener('click', () => openMidiSheet());
+  document.getElementById('m-btn-find-midi-big').addEventListener('click', () => openMidiSheet());
+  midiClose.addEventListener('click', () => midiSheet.classList.remove('open'));
+  midiSheet.addEventListener('click', (e) => {
+    if (e.target === midiSheet) midiSheet.classList.remove('open');
+  });
+  midiQuery.addEventListener('input', renderMobileMidiCards);
+  midiGo.addEventListener('click', () => {
+    const kw = midiQuery.value.trim();
+    window.open(buildMidiUrl('bitmidi', kw), '_blank', 'noopener,noreferrer');
+  });
+  renderMobileMidiCards();
 
   // 进度条拖拽跳转
   let seeking = false;
