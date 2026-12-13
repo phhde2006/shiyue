@@ -33,11 +33,12 @@ npx serve .
 
 ### 方式二：在线永久静态访问
 
-- **永久静态主入口（自动识别电脑 / 手机端）**：`https://phhde2006.github.io/shiyue/`
-- **手机端直达**：`https://phhde2006.github.io/shiyue/mobile.html`
-- **电脑端直达**：`https://phhde2006.github.io/shiyue/index.html?view=desktop`
+- **腾讯云国内直连主入口（自动识别电脑 / 手机，推荐中国大陆用户）**：`https://square-skunk-d0gab3zbhc73fea03-1558121591.tcloudbaseapp.com/shiyue/`
+- **腾讯云手机端直达**：`https://square-skunk-d0gab3zbhc73fea03-1558121591.tcloudbaseapp.com/shiyue/mobile.html`
+- **腾讯云电脑端直达**：`https://square-skunk-d0gab3zbhc73fea03-1558121591.tcloudbaseapp.com/shiyue/index.html?view=desktop`
+- **海外 / GitHub Pages 镜像**：`https://phhde2006.github.io/shiyue/`
 
-项目采用纯静态相对路径结构，已通过 GitHub Pages（`main` 分支根目录 + `.nojekyll`）永久静态托管，无需后端、永不过期；同时支持腾讯云 EdgeOne Makers 或任意静态托管平台。
+项目采用纯静态相对路径结构，全量 129 个静态文件已部署至腾讯云开发（CloudBase）中国上海国内静态网站托管独立子目录 `/shiyue/`（长期有效、国内手机直连秒开，未绑定已备案自定义域名前默认域名可能先显示一次腾讯云测试提醒页，点击继续即可进入游玩）。
 
 ## 目录结构
 

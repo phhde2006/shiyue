@@ -97,6 +97,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 | `TC-M4` | 新增《第57次取消发送》、纯 MIDI 限制与「找 MIDI」导航回归 | 运行 `verify_shiyue_midi_update.js`：桌面（`1440×900` / `1280×720` / `760×900`）与移动（`390×844` / `360×800`）全部 `0 <canvas>`、`ox=0, oy=0`；5 首内置曲与《第57次取消发送》（85 BPM 钢琴独奏 + 鼓组休止 + `↺ 一键默认` + 压 18 圈黑胶）贯通；`.mid` 上传成功、误传 `.mp3` 自动拦截并弹出「找 MIDI」预填歌名与 6 个免费站点直达链接。 | 通过（退出码 0，0 报错） |
 | `TC-V1` | 整首长曲密纹 LP 黑胶压盘、物理实验与完整 WAV 导出 | 运行 `verify_shiyue_long_vinyl.js`：桌面整曲压制 3:29《Never Gonna Give You Up》（4,291 音符 → `118` 圈 `03:32` 44.1kHz LP，3.26s 完成）、HUD 显示 `00:01 / 03:32 · 第 001/118 圈`、划痕/烤弯/切换回 18 圈旧盘与切回 118 圈盘均正常、成功导出 `17.9 MB` 完整 `03:32` WAV；7 分钟超长曲自适应 `32kHz` 235 圈且末段 `412s` 实测有声；手机端整曲压制 3:08《第57次取消发送》（`106` 圈 `03:11` LP）全绿 0 报错。 | 通过（退出码 0，0 报错） |
 | `TC-P1` | GitHub Pages 永久纯静态上线与双端直连回归 | 开通 `https://phhde2006.github.io/shiyue/` 永久静态托管，直连校验首页、`mobile.html`、`vinyl/index.html`、`core/`、`samples/` 全返回 `200 OK`，并实测手机 UA 访问主入口自动跳转 `mobile.html` 且 0 报错 0 404。 | 通过 |
+| `TC-T1` | 腾讯云开发 CloudBase 国内站静态托管部署与直连验收 | 将 129 个纯净前端静态文件部署至 `square-skunk-d0gab3zbhc73fea03`（`ap-shanghai`）独立子目录 `/shiyue/`（零覆盖根目录原项目），无代理直连实测主入口、`mobile.html`、`vinyl/index.html`、`core/`、`samples/` 全返 `200 OK`（0.41~1.08s）。 | 通过 |
 
 ---
 
@@ -115,6 +116,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-13 | 通过腾讯云开发 CloudBase 国内站（`ap-shanghai` 环境 `square-skunk-d0gab3zbhc73fea03`）独立子目录 `/shiyue/` 全量上传 129 个纯净静态文件，上线中国大陆手机直连长期静态站点 `https://square-skunk-d0gab3zbhc73fea03-1558121591.tcloudbaseapp.com/shiyue/`，同步更新 `README.md` 与 `PROJECT_REPORT.md`。 | `README.md`, `PROJECT_REPORT.md` | 解决中国大陆手机直连不上 GitHub Pages 及海外测试域受限的问题，提供稳定直连的腾讯云国内长期静态访问地址。 |
 | 2026-12-13 | 新增 `.nojekyll` 零转换标记并正式开通 **GitHub Pages 永久静态托管**（`https://phhde2006.github.io/shiyue/`），全相对路径零改动支持电脑/手机双端自动分流与直连访问，同步更新 `README.md` 与 `PROJECT_REPORT.md`。 | `.nojekyll`, `README.md`, `PROJECT_REPORT.md` | 解决 EdgeOne 默认测试域名在手机直连受限及用户担忧临时过期的问题，提供永久稳定可一直访问的纯静态线上地址。 |
 | 2026-12-13 | 彻底突破黑胶工坊原 32.4s / 18 圈时长上限：将 `renderVinylMasterPCM()` 升级为整曲自适应密纹 LP 离线混缩（最长支持 10 分钟 / 334 圈，≤4 分钟 44.1kHz、4~10 分钟自适应 32kHz，改用 L1 缓存驻留 4 路环形梳状混响原地混缩使内存减半、渲染提速，并支持分段微让出与实时进度反馈）；重构 `vinyl/index.html` 为动态 `configureDiscGeometry(turns, sampleRate)` 物理架构（内置盘保持 18 圈，视乐盘自适应 18~334 圈密纹间距），HUD 升级显示 `当前时间 / 总时长 · 第 XXX/XXX 圈`，盘心纸标与划痕/烤弯/显微镜/完整 WAV 导出全链路同步适配。 | `core/symphony-audio-engine.js`, `vinyl/index.html`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 解决用户反馈“黑胶 32.4 秒太短不足以装下一首较长完整歌曲”的问题。 |
 | 2026-12-13 | 新增内置曲目《第57次取消发送》（源自原版 MIDI 1,665 音符 B 大调 85 BPM 精编，默认 Salamander 音乐厅大三角钢琴独奏、鼓组休止）；收紧桌面与手机双端导入及拖拽入口为仅支持 `.mid / .midi` 标准乐谱；新增桌面/手机双端「找 MIDI / 找谱」免费搜谱跳转弹层（支持关键词直达 BitMidi / FreeMidi / MidiWorld、复制关键词直达 MidiShow / VGMusic 以及 Spotify Basic Pitch 免费音频转 MIDI；误传非 MIDI 文件时自动弹出并预填曲名）。 | `core/symphony-director-pack.js`, `core/symphony-audio-engine.js`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 响应用户新增《第57次取消发送》、限制导入仅支持 MIDI 并提供免费 MIDI 网站搜索跳转的需求。 |
