@@ -50,7 +50,8 @@ shiyue/
 ├── core/
 │   ├── symphony-audio-engine.js   # 桌面/手机共享：Web Audio DSP、SMF MIDI 解析、18 套乐器与黑胶离线母带引擎
 │   ├── symphony-director-pack.js  # 桌面/手机共享：5 首内置示范曲谱库、外站找 MIDI 导航与演出导演引擎
-│   └── midi-cloud-catalog.js      # 桌面/手机共享：万首静态分片云曲库引擎（按需懒加载、双通道 Gzip 解压、并发限流、O(1) 分享定位、IndexedDB）
+│   ├── midi-cloud-catalog.js      # 桌面/手机共享：万首静态分片云曲库引擎（按需懒加载、双通道 Gzip 解压、并发限流、O(1) 分享定位、IndexedDB）
+│   └── vinyl-export-sheet.js      # 桌面/手机/独立工坊共享：黑胶导出交付中心（系统原生分享发微信/存文件、自选保存目录、试听与机型精准指路）
 ├── catalog/
 │   ├── manifest.json              # 7 大分类万首云曲库清单与 ID 前缀直达映射表
 │   ├── chunks/*.json              # 7 个按需懒加载分类元数据与中英双语/拼音索引块（合计 Gzip 传输 ~478 KB）

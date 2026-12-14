@@ -2338,6 +2338,7 @@
 <script src="./core/symphony-audio-engine.js"></script>
 <script src="./core/symphony-director-pack.js"></script>
 <script src="./core/midi-cloud-catalog.js"></script>
+<script src="./core/vinyl-export-sheet.js"></script>
 <script async fetchpriority="low" src="./samples/piano-bank.js"></script>
 <script async fetchpriority="low" src="./samples/ensemble-bank.js"></script>
 
@@ -3783,6 +3784,7 @@
       f.id = 'm-vinyl-frame';
       f.className = 'vinyl-frame';
       f.title = '视乐 · 移动黑胶压盘工坊';
+      f.allow = 'web-share; clipboard-write';
       f.src = './vinyl/index.html?embed=shiyue&mobile=1';
       f.addEventListener('load', () => {
         setTimeout(() => { if (!appState.vinylReady) resolveVinylReady(); }, 500);
@@ -3873,6 +3875,14 @@
       }
     } else if (d.type === 'shiyue:request_press') {
       pressVinylNow();
+    } else if (d.type === 'shiyue:vinyl_exported') {
+      if (window.ShiyueVinylExport) {
+        window.ShiyueVinylExport.presentExport(d);
+      }
+    } else if (d.type === 'shiyue:open_export_sheet') {
+      if (window.ShiyueVinylExport) {
+        window.ShiyueVinylExport.reopenLast();
+      }
     }
   });
 

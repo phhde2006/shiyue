@@ -1220,6 +1220,7 @@
         <button class="seg-btn" data-pickup="laser" title="1989 激光干涉：无接触跨越划痕跳针">1989 激光</button>
       </div>
       <button class="action-btn" id="btnExportWav" title="将当前物理沟槽与划痕实时导出为真实 WAV 音频">↓ 导出 WAV</button>
+      <button class="action-btn" id="btnExportBox" style="display:none;border-color:rgba(212,169,98,0.55);color:#F3D699;" title="查看本次已导出的黑胶 WAV（试听 / 发微信 / 查找文件位置）">🎧 已导出</button>
       <button class="action-btn" id="btnMute" title="静音或恢复声音">🔊 声学开启</button>
     </div>
   </header>
@@ -1436,6 +1437,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="../core/vinyl-export-sheet.js"></script>
 <script>
 (() => {
   'use strict';
@@ -2651,6 +2653,16 @@
   }
 
   // 纯原生零依赖导出当前物理黑胶（包含你亲手刻录的声纹 + 划出的真实划痕爆豆！）为标准 WAV 文件
+  let localExportCount = 0;
+  function updateExportBoxBadge() {
+    const boxBtn = document.getElementById('btnExportBox');
+    if (!boxBtn) return;
+    if (localExportCount > 0) {
+      boxBtn.style.display = '';
+      boxBtn.textContent = `🎧 已导出 (${localExportCount})`;
+    }
+  }
+
   function exportCurrentDiscWav() {
     const durLabel = formatVinylTime(TOTAL_SEC);
     showToast(`正在导出完整 ${durLabel} 物理微沟槽 16-bit WAV…`);
@@ -2692,19 +2704,57 @@
           view.setInt16(offset, Math.max(-32767, Math.min(32767, Math.round(s * 32767))), true);
           offset += 2;
         }
-        const blob = new Blob([buffer], { type: 'audio/wav' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = state.discId === 5 && shiyueMasterMeta && shiyueMasterMeta.title
-          ? `shiyue-vinyl-${shiyueMasterMeta.title.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 28)}${isRev ? '-rev' : ''}.wav`
-          : `phono-lathe-disc-${state.discId + 1}${isRev ? '-rev' : ''}.wav`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        const nowD = new Date();
+        const hhmm = String(nowD.getHours()).padStart(2, '0') + String(nowD.getMinutes()).padStart(2, '0');
+        const rawTitle = (state.discId === 5 && shiyueMasterMeta && shiyueMasterMeta.title)
+          ? shiyueMasterMeta.title
+          : ((DISC_CATALOG[state.discId] && DISC_CATALOG[state.discId].name) ? DISC_CATALOG[state.discId].name.replace(/^[IVX]+\s*·\s*/i, '') : `黑胶母盘${state.discId + 1}`);
+        const safeTitle = String(rawTitle || '定制唱片').replace(/[\\/:*?"<>|\s·]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 26) || '定制唱片';
+        const filename = `视乐黑胶_${safeTitle}${isRev ? '_倒放' : ''}_${hhmm}.wav`;
         const mb = (byteLen / (1024 * 1024)).toFixed(1);
-        showToast(`✓ 已导出完整 ${durLabel} 物理沟槽 WAV（${mb} MB，含划痕与刻录！）`);
+
+        localExportCount++;
+        updateExportBoxBadge();
+
+        // 若嵌入在《视乐》桌面/手机端，零拷贝移交顶层窗口弹出全屏「黑胶导出交付中心」（顶层可直接呼出系统原生分享/文件App/另存为）
+        if (isShiyueEmbed && window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'shiyue:vinyl_exported',
+            wavBuffer: buffer,
+            filename,
+            title: rawTitle,
+            durLabel,
+            turns: TURNS,
+            sampleRate: GROOVE_SR,
+            isReverse: isRev,
+            autoDownload: true
+          }, '*', [buffer]);
+          showToast(`✓ 黑胶母带已生成（${mb} MB）— 请在弹窗查看保存位置或发给微信！`);
+        } else if (window.ShiyueVinylExport) {
+          window.ShiyueVinylExport.presentExport({
+            wavBuffer: buffer,
+            filename,
+            title: rawTitle,
+            durLabel,
+            turns: TURNS,
+            sampleRate: GROOVE_SR,
+            isReverse: isRev,
+            autoDownload: true
+          });
+          showToast(`✓ 已生成完整 ${durLabel} 物理沟槽 WAV（${mb} MB）`);
+        } else {
+          const blob = new Blob([buffer], { type: 'audio/wav' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          showToast(`✓ 已导出完整 ${durLabel} 物理沟槽 WAV（${mb} MB，含划痕与刻录！）`);
+        }
       } catch (e) {
         showToast('导出失败：' + e.message);
       }
@@ -4409,6 +4459,17 @@
     unlockAudio();
     exportCurrentDiscWav();
   });
+
+  const btnExportBoxEl = document.getElementById('btnExportBox');
+  if (btnExportBoxEl) {
+    btnExportBoxEl.addEventListener('click', () => {
+      if (isShiyueEmbed && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'shiyue:open_export_sheet' }, '*');
+      } else if (window.ShiyueVinylExport) {
+        window.ShiyueVinylExport.reopenLast();
+      }
+    });
+  }
 
   document.getElementById('btnRestoreDisc').addEventListener('click', () => {
     unlockAudio();

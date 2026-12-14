@@ -4114,6 +4114,9 @@
 <!-- 共享核心模块 3：静态分片云端 MIDI 曲库引擎 (ShiyueCloudCatalog) -->
 <script src="./core/midi-cloud-catalog.js"></script>
 
+<!-- 共享核心模块 4：黑胶导出交付中心（系统分享/另存选目录/现场试听/精准文件定位指引） -->
+<script src="./core/vinyl-export-sheet.js"></script>
+
 <!-- 内联模块 3：1 号总装架构 · 交响厅舞台 + 原 5 大独奏引擎 + 全局协同 -->
 <script>
 (() => {
@@ -8080,6 +8083,7 @@
         iframeEl.id = 'vinyl-frame';
         iframeEl.className = 'vinyl-frame';
         iframeEl.title = '视乐 · 黑胶压盘与物理声学工坊';
+        iframeEl.allow = 'web-share; clipboard-write';
         iframeEl.src = './vinyl/index.html?embed=shiyue';
         iframeEl.addEventListener('load', () => {
           setTimeout(() => {
@@ -8217,6 +8221,14 @@
         setOverlay(false);
       } else if (data.type === 'shiyue:request_press') {
         pressFromOrchestra({ autoPlay: true });
+      } else if (data.type === 'shiyue:vinyl_exported') {
+        if (window.ShiyueVinylExport) {
+          window.ShiyueVinylExport.presentExport(data);
+        }
+      } else if (data.type === 'shiyue:open_export_sheet') {
+        if (window.ShiyueVinylExport) {
+          window.ShiyueVinylExport.reopenLast();
+        }
       }
     });
 
