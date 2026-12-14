@@ -128,6 +128,12 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 ---
 
+### 4.2 曲库完整性与交互回归
+
+在仓库根目录运行 `node --test tests/catalog.test.cjs`（Node.js 20 或更高版本，无需联网或安装依赖）。测试读取实际分类和分片，逐首检查 ID 唯一性、MIDI 文件头和切片长度，同时验证关键词排序、分页、分享直链、并发请求复用、失败重试和截断分片的恢复。文件检查不代表逐首试听。
+
+2026-12-14 本地验证通过。5 项测试覆盖 10,000 首曲目和 1,549 个分片。Chrome 桌面和手机视口测试中，延迟两个采样包时仍可打开曲库，没有额外下载单音 MP3。延迟分类响应后切回华语流行，列表仍显示最后输入的歌手。中文输入法选词、分页、索引失败后重试和双击打开时的 9 套本地采样解码均通过。桌面回归使用临时脚本副本，按当前 PNG 品牌图标检查实际加载宽度，替代历史 SVG 选择器。
+
 ## 5. 运行日志说明
 
 - **运行模式**：《视乐》为纯客户端静态应用，无服务端日志文件；全部运行期状态与诊断信息输出在浏览器开发者工具（DevTools）的 **Console** 与 **Network** 面板。
@@ -144,6 +150,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-14 | 双端异步预载采样，统一云曲库搜索与翻页。输入时忽略过期响应，关键词支持按时长或音符数排序。增加超时、失败重试、分片长度校验和离线测试。 | `index.html`、`mobile.html`、`core/symphony-audio-engine.js`、`core/midi-cloud-catalog.js`、`tests/catalog.test.cjs` | 减少首屏等待，避免弱网或连续搜索时显示旧结果。 |
 | 2026-12-14 | **品牌黑胶唱片图标全端换新 + 提建议/QQ 交流群（`1140338577`）+ 精简云端共享建议表格上线**：基于暖白鎏金黑胶主视觉精制全套项目图标（`1024×1024` QQ 群头像 `assets/shiyue-qq-avatar.png`、`512/192/64` PNG 与 `64px` 矢量 SVG Favicon）并替换桌面/手机/黑胶三端品牌标与页签图标；通过 CloudBase PG 版本化迁移新建 `public.shiyue_suggestions` 表（配置防删改 RLS + 原子 `+1` 附议 RPC）并上线精简实时共享建议表页 `feedback.html`（免登录直填、分类筛选、点赞附议与一键导出 Excel CSV）；新增双端共享组件 `core/community-feedback.js`（集成共享建议表入口、洁净 QQ 群二维码、一键复制群号 `1140338577` 及 42s 温和可关闭轻提醒），同时在桌面顶栏/底栏、手机顶栏/指南与黑胶导出交付中心底栏全链路贯通并增量部署腾讯云上海站。 | `assets/*`, `core/community-feedback.js`, `core/vinyl-export-sheet.js`, `feedback.html`, `cloudbase/migrations/20261214152200_create_shiyue_suggestions.sql`, `index.html`, `mobile.html`, `vinyl/index.html`, `PROJECT_REPORT.md` | 满足用户“统一采用黑胶唱片作为项目图标与 QQ 群头像、在网页中温和提醒使用者提建议/加入 QQ 群 `1140338577` 并内置一个精简共享建议收集表格”的需求。 |
 | 2026-12-14 | **新增 A2 3:4 4K 暖白工业画报路演海报**：采用 Google Flow（Nano Banana 3）生成无人物 2K 暖白黑胶与立体原生表单控件主视觉，结合原版星空 Gemini Q 版角色高精度边缘连通去底（3× 放大零走样）、ECC-H 30% 高容错真矢量 SVG 腾讯云入口二维码及 `Source Han Serif SC Heavy` / `HarmonyOS Sans SC Bold` 博物馆级排印，在 Chromium 2× DPR 下导出精确 `3600×4800 px`（218 DPI @ A2 3:4）无损 PNG 与高画质印刷 JPG，并经局部特写视觉核验与 `jsQR` 像素级扫码真解码 100% 匹配验收。 | `poster/roadshow_poster.html`, `poster/shiyue_roadshow_poster_A2_4K.png`, `poster/shiyue_roadshow_poster_A2_4K_print.jpg`, `poster/assets/*`, `PROJECT_REPORT.md` | 响应用户为线下路演制作 4K A2 3:4 暖白工业黑胶风格宣传海报（融合 Gemini 形象、精简核心卖点与真实可扫腾讯云体验二维码）的需求。 |
 | 2026-12-14 | **路演级「黑胶唱片导出交付中心」上线**：新增共享组件 `core/vinyl-export-sheet.js` 并与 `vinyl/index.html`、`index.html`、`mobile.html` 打通零拷贝顶层导出通信（`shiyue:vinyl_exported` / `shiyue:open_export_sheet`）；导出文件名升级为易辨识中文名 `视乐黑胶_<曲名>_<HHMM>.wav`，导出后立即在顶层弹出交付中心，内置原生 `<audio>` 现场试听、手机端 Web Share API Level 2 一键发送到微信或存到「文件」App、桌面端 `showSaveFilePicker` 自选保存文件夹、新页面直开音频、一键复制文件名、按机型/浏览器（微信/iOS Safari/Android Chrome/华为/小米/OPPO/vivo/QQ/夸克/桌面）精准定位文件指引，以及顶栏「`🎧 已导出 (N)`」唱片盒随时回看入口；已增量部署腾讯云上海站并同步 GitHub。 | `core/vinyl-export-sheet.js`, `vinyl/index.html`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 解决路演现场手机端导出黑胶 WAV 后不知道文件下载到哪里、微信内置浏览器拦截直接下载以及无法快捷转发/查看文件的痛点。 |

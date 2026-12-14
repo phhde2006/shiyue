@@ -2918,6 +2918,7 @@
   }
 
   .cloud-empty-box {
+    overflow-wrap: anywhere;
     padding: 36px 18px;
     text-align: center;
     color: var(--ink-soft);
@@ -4060,7 +4061,7 @@
     </div>
     <div class="cloud-lib-body">
       <div class="cloud-search-row">
-        <input type="text" class="cloud-search-input" id="cloud-lib-query" placeholder="搜歌名 / 歌手 / 作曲家 / 拼音（如 周杰伦、卡农、天空之城、贝多芬、马里奥、中国国歌）…" autocomplete="off">
+        <input type="text" class="cloud-search-input" id="cloud-lib-query" aria-label="搜索云曲库" placeholder="搜歌名 / 歌手 / 作曲家 / 拼音（如 周杰伦、卡农、天空之城、贝多芬、马里奥、中国国歌）…" autocomplete="off">
         <button type="button" class="cloud-rand-btn" id="cloud-lib-rand" title="从精选高分曲目中随机点一首立即演奏">随机来一首</button>
         <button type="button" class="cloud-clear-btn" id="cloud-lib-clear" title="清空关键词">清空</button>
       </div>
@@ -4080,7 +4081,7 @@
       </div>
     </div>
     <div class="guide-foot">
-      <span id="cloud-lib-status">点击任意曲目即刻拉取 MIDI 并自动匹配 18 套真实乐器开奏</span>
+      <span id="cloud-lib-status" role="status">点击任意曲目即刻拉取 MIDI 并自动匹配 18 套真实乐器开奏</span>
       <button type="button" class="cloud-foot-link" id="cloud-lib-fallback-ext">没搜到？去免费外站找 MIDI →</button>
     </div>
   </div>
@@ -4115,18 +4116,15 @@
   </div>
 </div>
 
-<!-- 本地离线全套真实乐器多点采样桥接包（9 套核心真乐器：大三角钢琴/钢弦吉他/电钢/弦乐/小提琴/大提琴/电贝斯/录音室真鼓/爵士刷鼓；file:// 离线零外网秒载） -->
-<script src="./samples/piano-bank.js"></script>
-<script src="./samples/ensemble-bank.js"></script>
-
 <!-- 共享核心模块 1：音频 DSP、MIDI 解析、18 套真实乐器与黑胶离线母带引擎 (SymphonyAudioEngine) -->
-<script src="./core/symphony-audio-engine.js"></script>
+<script src="./core/symphony-audio-engine.js?v=20261214.1"></script>
+<script>SymphonyAudioEngine.preloadLocalBanks();</script>
 
 <!-- 共享核心模块 2：内置曲谱库与演出导演 (SymphonyDirectorPack) -->
 <script src="./core/symphony-director-pack.js"></script>
 
 <!-- 共享核心模块 3：静态分片云端 MIDI 曲库引擎 (ShiyueCloudCatalog) -->
-<script src="./core/midi-cloud-catalog.js"></script>
+<script src="./core/midi-cloud-catalog.js?v=20261214.1"></script>
 
 <!-- 共享核心模块 4：黑胶导出交付中心（系统分享/另存选目录/现场试听/精准文件定位指引） -->
 <script src="./core/vinyl-export-sheet.js"></script>
@@ -8884,9 +8882,7 @@
   const cloudState = {
     category: 'zh_pop',
     sort: 'quality',
-    offset: 0,
     limit: 40,
-    searchTimer: null,
     booted: false,
     lastHotKey: '',
     busyId: ''
@@ -8963,7 +8959,7 @@
             cloudQueryInput.value = h;
             cloudQueryInput.focus();
           }
-          runCloudSearch(true);
+          runCloudSearch();
         });
         cloudHotRow.appendChild(chip);
       }
@@ -9049,86 +9045,18 @@
     return row;
   }
 
-  async function runCloudSearch(resetOffset = true) {
-    if (!window.ShiyueCloudCatalog || !cloudListWrap) return;
-    if (resetOffset) cloudState.offset = 0;
-    const kw = cloudQueryInput ? cloudQueryInput.value.trim() : '';
-
-    if (window.location.protocol === 'file:') {
-      cloudListWrap.innerHTML = '<div class="cloud-empty-box"><div>本地 file:// 双击模式受浏览器安全策略限制无法拉取分片索引。</div><div>请通过线上地址或本地 HTTP 预览服务打开《视乐》使用云曲库！</div></div>';
-      if (cloudSub) cloudSub.textContent = '需在 HTTP/HTTPS 环境下使用云曲库';
-      return;
-    }
-
-    if (resetOffset) {
-      cloudListWrap.innerHTML = '<div class="cloud-empty-box">正在检索云端精选曲库…</div>';
-    }
-
-    try {
-      const res = await window.ShiyueCloudCatalog.search({
-        query: kw,
-        category: cloudState.category,
-        sort: cloudState.sort,
-        limit: cloudState.limit,
-        offset: cloudState.offset,
-        autoExpandAll: true
-      });
-      if (res.expandedToAll && res.effectiveCategory) {
-        cloudState.category = res.effectiveCategory;
-      }
-      renderCloudFilters(res.categories, res.hotQueries, res.totalCatalogTracks, res.effectiveCategory || cloudState.category);
-
-      if (resetOffset) {
-        cloudListWrap.innerHTML = '';
-      } else {
-        const oldMore = cloudListWrap.querySelector('.cloud-load-more');
-        if (oldMore) oldMore.remove();
-      }
-
-      if (res.total === 0) {
-        cloudListWrap.innerHTML = `<div class="cloud-empty-box"><div>云曲库暂未收录「<strong>${kw}</strong>」</div><div>可以换个关键词、拼音首字母试试，或点右下角去免费外站找 MIDI！</div></div>`;
-        if (cloudStatus) cloudStatus.textContent = `未找到「${kw}」，可尝试外站搜谱`;
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      for (const t of res.items) {
-        frag.appendChild(createCloudTrackRow(t));
-      }
-      cloudListWrap.appendChild(frag);
-
-      const shown = cloudState.offset + res.items.length;
-      if (res.hasMore) {
-        const moreBtn = document.createElement('button');
-        moreBtn.type = 'button';
-        moreBtn.className = 'cloud-load-more';
-        moreBtn.textContent = `加载更多（已显示 ${shown} / ${res.total} 首）`;
-        moreBtn.addEventListener('click', () => {
-          cloudState.offset += cloudState.limit;
-          runCloudSearch(false);
-        });
-        cloudListWrap.appendChild(moreBtn);
-      }
-
-      if (cloudStatus) {
-        const curCatObj = (res.categories || []).find((c) => c.id === (res.effectiveCategory || cloudState.category));
-        const scopeLabel = curCatObj ? curCatObj.name : `全库 ${res.totalCatalogTracks} 首`;
-        cloudStatus.textContent = kw
-          ? `${res.expandedToAll ? '已自动跨全库检索 · ' : ''}在「${scopeLabel}」命中 ${res.total} 首「${kw}」相关曲目 · 点击即自动配器开奏`
-          : `「${scopeLabel}」已展示前 ${shown} / ${res.total} 首 · 切换分类按需秒载，搜歌自动覆盖全库`;
-      }
-    } catch (err) {
-      const msg = err && err.message ? err.message : '网络异常';
-      cloudListWrap.innerHTML = `<div class="cloud-empty-box"><div>云曲库加载失败：${msg}</div></div>`;
-    }
-  }
+  const runCloudSearch = window.ShiyueCloudCatalog.bindSearchView({
+    state: cloudState, input: cloudQueryInput, list: cloudListWrap, status: cloudStatus,
+    renderFilters: renderCloudFilters, createRow: createCloudTrackRow,
+    moreClass: 'cloud-load-more'
+  });
 
   function setCloudLibOpen(open) {
     if (!cloudBackdrop) return;
     cloudBackdrop.classList.toggle('open', open);
     if (btnCloudLib) btnCloudLib.classList.toggle('active', open);
     if (open) {
-      runCloudSearch(true);
+      runCloudSearch();
       setTimeout(() => {
         if (cloudQueryInput) cloudQueryInput.focus();
       }, 30);
@@ -9144,38 +9072,33 @@
       if (e.target === cloudBackdrop) setCloudLibOpen(false);
     });
   }
-  if (cloudQueryInput) {
-    cloudQueryInput.addEventListener('input', () => {
-      clearTimeout(cloudState.searchTimer);
-      cloudState.searchTimer = setTimeout(() => runCloudSearch(true), 140);
-    });
-    cloudQueryInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        clearTimeout(cloudState.searchTimer);
-        runCloudSearch(true);
-      }
-    });
-  }
   if (cloudClearBtn) {
     cloudClearBtn.addEventListener('click', () => {
       if (cloudQueryInput) {
         cloudQueryInput.value = '';
         cloudQueryInput.focus();
       }
-      runCloudSearch(true);
+      runCloudSearch();
     });
   }
   if (cloudRandBtn) {
     cloudRandBtn.addEventListener('click', async () => {
       if (!window.ShiyueCloudCatalog || cloudState.busyId) return;
-      const cur = OrchestraEngine.getCurrentCloudTrack && OrchestraEngine.getCurrentCloudTrack();
-      const rand = await window.ShiyueCloudCatalog.getRandomTrack(cloudState.category, cur ? cur.id : '');
-      if (rand) {
+      if (window.location.protocol === 'file:') return;
+      cloudState.busyId = 'random';
+      try {
+        OrchestraEngine.getAudioEngine().ensureContext();
+        const cur = OrchestraEngine.getCurrentCloudTrack();
+        const rand = await window.ShiyueCloudCatalog.getRandomTrack(cloudState.category, cur ? cur.id : '');
+        if (!rand) return;
         cloudState.busyId = rand.id;
         const ok = await OrchestraEngine.loadCloudTrack(rand, true);
-        cloudState.busyId = '';
         if (ok) setCloudLibOpen(false);
+        else cloudStatus.textContent = '点播失败，请重试或换一首';
+      } catch (_) {
+        cloudStatus.textContent = '随机点歌失败，请检查网络后重试';
+      } finally {
+        cloudState.busyId = '';
       }
     });
   }
@@ -9187,7 +9110,7 @@
       cloudCatTabs.querySelectorAll('.cloud-pill-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.cat === cloudState.category);
       });
-      runCloudSearch(true);
+      runCloudSearch();
     });
   }
   if (cloudSortTabs) {
@@ -9198,7 +9121,7 @@
       cloudSortTabs.querySelectorAll('.cloud-pill-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.sort === cloudState.sort);
       });
-      runCloudSearch(true);
+      runCloudSearch();
     });
   }
   if (cloudFallbackExt) {

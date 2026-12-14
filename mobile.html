@@ -1777,6 +1777,14 @@
     color: #FFFFFF;
   }
 
+  .cloud-empty-box {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+
   .m-cloud-list {
     flex: 1;
     min-height: 200px;
@@ -2320,7 +2328,7 @@
     </div>
     <div class="m-cloud-sub" id="m-cloud-sub">正在连接静态分片云曲库…</div>
     <div class="m-cloud-search-row">
-      <input type="search" class="m-cloud-input" id="m-cloud-query" placeholder="搜歌名/歌手/作曲家/拼音（周杰伦、卡农、宫崎骏、马里奥）" autocomplete="off">
+      <input type="search" class="m-cloud-input" id="m-cloud-query" aria-label="搜索云曲库" placeholder="搜歌名/歌手/作曲家/拼音（周杰伦、卡农、宫崎骏、马里奥）" autocomplete="off">
       <button type="button" class="m-cloud-rand" id="m-cloud-rand">随机</button>
     </div>
     <div class="m-cloud-strip" id="m-cloud-cats"></div>
@@ -2329,7 +2337,7 @@
       <div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">正在按需加载云曲库索引…</div>
     </div>
     <div class="m-cloud-foot">
-      <span id="m-cloud-status">点任意歌曲即自动匹配 18 套真乐器开奏</span>
+      <span id="m-cloud-status" role="status">点任意歌曲即自动匹配 18 套真乐器开奏</span>
       <button type="button" class="m-cloud-ext-btn" id="m-cloud-ext">外站找谱 →</button>
     </div>
   </div>
@@ -2355,13 +2363,12 @@
 <div class="m-toast" id="m-toast"></div>
 
 <!-- 共享音频/曲谱内核（立即可交互） + 云端静态分片曲库 + 离线真采样包异步后台流式加载（秒开首屏零阻塞） -->
-<script src="./core/symphony-audio-engine.js"></script>
+<script src="./core/symphony-audio-engine.js?v=20261214.1"></script>
+<script>SymphonyAudioEngine.preloadLocalBanks();</script>
 <script src="./core/symphony-director-pack.js"></script>
-<script src="./core/midi-cloud-catalog.js"></script>
+<script src="./core/midi-cloud-catalog.js?v=20261214.1"></script>
 <script src="./core/vinyl-export-sheet.js"></script>
 <script src="./core/community-feedback.js"></script>
-<script async fetchpriority="low" src="./samples/piano-bank.js"></script>
-<script async fetchpriority="low" src="./samples/ensemble-bank.js"></script>
 
 <script>
 (() => {
@@ -3172,9 +3179,7 @@
 
   const mCloudState = {
     category: 'zh_pop',
-    offset: 0,
     limit: 30,
-    timer: null,
     booted: false,
     lastHotKey: '',
     busyId: ''
@@ -3278,7 +3283,7 @@
         chip.textContent = h;
         chip.addEventListener('click', () => {
           mCloudQuery.value = h;
-          runMobileCloudSearch(true);
+          runMobileCloudSearch();
         });
         mCloudHots.appendChild(chip);
       }
@@ -3347,84 +3352,36 @@
     return row;
   }
 
-  async function runMobileCloudSearch(resetOffset = true) {
-    if (!window.ShiyueCloudCatalog || !mCloudList) return;
-    if (resetOffset) mCloudState.offset = 0;
-    const kw = mCloudQuery ? mCloudQuery.value.trim() : '';
-
-    if (resetOffset) {
-      mCloudList.innerHTML = '<div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">正在搜索云曲库…</div>';
-    }
-    try {
-      const res = await window.ShiyueCloudCatalog.search({
-        query: kw,
-        category: mCloudState.category,
-        limit: mCloudState.limit,
-        offset: mCloudState.offset,
-        autoExpandAll: true
-      });
-      if (res.expandedToAll && res.effectiveCategory) {
-        mCloudState.category = res.effectiveCategory;
-      }
-      renderMobileCloudFilters(res.categories, res.hotQueries, res.totalCatalogTracks, res.effectiveCategory || mCloudState.category);
-
-      if (resetOffset) {
-        mCloudList.innerHTML = '';
-      } else {
-        const oldMore = mCloudList.querySelector('.m-cloud-more');
-        if (oldMore) oldMore.remove();
-      }
-
-      if (res.total === 0) {
-        mCloudList.innerHTML = `<div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">暂未收录「${kw}」，可点右下角去免费外站搜谱</div>`;
-        if (mCloudStatus) mCloudStatus.textContent = `未找到「${kw}」`;
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      for (const t of res.items) frag.appendChild(createMobileCloudRow(t));
-      mCloudList.appendChild(frag);
-
-      const shown = mCloudState.offset + res.items.length;
-      if (res.hasMore) {
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'm-cloud-more';
-        more.textContent = `加载更多（${shown} / ${res.total}）`;
-        more.addEventListener('click', () => {
-          mCloudState.offset += mCloudState.limit;
-          runMobileCloudSearch(false);
-        });
-        mCloudList.appendChild(more);
-      }
-      if (mCloudStatus) {
-        const curCatObj = (res.categories || []).find((c) => c.id === (res.effectiveCategory || mCloudState.category));
-        const scopeName = curCatObj ? curCatObj.name : '全库';
-        mCloudStatus.textContent = kw
-          ? `${res.expandedToAll ? '全库' : scopeName}命中 ${res.total} 首 · 点击即播`
-          : `${scopeName}共 ${res.total} 首 · 搜歌自动覆盖 1 万首`;
-      }
-    } catch (err) {
-      mCloudList.innerHTML = `<div style="padding:28px 12px;text-align:center;color:#B42E16;font-size:12.5px;">云曲库加载失败：${err && err.message ? err.message : '网络异常'}</div>`;
-    }
-  }
+  const runMobileCloudSearch = window.ShiyueCloudCatalog.bindSearchView({
+    state: mCloudState, input: mCloudQuery, list: mCloudList, status: mCloudStatus,
+    renderFilters: renderMobileCloudFilters, createRow: createMobileCloudRow,
+    moreClass: 'm-cloud-more', mobile: true
+  });
 
   function openMobileCloudSheet() {
     if (!mCloudSheet) return;
     mCloudSheet.classList.add('open');
-    runMobileCloudSearch(true);
+    runMobileCloudSearch();
   }
 
   async function playRandomCloudMobile() {
     if (!window.ShiyueCloudCatalog || mCloudState.busyId) return;
-    // 在同步手势里立刻解锁音频上下文
-    audio.ensureContext();
-    const rand = await window.ShiyueCloudCatalog.getRandomTrack(mCloudState.category, currentCloudTrack ? currentCloudTrack.id : '');
-    if (rand) {
+    if (window.location.protocol === 'file:') {
+      showToast('请通过在线地址或本地 HTTP 服务使用云曲库');
+      return;
+    }
+    mCloudState.busyId = 'random';
+    try {
+      audio.ensureContext();
+      const rand = await window.ShiyueCloudCatalog.getRandomTrack(mCloudState.category, currentCloudTrack ? currentCloudTrack.id : '');
+      if (!rand) return;
       mCloudState.busyId = rand.id;
       const ok = await loadCloudTrackMobile(rand, true, false);
-      mCloudState.busyId = '';
       if (ok && mCloudSheet) mCloudSheet.classList.remove('open');
+    } catch (_) {
+      showToast('随机点歌失败，请检查网络后重试');
+    } finally {
+      mCloudState.busyId = '';
     }
   }
 
@@ -3438,20 +3395,6 @@
       if (e.target === mCloudSheet) mCloudSheet.classList.remove('open');
     });
   }
-  if (mCloudQuery) {
-    mCloudQuery.addEventListener('input', () => {
-      clearTimeout(mCloudState.timer);
-      mCloudState.timer = setTimeout(() => runMobileCloudSearch(true), 150);
-    });
-    mCloudQuery.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        clearTimeout(mCloudState.timer);
-        runMobileCloudSearch(true);
-        mCloudQuery.blur();
-      }
-    });
-  }
   if (mCloudCats) {
     mCloudCats.addEventListener('click', (e) => {
       const p = e.target.closest('.m-cloud-pill');
@@ -3460,7 +3403,7 @@
       mCloudCats.querySelectorAll('.m-cloud-pill').forEach((b) => {
         b.classList.toggle('active', b.dataset.cat === mCloudState.category);
       });
-      runMobileCloudSearch(true);
+      runMobileCloudSearch();
     });
   }
   if (mCloudExt) {

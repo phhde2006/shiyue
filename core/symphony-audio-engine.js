@@ -17,6 +17,29 @@
   // 1. 常量与基础数学工具
   // ============================================================================
 
+  // 两个入口共用同一组下载任务。早于采样包到达的点击仍同步解锁音频，
+  // 仅在解码前等待对应包，避免同时发起几十个重复的 MP3 请求。
+  const bankLoads = new Map();
+  function preloadLocalBanks() {
+    for (const name of ['piano', 'ensemble']) {
+      if (bankLoads.has(name)) continue;
+      const script = document.createElement('script');
+      script.src = './samples/' + name + '-bank.js';
+      script.async = true;
+      script.fetchPriority = 'low';
+      bankLoads.set(name, new Promise((resolve) => {
+        const finish = () => {
+          clearTimeout(timer);
+          script.onload = script.onerror = null;
+          resolve();
+        };
+        const timer = setTimeout(finish, 12000);
+        script.onload = script.onerror = finish;
+      }));
+      document.head.appendChild(script);
+    }
+  }
+
   const STEM_KEYS = Object.freeze(['lead', 'chord', 'bass', 'drums']);
 
   // 四路并行二阶 Biquad 分频（相位交替 [+, -, +, -] 经复频响验算在 40Hz~14kHz 平坦度达 ±0.8dB）
@@ -3601,12 +3624,8 @@
       this._emitPianoState();
 
       this._pianoLoadPromise = (async () => {
-        const localBanks =
-          typeof window !== 'undefined' && window.__SYMPHONY_LOCAL_BANKS__
-            ? window.__SYMPHONY_LOCAL_BANKS__
-            : (typeof globalThis !== 'undefined' && globalThis.__SYMPHONY_LOCAL_BANKS__
-                ? globalThis.__SYMPHONY_LOCAL_BANKS__
-                : null);
+        await bankLoads.get('piano');
+        const localBanks = this._getLocalBanksRoot();
         const localBank = localBanks && localBanks.salamander_piano ? localBanks.salamander_piano : null;
         const canFetchLocalHttp =
           typeof window !== 'undefined' &&
@@ -3852,6 +3871,7 @@
       const promise = (async () => {
         const buffers = new Map();
         let sourceLabel = '';
+        if (meta.local) await bankLoads.get('ensemble');
         const localBanks = this._getLocalBanksRoot();
         const localBank = meta.localBankKey && localBanks ? localBanks[meta.localBankKey] : null;
 
@@ -5967,6 +5987,7 @@
   }
 
   // 静态方法与常量挂载（方便单元测试与外部调用）
+  SymphonyAudioEngine.preloadLocalBanks = preloadLocalBanks;
   SymphonyAudioEngine.parseMidiBuffer = parseMidiBuffer;
   SymphonyAudioEngine.computeWaveDFT = computeWaveDFT;
   SymphonyAudioEngine.detectPitchNSDF = detectPitchNSDF;

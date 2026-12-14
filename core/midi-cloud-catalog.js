@@ -343,24 +343,30 @@
   }
 
   // ---- 带弱网自动重试的轻量请求器 ----
-  async function fetchWithRetry(url, options, retries = 1) {
-    let lastErr = null;
-    for (let attempt = 0; attempt <= retries; attempt++) {
+  // 超时覆盖响应体读取，避免已返回响应头的慢请求一直占用加载状态。
+  async function fetchWithRetry(url, options, format) {
+    for (let attempt = 0; ; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let retryable = true;
       try {
-        const resp = await fetch(url, options);
-        if (resp.ok || resp.status === 206) return resp;
-        if (resp.status >= 400 && resp.status < 500) {
-          throw new Error(`HTTP ${resp.status}`);
+        const resp = await fetch(url, { ...options, signal: controller.signal });
+        if (!resp.ok) {
+          retryable = resp.status >= 500 || resp.status === 408 || resp.status === 429;
+          throw new Error('HTTP ' + resp.status);
         }
-        lastErr = new Error(`HTTP ${resp.status}`);
+        const data = await resp[format]();
+        return { status: resp.status, data };
       } catch (err) {
-        lastErr = err;
+        if (!retryable || attempt > 0) {
+          if (controller.signal.aborted) throw new Error('网络超时，请稍后重试');
+          throw err;
+        }
+      } finally {
+        clearTimeout(timeout);
       }
-      if (attempt < retries) {
-        await new Promise((r) => setTimeout(r, 360 * (attempt + 1)));
-      }
+      await new Promise((resolve) => setTimeout(resolve, 360));
     }
-    throw lastErr || new Error('网络异常');
   }
 
   // ---- 主目录引擎 ----
@@ -395,8 +401,7 @@
     if (manifestData) return manifestData;
     if (manifestPromise) return manifestPromise;
     manifestPromise = (async () => {
-      const resp = await fetchWithRetry(resolveUrl('manifest.json'), { cache: 'no-cache' }, 1);
-      const data = await resp.json();
+      const { data } = await fetchWithRetry(resolveUrl('manifest.json'), { cache: 'no-cache' }, 'json');
       if (!data || !Array.isArray(data.categories)) {
         throw new Error('云曲库清单格式无效');
       }
@@ -418,8 +423,7 @@
       const cat = mf.categories.find((c) => c.id === catId);
       if (!cat) throw new Error(`未找到曲库分类：${catId}`);
 
-      const resp = await fetchWithRetry(resolveUrl(cat.chunk), { cache: 'default' }, 1);
-      const chunk = await resp.json();
+      const { data: chunk } = await fetchWithRetry(resolveUrl(cat.chunk), { cache: 'default' }, 'json');
       const prefix = String(chunk.packPrefix || `packs/${catId}_`);
       const ext = String(chunk.packExt || '.bin');
       const pad = Number(chunk.packPad) || 3;
@@ -571,6 +575,9 @@
     return score + t.q * 1.45 + (t.artist ? 12 : 0);
   }
 
+  // 分类数据在页面内只读。仅保留最近一次排序，连续翻页无需重复扫描全库。
+  let lastMatch = null;
+
   async function search(opts = {}) {
     const category = opts.category || 'all';
     const sort = opts.sort || 'quality';
@@ -586,6 +593,15 @@
       : (await loadManifest(), await loadCategory(effectiveCat), manifestData);
 
     function runMatchOn(catId) {
+      if (lastMatch && lastMatch.catId === catId && lastMatch.query === normQ && lastMatch.sort === sort) {
+        return lastMatch.items;
+      }
+      const items = rankTracks(catId);
+      lastMatch = { catId, query: normQ, sort, items };
+      return items;
+    }
+
+    function rankTracks(catId) {
       const pool = getPool(catId);
       if (!normQ) {
         const arr = pool.slice();
@@ -606,7 +622,11 @@
         const sc = scoreTrackMatch(t, tokens, normQ, isAsciiQuery);
         if (sc > 0) scored.push({ t, sc });
       }
-      scored.sort((a, b) => b.sc - a.sc || b.t.q - a.t.q || b.t.notes - a.t.notes);
+      scored.sort((a, b) => {
+        if (sort === 'duration' && a.t.dur !== b.t.dur) return b.t.dur - a.t.dur;
+        if (sort === 'notes' && a.t.notes !== b.t.notes) return b.t.notes - a.t.notes;
+        return b.sc - a.sc || b.t.q - a.t.q || b.t.notes - a.t.notes;
+      });
       return scored.map((x) => x.t);
     }
 
@@ -673,11 +693,7 @@
     let targetCat = category;
     // 若在「全部」下点随机，只随机抽一个分类懒加载（免一次拉全库！）
     if (targetCat === 'all' && mf.categories.length > 0) {
-      const loadedIds = mf.categories.map((c) => c.id).filter((id) => categoryTracks.has(id));
-      const poolCats = loadedIds.length >= mf.categories.length
-        ? mf.categories.map((c) => c.id)
-        : mf.categories.map((c) => c.id);
-      targetCat = poolCats[Math.floor(Math.random() * poolCats.length)];
+      targetCat = mf.categories[Math.floor(Math.random() * mf.categories.length)].id;
     }
     await loadCategory(targetCat);
     const pool = getPool(targetCat);
@@ -697,8 +713,7 @@
     if (packInFlight.has(packUrl)) return packInFlight.get(packUrl);
 
     const p = (async () => {
-      const resp = await fetchWithRetry(packUrl, { cache: 'force-cache', priority: 'high' }, 1);
-      const rawBuf = await resp.arrayBuffer();
+      const { data: rawBuf } = await fetchWithRetry(packUrl, { cache: 'force-cache', priority: 'high' }, 'arrayBuffer');
       const plainBuf = (isCompressed || isGzipBuffer(rawBuf))
         ? await decompressIfGzip(rawBuf)
         : rawBuf;
@@ -718,7 +733,7 @@
 
     // 1. IndexedDB 缓存命中（二次点播 0 流量毫秒级秒开）
     const cached = await idbGet(track.id);
-    if (cached && isValidMidiHeader(cached)) {
+    if (cached && cached.byteLength === track.len && isValidMidiHeader(cached)) {
       return cached.slice(0);
     }
 
@@ -727,10 +742,11 @@
       const packBuf = packMemCache.get(track.packUrl);
       rememberPack(track.packUrl, packBuf);
       const sliced = packBuf.slice(track.off, track.off + track.len);
-      if (isValidMidiHeader(sliced)) {
+      if (sliced.byteLength === track.len && isValidMidiHeader(sliced)) {
         idbSet(track.id, sliced.slice(0));
         return sliced;
       }
+      packMemCache.delete(track.packUrl);
     }
 
     // 3. 网络请求：
@@ -745,13 +761,12 @@
     } else {
       try {
         const rangeEnd = track.off + track.len - 1;
-        const resp = await fetchWithRetry(track.packUrl, {
+        const { status, data: rawBuf } = await fetchWithRetry(track.packUrl, {
           headers: { Range: `bytes=${track.off}-${rangeEnd}` },
           cache: 'default',
           priority: 'high',
-        }, 1);
-        const rawBuf = await resp.arrayBuffer();
-        if (resp.status === 206 && rawBuf.byteLength === track.len) {
+        }, 'arrayBuffer');
+        if (status === 206 && rawBuf.byteLength === track.len) {
           rangeSupported = true;
           midiBuf = rawBuf;
         } else {
@@ -769,12 +784,115 @@
       }
     }
 
-    if (!midiBuf || !isValidMidiHeader(midiBuf)) {
+    if (!midiBuf || midiBuf.byteLength !== track.len || !isValidMidiHeader(midiBuf)) {
+      packMemCache.delete(track.packUrl);
       throw new Error('云端 MIDI 数据校验失败，请重试或换一首');
     }
 
     idbSet(track.id, midiBuf.slice(0));
     return midiBuf;
+  }
+
+  // 桌面弹窗和手机抽屉共用输入、翻页与错误恢复逻辑，保留各自的结果行和筛选栏。
+  function bindSearchView({ state, input, list, status, renderFilters, createRow, moreClass, mobile = false }) {
+    let revision = 0;
+    let timer;
+
+    function message(text) {
+      const box = document.createElement('div');
+      box.className = 'cloud-empty-box';
+      box.textContent = text;
+      list.replaceChildren(box);
+    }
+
+    function action(text, callback) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = moreClass;
+      button.textContent = text;
+      button.addEventListener('click', () => {
+        button.disabled = true;
+        callback(button);
+      });
+      list.appendChild(button);
+    }
+
+    async function run(offset = 0, previousButton = null) {
+      clearTimeout(timer);
+      const current = ++revision;
+      const query = input.value.trim();
+      if (window.location.protocol === 'file:') {
+        message('本地双击模式可播放内置曲目。请通过在线地址或本地 HTTP 服务打开云曲库。');
+        status.textContent = '云曲库需要 HTTP 或 HTTPS 连接';
+        return;
+      }
+      if (!offset) {
+        message('正在搜索云曲库…');
+        list.scrollTop = 0;
+        status.textContent = '正在搜索…';
+      }
+      try {
+        const result = await search({
+          query, category: state.category, sort: state.sort,
+          limit: state.limit, offset, autoExpandAll: true
+        });
+        if (current !== revision) return;
+        state.category = result.effectiveCategory;
+        renderFilters(result.categories, result.hotQueries, result.totalCatalogTracks, state.category);
+        if (!result.total) {
+          message(`云曲库暂未收录「${query}」。试试歌手名、拼音首字母，或去外站找 MIDI。`);
+          status.textContent = '未找到相关曲目';
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        for (const track of result.items) fragment.appendChild(createRow(track));
+        if (previousButton) previousButton.remove();
+        else list.replaceChildren();
+        list.appendChild(fragment);
+        const shown = offset + result.items.length;
+        if (result.hasMore) {
+          action(`加载更多（${shown} / ${result.total}）`, (button) => {
+            if (current === revision) run(shown, button);
+          });
+        }
+        const category = result.categories.find((c) => c.id === state.category);
+        const scope = category ? category.name : '全库';
+        const expanded = result.expandedToAll ? '已自动跨分类 · ' : '';
+        status.textContent = query
+          ? `${expanded}${scope}命中 ${result.total} 首 · 点击即播`
+          : `${scope}已显示 ${shown} / ${result.total} 首 · 点击即播`;
+      } catch (err) {
+        if (current !== revision) return;
+        status.textContent = '云曲库加载失败，请重试';
+        if (previousButton) {
+          previousButton.remove();
+          action('重新加载更多', (button) => {
+            if (current === revision) run(offset, button);
+          });
+        } else {
+          message('云曲库加载失败：' + (err.message || '网络异常'));
+          action('重新加载', () => {
+            if (current === revision) run();
+          });
+        }
+      }
+    }
+
+    function schedule(event) {
+      ++revision; // 输入一变化就淘汰旧请求，包括防抖等待期间返回的响应。
+      clearTimeout(timer);
+      if (!event.isComposing) timer = setTimeout(() => run(), 150);
+    }
+    input.addEventListener('input', schedule);
+    input.addEventListener('compositionend', schedule);
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      run();
+      if (mobile) input.blur();
+    });
+    return () => run();
   }
 
   function buildShareUrl(trackId) {
@@ -808,6 +926,7 @@
     loadCategory,
     loadAllCategories,
     search,
+    bindSearchView,
     getTrackById,
     getRandomTrack,
     fetchMidiArrayBuffer,
