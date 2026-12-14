@@ -41,94 +41,94 @@
     let label = isMac ? 'macOS 电脑浏览器' : 'Windows 电脑浏览器';
     let whereSteps = isMac
       ? [
-          '快捷键：在浏览器中按 <strong>⌘ + Shift + J</strong>（或菜单栏「窗口 → 下载」），点击条目旁的放大镜即可在「访达」中直接定位文件。',
-          '默认目录：<strong>访达 → 下载（Downloads）</strong> 文件夹，或直接点击上方「选择保存文件夹」亲手挑位置。'
+          '按 <strong>⌘ + Shift + J</strong> 查看下载记录。',
+          '默认保存在「访达 → 下载」。'
         ]
       : [
-          '快捷键：在浏览器中按 <strong>Ctrl + J</strong> 打开「下载内容」，点击刚导出文件下方的 <strong>「在文件夹中显示」</strong> 即可直接跳转资源管理器选中该 WAV。',
-          '默认目录：<strong>此电脑 → 下载（Downloads）</strong> 文件夹，或点击上方「选择保存文件夹」直接存到桌面。'
+          '按 <strong>Ctrl + J</strong> 查看下载记录。',
+          '点「在文件夹中显示」定位 WAV。'
         ];
 
     if (isWeChat) {
       browser = 'wechat';
       label = isIOS ? '微信内置浏览器 (iPhone)' : '微信内置浏览器 (Android)';
       whereSteps = [
-        '<strong>为什么点下载没反应？</strong>微信内置浏览器出于安全策略会拦截网页直接导出本地音频文件。',
-        '<strong>路演保存两步法（10 秒搞定）：</strong>点击屏幕右上角 <strong>「⋯」</strong> → 选择 <strong>「在默认浏览器打开」</strong>（Safari / 手机自带浏览器），再点「导出 WAV」即可一键 <strong>存到「文件」App 或发给微信好友</strong>！',
-        '你也可以直接用上方播放器 <strong>现场试听</strong> 这张黑胶，或点下方「复制当前页面链接」粘贴到系统浏览器打开。'
+        '微信可能会拦截下载。',
+        '点右上角「⋯ → 在浏览器打开」后重新导出。',
+        '也可复制链接到浏览器打开。'
       ];
     } else if (isQQInApp) {
       browser = 'qq_inapp';
       label = 'QQ 内置浏览器';
       whereSteps = [
-        'QQ 内置浏览器可能会限制直接下载音频文件。',
-        '请点击右上角 <strong>「⋯」→「用浏览器打开」</strong>，即可在系统浏览器中一键保存到手机或分享给好友。'
+        'QQ 可能会拦截下载。',
+        '点右上角「⋯ → 用浏览器打开」后重新导出。'
       ];
     } else if (isIOS) {
       browser = /CriOS/i.test(ua) ? 'ios_chrome' : 'ios_safari';
       label = browser === 'ios_chrome' ? 'iPhone · Chrome' : 'iPhone / iPad · Safari';
       whereSteps = browser === 'ios_chrome'
         ? [
-            '<strong>最稳推荐：</strong>点上方蓝色 <strong>「存到『文件』App / 发到微信」</strong>，弹出系统菜单后点 <strong>「存储到“文件”」</strong> 或直接选 <strong>「微信」</strong> 发给自己！',
-            '<strong>如果点了直接下载：</strong>打开桌面蓝色 <strong>「文件」App → 浏览 → 我的 iPhone → Chrome</strong> 文件夹即可看到此 WAV。'
+            '在分享菜单选「存储到文件」。',
+            '直接下载后，查看「文件 → 我的 iPhone → Chrome」。'
           ]
         : [
-            '<strong>方法 1（最快 · 就在 Safari 里）：</strong>点击地址栏旁的蓝色 <strong>「↓」下载图标 →「下载项」</strong>，点刚导出的 WAV 即可直接播放和查看！',
-            '<strong>方法 2（系统「文件」App）：</strong>打开手机桌面蓝色 <strong>「文件」App → 浏览 → 我的 iPhone → 下载项</strong>（也可点上方「复制文件名」在顶部搜索栏粘贴秒定位）。',
-            '<strong>强烈推荐：</strong>点上方 <strong>「存到『文件』App / 发到微信」</strong>，可直接发给微信「文件传输助手」永久留存！'
+            '点 Safari 地址栏旁的「下载项」。',
+            '也可在「文件」中搜索文件名。',
+            '分享时可选择「存储到文件」。'
           ];
     } else if (isAndroid) {
       if (/HuaweiBrowser|HMSCore|HarmonyOS/i.test(ua)) {
         browser = 'huawei';
         label = '华为 / 荣耀浏览器';
         whereSteps = [
-          '<strong>方法 1（浏览器内直达）：</strong>点底部菜单 <strong>「≡」→「下载」</strong>，点击该 WAV 文件即可直接查看或打开所在位置。',
-          '<strong>方法 2（系统文件管理）：</strong>打开手机 <strong>「文件管理」→「浏览」→「内部存储」→「Download」</strong>（点上方「复制文件名」去搜索框粘贴一秒找到）。',
-          '<strong>最省心：</strong>点上方 <strong>「发到微信 / 存到文件」</strong> 可直接发给微信好友或文件传输助手！'
+          '在浏览器菜单中打开「下载」。',
+          '在「文件管理 → Download」中查找。',
+          '也可用系统分享发送文件。'
         ];
       } else if (/MiuiBrowser|XiaoMi/i.test(ua)) {
         browser = 'xiaomi';
         label = '小米 / 红米浏览器';
         whereSteps = [
-          '<strong>方法 1（浏览器内直达）：</strong>点底部 <strong>「≡」→「下载管理」</strong>，轻点刚导出的 WAV 即可播放或查看路径。',
-          '<strong>方法 2（系统文件管理）：</strong>打开手机 <strong>「文件管理」→「手机」→「Download」</strong>（可复制文件名在顶部直接搜）。',
-          '<strong>最省心：</strong>点上方 <strong>「发到微信 / 存到文件」</strong> 直接发给微信好友或存入云盘！'
+          '在浏览器菜单中打开「下载管理」。',
+          '在「文件管理 → Download」中查找。',
+          '也可用系统分享发送文件。'
         ];
       } else if (/HeyTapBrowser|OPPO|OnePlus|realme/i.test(ua)) {
         browser = 'oppo';
         label = 'OPPO / 一加浏览器';
         whereSteps = [
-          '<strong>方法 1：</strong>点浏览器底部菜单 <strong>「≡」→「下载管理」</strong> 查看刚刚保存的黑胶文件。',
-          '<strong>方法 2：</strong>打开手机 <strong>「文件管理」→「下载与接收」</strong> 或 <strong>「手机存储 → Download」</strong> 目录。'
+          '在浏览器菜单中打开「下载管理」。',
+          '查看「文件管理 → 下载与接收」。'
         ];
       } else if (/VivoBrowser|vivo/i.test(ua)) {
         browser = 'vivo';
         label = 'vivo / iQOO 浏览器';
         whereSteps = [
-          '<strong>方法 1：</strong>点浏览器底部菜单 <strong>「≡」→「我的下载」</strong> 即可直接找到并打开。',
-          '<strong>方法 2：</strong>打开手机 <strong>「文件管理」→「下载」/「Download」</strong> 文件夹。'
+          '在浏览器菜单中打开「我的下载」。',
+          '在「文件管理 → Download」中查找。'
         ];
       } else if (/Quark/i.test(ua)) {
         browser = 'quark';
         label = '夸克浏览器';
         whereSteps = [
-          '<strong>方法 1：</strong>点右下角 <strong>「≡」→「下载」</strong> 即可直接查看刚导出的黑胶 WAV。',
-          '<strong>方法 2：</strong>打开手机 <strong>「文件管理」→「Quark / Download」</strong> 文件夹。'
+          '点右下角「≡ → 下载」。',
+          '查看「文件管理 → Quark / Download」。'
         ];
       } else if (/MQQBrowser/i.test(ua)) {
         browser = 'qq_browser';
         label = 'QQ 浏览器';
         whereSteps = [
-          '<strong>方法 1：</strong>点底部菜单 <strong>「≡」→「我的下载」→「音频」</strong> 即可看到该 WAV 文件。',
-          '<strong>方法 2：</strong>打开手机 <strong>「文件管理」→「QQBrowser / Download」</strong>。'
+          '点「≡ → 我的下载 → 音频」。',
+          '查看「文件管理 → QQBrowser / Download」。'
         ];
       } else {
         browser = /EdgA/i.test(ua) ? 'android_edge' : 'android_chrome';
         label = browser === 'android_edge' ? 'Android · Edge' : 'Android · Chrome / 系统浏览器';
         whereSteps = [
-          '<strong>方法 1（最快）：</strong>下载触发时直接点击屏幕上方/下方弹出的系统横幅 <strong>「已下载 · 打开」</strong>，或点浏览器右上角 <strong>「⋮」→「下载内容」</strong> 直接查看！',
-          '<strong>方法 2（系统文件管理）：</strong>打开手机 <strong>「文件管理」→「下载 (Download)」</strong> 文件夹（可点上方「复制文件名」进文件管理搜索框一秒定位）。',
-          '<strong>强烈推荐：</strong>点上方 <strong>「发到微信 / 存到文件」</strong>，直接调起系统分享发给微信好友或文件传输助手！'
+          '在浏览器菜单中打开「下载内容」。',
+          '在「文件管理 → Download」中查找。',
+          '也可用系统分享发送文件。'
         ];
       }
     }
@@ -544,12 +544,12 @@
           title: `视乐黑胶 · ${rec.title || '定制唱片'}`,
           text: `我在《视乐》压制了一张实体黑胶唱片（${rec.durLabel || ''}），发给你听听！`
         });
-        setFeedback('✓ 已完成系统分享 / 保存！', false);
+        setFeedback('已完成分享或保存。', false);
         return;
       }
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        setFeedback('已取消系统分享，可随时再次点击保存。', false);
+        setFeedback('已取消分享。', false);
         return;
       }
     }
@@ -572,14 +572,14 @@
       await writable.write(rec.blob);
       await writable.close();
       const savedName = handle.name || rec.filename;
-      setFeedback(`✓ 已直接保存到你选定的文件夹：${savedName}`, false);
+      setFeedback(`已保存到所选文件夹。`, false);
       if (els && els.banner) {
         els.banner.className = 'sy-vexp-banner ok show';
-        els.banner.innerHTML = `<strong>保存成功！</strong>已将 <code>${savedName}</code> 写入你刚才亲手选择的文件夹，直接打开该目录即可播放。`;
+        els.banner.textContent = `已保存 ${savedName}。`;
       }
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        setFeedback('已取消选择文件夹，可随时重试或点「快速下载」。', false);
+        setFeedback('已取消，可重试或快速下载。', false);
       } else {
         triggerBlobDownload(rec);
         highlightGuide('已切换为浏览器标准下载，请按下方路径查看文件。');
@@ -591,7 +591,7 @@
     if (!rec || !rec.url) return;
     const win = window.open(rec.url, '_blank', 'noopener');
     if (win) {
-      setFeedback('✓ 已在新页面打开 WAV 音频，可在新页面播放或通过右上角菜单另存！', false);
+      setFeedback('已打开 WAV，可试听或另存。', false);
     } else {
       // 某些手机浏览器阻止弹窗时，创建可见链接点击
       const a = document.createElement('a');
@@ -601,12 +601,12 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setFeedback('✓ 已尝试打开音频文件预览页。', false);
+      setFeedback('已尝试打开预览。', false);
     }
   }
 
   function highlightGuide(msg) {
-    setFeedback(msg || '✓ 已触发下载，请按下方步骤直接查看刚刚保存的 WAV！', false);
+    setFeedback(msg || '已请求下载，查看步骤见下方。', false);
     if (els && els.guide) {
       els.guide.classList.remove('pulse');
       void els.guide.offsetWidth;
@@ -632,7 +632,7 @@
           <div class="sy-vexp-head-left">
             <div class="sy-vexp-disc-icon" aria-hidden="true"></div>
             <div class="sy-vexp-title-wrap">
-              <div class="sy-vexp-title" id="sy-vexp-title">黑胶母带已生成 · 收好你的唱片</div>
+              <div class="sy-vexp-title" id="sy-vexp-title">黑胶已生成</div>
               <div class="sy-vexp-sub" id="sy-vexp-sub">物理微沟槽 16-bit WAV</div>
             </div>
           </div>
@@ -652,11 +652,11 @@
           </div>
 
           <div class="sy-vexp-actions">
-            <button type="button" class="sy-vexp-btn primary hidden" id="sy-vexp-btn-share">📤 发送到微信 / 存到「文件」App（推荐）</button>
-            <button type="button" class="sy-vexp-btn primary hidden" id="sy-vexp-btn-picker">📁 选择保存文件夹（直接知道在哪）</button>
-            <button type="button" class="sy-vexp-btn gold" id="sy-vexp-btn-download">↓ 下载到手机 / 电脑</button>
-            <button type="button" class="sy-vexp-btn" id="sy-vexp-btn-open">🔗 新页面打开音频</button>
-            <button type="button" class="sy-vexp-btn primary hidden" id="sy-vexp-btn-copyurl">📋 复制本页链接去系统浏览器打开</button>
+            <button type="button" class="sy-vexp-btn primary hidden" id="sy-vexp-btn-share">分享或存到「文件」</button>
+            <button type="button" class="sy-vexp-btn primary hidden" id="sy-vexp-btn-picker">选择保存位置</button>
+            <button type="button" class="sy-vexp-btn gold" id="sy-vexp-btn-download">下载 WAV</button>
+            <button type="button" class="sy-vexp-btn" id="sy-vexp-btn-open">新窗口试听</button>
+            <button type="button" class="sy-vexp-btn primary hidden" id="sy-vexp-btn-copyurl">复制链接到浏览器打开</button>
           </div>
 
           <div class="sy-vexp-feedback" id="sy-vexp-feedback"></div>
@@ -670,7 +670,7 @@
           </div>
 
           <div class="sy-vexp-history" id="sy-vexp-history">
-            <div class="sy-vexp-hist-hd">🎧 本次已导出的黑胶唱片盒（点击随时切换试听或重存）</div>
+            <div class="sy-vexp-hist-hd">本次导出 · 点按试听或保存</div>
             <div class="sy-vexp-hist-list" id="sy-vexp-hist-list"></div>
           </div>
 
@@ -725,7 +725,7 @@
 
     els.copyName.addEventListener('click', () => {
       if (!activeRecord) return;
-      copyText(activeRecord.filename, `✓ 已复制「${activeRecord.filename}」，可在手机文件管理顶部直接搜索！`);
+      copyText(activeRecord.filename, `已复制文件名，可在文件管理中搜索。`);
     });
 
     els.btnShare.addEventListener('click', () => {
@@ -748,12 +748,12 @@
       if (els.banner) {
         els.banner.className = 'sy-vexp-banner ok show';
         els.banner.innerHTML = env.isIOS
-          ? `<strong>✓ 已向 Safari 发起下载！</strong>点浏览器地址栏旁的蓝色 <strong>「↓」</strong> 或去桌面 <strong>「文件」App → 下载项</strong> 即可打开 <code>${activeRecord.filename}</code>。`
+          ? `在「文件 → 下载项」查看 WAV。`
           : (env.isAndroid
-              ? `<strong>✓ 已开始下载到手机！</strong>直接点屏幕弹出的系统通知 <strong>「打开」</strong>，或按下方步骤去 <strong>「下载内容 / Download」</strong> 查看。`
-              : `<strong>✓ 已开始下载！</strong>按 <strong>${env.isMac ? '⌘ + Shift + J' : 'Ctrl + J'}</strong> 可立即点「在文件夹中显示」直达文件。`);
+              ? `点下载通知打开 WAV。`
+              : `<strong>✓ 已开始下载！</strong>按 <strong>${env.isMac ? '⌘ + Shift + J' : 'Ctrl + J'}</strong> 查看下载记录。`);
       }
-      highlightGuide('✓ 已再次触发下载，请按下方路径直接查看文件！');
+      highlightGuide('已重新请求下载。');
     });
 
     els.btnOpen.addEventListener('click', () => {
@@ -761,7 +761,7 @@
     });
 
     els.btnCopyUrl.addEventListener('click', () => {
-      copyText(window.location.href, '✓ 已复制当前《视乐》链接！请打开 Safari / 手机自带浏览器粘贴访问即可保存黑胶。');
+      copyText(window.location.href, '已复制链接，请在浏览器中打开。');
     });
   }
 
@@ -772,7 +772,7 @@
     const canShare = !env.isWeChat && !env.isQQInApp && supportsFileShare();
     const canPick = !env.isMobile && supportsSavePicker();
 
-    els.title.textContent = rec.title ? `黑胶已导出 · 《${rec.title}》` : '黑胶母带已生成 · 收好你的唱片';
+    els.title.textContent = rec.title ? `黑胶已导出 · 《${rec.title}》` : '黑胶已生成';
     els.sub.textContent = `${rec.durLabel || ''} · ${rec.turns ? rec.turns + ' 圈密纹 LP · ' : ''}${rec.mb} MB 无损 WAV`;
     els.filename.textContent = rec.filename;
     els.meta.innerHTML = `
@@ -794,18 +794,18 @@
       els.btnDownload.classList.add('hidden');
       els.btnOpen.style.gridColumn = '1 / -1';
       els.banner.className = 'sy-vexp-banner warn show';
-      els.banner.innerHTML = '<strong>路演保存提醒：</strong>你正在微信/QQ 内置浏览器中，系统会拦截直接下载文件。请点右上角 <strong>「⋯」→「在浏览器打开」</strong> 即可一键存到手机或发给微信好友；下方播放器可先 <strong>立即试听</strong>！';
+      els.banner.innerHTML = '微信或 QQ 可能拦截下载。点右上角 <strong>「⋯」→「在浏览器打开」</strong> 后保存，或先在下方试听。';
     } else {
       els.btnDownload.classList.remove('hidden');
       els.btnOpen.style.gridColumn = '';
-      els.btnDownload.textContent = env.isMobile ? '↓ 直接下载到手机' : '↓ 快速下载到“下载”目录';
+      els.btnDownload.textContent = env.isMobile ? '下载到手机' : '下载 WAV';
       if (rec.autoDownloaded) {
         els.banner.className = 'sy-vexp-banner ok show';
         els.banner.innerHTML = env.isIOS
-          ? `<strong>✓ 已向浏览器发起下载！</strong>点击地址栏 <strong>「↓」</strong> 或桌面 <strong>「文件」App → 下载项</strong> 查看；也可点下方蓝色按钮直接 <strong>发给微信 / 存到「文件」</strong>！`
+          ? `<strong>✓ 已请求下载。</strong>在「文件」→「下载项」查看。`
           : (env.isAndroid
-              ? `<strong>✓ 已开始下载到手机！</strong>直接点屏幕系统提示 <strong>「打开」</strong>，或点下方蓝色按钮 <strong>直接发给微信 / 存到文件</strong>！`
-              : `<strong>✓ 已开始下载到默认“下载”目录！</strong>按 <strong>${env.isMac ? '⌘ + Shift + J' : 'Ctrl + J'}</strong> 可立即点「在文件夹中显示」，或点下方蓝色按钮另选文件夹保存。`);
+              ? `<strong>✓ 已请求下载。</strong>可在系统通知中打开。`
+              : `<strong>✓ 已请求下载。</strong>按 <strong>${env.isMac ? '⌘ + Shift + J' : 'Ctrl + J'}</strong> 查看下载记录。`);
       } else {
         els.banner.className = 'sy-vexp-banner';
         els.banner.textContent = '';

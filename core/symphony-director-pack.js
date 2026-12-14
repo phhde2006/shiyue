@@ -47,7 +47,7 @@
       id: 'midishow',
       name: 'MidiShow',
       badge: '华语最全',
-      desc: '华语流行（周杰伦等）/ 动漫 / 钢琴多轨 MIDI 社区，站内支持中文搜歌',
+      desc: '华语流行、动漫、钢琴，支持中文搜索',
       homeUrl: 'https://www.midishow.com/',
       searchUrlTemplate: null,
       supportsDirectQuery: false,
@@ -57,7 +57,7 @@
       id: 'bitmidi',
       name: 'BitMidi',
       badge: '免登直下',
-      desc: '10 万+ 经典流行 / 游戏 / 古典 MIDI，免登录一键直下 .mid',
+      desc: '流行、游戏、古典，免登录下载',
       homeUrl: 'https://bitmidi.com/',
       searchUrlTemplate: 'https://bitmidi.com/search?q={q}',
       supportsDirectQuery: true,
@@ -67,7 +67,7 @@
       id: 'freemidi',
       name: 'FreeMidi',
       badge: '欧美热曲',
-      desc: '免费欧美流行 / 摇滚 / 影视金曲 MIDI 曲库，输入歌名直达搜索结果',
+      desc: '欧美流行、摇滚、影视金曲',
       homeUrl: 'https://freemidi.org/',
       searchUrlTemplate: 'https://freemidi.org/search?q={q}',
       supportsDirectQuery: true,
@@ -77,7 +77,7 @@
       id: 'midiworld',
       name: 'MidiWorld',
       badge: '古典多轨',
-      desc: '免费古典交响 / 爵士 / 影视配乐标准多轨 MIDI 曲库',
+      desc: '古典、爵士、影视配乐',
       homeUrl: 'https://www.midiworld.com/',
       searchUrlTemplate: 'https://www.midiworld.com/search/?q={q}',
       supportsDirectQuery: true,
@@ -87,7 +87,7 @@
       id: 'vgmusic',
       name: 'VGMusic',
       badge: '游戏原声',
-      desc: '免费经典游戏原声配乐 MIDI 档案馆，多轨编配清晰丰富',
+      desc: '经典游戏原声',
       homeUrl: 'https://www.vgmusic.com/',
       searchUrlTemplate: null,
       supportsDirectQuery: false,
@@ -97,7 +97,7 @@
       id: 'basicpitch',
       name: 'Spotify Basic Pitch',
       badge: '音频转 MID',
-      desc: '手头只有 MP3 / WAV？免费在线转成 .mid 后再拖回视乐合奏',
+      desc: '将 MP3 / WAV 转成 MIDI',
       homeUrl: 'https://basicpitch.spotify.com/',
       searchUrlTemplate: null,
       supportsDirectQuery: false,
@@ -1699,8 +1699,8 @@
       overlay.innerHTML = [
         '<fieldset class="sym-drop-fieldset">',
         '  <legend class="sym-drop-legend">原生表单拆轨接收舱 · FIELDSET DROP ZONE</legend>',
-        '  <p class="sym-drop-headline">松手！把这首歌交给 340+ 原生 HTML 表单现场拆轨合奏</p>',
-        '  <p class="sym-drop-sub">仅支持标准 MIDI 多轨乐谱（.mid / .midi），松手即刻自动识别编制并拆轨合奏。</p>',
+        '  <p class="sym-drop-headline">拖入乐谱</p>',
+        '  <p class="sym-drop-sub">松开即可合奏，支持 .mid / .midi。</p>',
         '  <ul class="sym-drop-formats">',
         '    <li>.MID</li><li>.MIDI</li><li>标准多轨乐谱</li>',
         '  </ul>',
@@ -1720,9 +1720,9 @@
 
     const DEFAULT_LEGEND = '原生表单拆轨接收舱 · FIELDSET DROP ZONE';
     const DEFAULT_HEADLINE =
-      opts.headline || '松手！把这首歌交给 340+ 原生 HTML 表单现场拆轨合奏';
+      opts.headline || '拖入乐谱';
     const DEFAULT_SUB =
-      opts.subtext || '仅支持标准 .mid / .midi 多轨乐谱，松开鼠标瞬间自动识别编制与实时合奏。';
+      opts.subtext || '松开即可合奏，支持 .mid / .midi。';
 
     let dragDepth = 0;
     let visible = false;
@@ -1809,12 +1809,12 @@
 
       const check = isSupportedMediaFile(file);
       if (!check.ok) {
-        const reason = `仅支持 .mid / .midi 乐谱文件，已为你打开「找 MIDI」入口免费搜谱或将音频转为 MIDI。`;
+        const reason = `仅支持 .mid / .midi，可在「找谱」中转换音频。`;
         overlay.classList.add('is-visible', 'is-reject');
         overlay.classList.remove('is-accept');
         if (legendEl) legendEl.textContent = '仅支持标准 MIDI 乐谱 (.mid / .midi)';
         if (headlineEl) headlineEl.textContent = `「${file.name || '这个文件'}」不是 MIDI 乐谱`;
-        if (subEl) subEl.textContent = '请拖入 .mid / .midi 文件，或在「找 MIDI」免费网站搜索/转换后再拖进来。';
+        if (subEl) subEl.textContent = '拖入 .mid / .midi，或点「找谱」转换音频。';
 
         if (directorRef && typeof directorRef.notify === 'function') {
           directorRef.notify({ type: 'drop_reject', fileName: file.name || '未知文件', reason });
@@ -1830,9 +1830,9 @@
       // 合法文件：极短绿色确认闪光后平滑收起，立即交由播放器接管
       overlay.classList.add('is-visible', 'is-accept');
       overlay.classList.remove('is-reject');
-      if (legendEl) legendEl.textContent = check.isMidi ? 'MIDI 乐谱已捕获 · 准备精准编排' : '音频信号已捕获 · 启动频谱拆轨';
-      if (headlineEl) headlineEl.textContent = `已接管「${file.name}」——交响厅立即开演！`;
-      if (subEl) subEl.textContent = '340+ 原生 HTML 控件正在同步映射低音、和弦、主旋律与打击乐。';
+      if (legendEl) legendEl.textContent = check.isMidi ? '正在编排 MIDI' : '正在分析音频';
+      if (headlineEl) headlineEl.textContent = `已载入「${file.name}」`;
+      if (subEl) subEl.textContent = '正在分配声部…';
 
       if (directorRef && typeof directorRef.notify === 'function') {
         directorRef.notify({
@@ -1933,7 +1933,7 @@
     reset() {
       // 播报状态机
       this._currentNarrative = createNarrativeResult({
-        text: '乐团待命中——按下播放，或把任意音频/MIDI 拖进画面由 340+ 原生表单接管。',
+        text: '点击播放，或拖入 MIDI。',
         tag: '待机',
         tone: 'idle',
         priority: 1,
@@ -2027,8 +2027,8 @@
       // 暂停状态优雅提示
       if (!nf.isPlaying) {
         const idleText = nf.rawMode
-          ? '纯素颜休眠中：点击播放，见证零 CSS 的浏览器默认控件现场演歌。'
-          : '乐团待命中——按下播放，或直接把桌面音乐拖进屏幕任意位置。';
+          ? '点播放，听原生控件合奏。'
+          : '点击播放，或拖入 MIDI。';
         if (this._currentNarrative.text !== idleText) {
           this._currentNarrative = createNarrativeResult({
             text: idleText,
@@ -2053,13 +2053,13 @@
         this._lastPeakAnnounce = now;
         const peakLines = nf.rawMode
           ? [
-              '纯素颜高潮暴走！未加修饰的原生 <meter> 正在以默认系统红区全速狂飙！',
-              '副歌炸裂 · 零样式 HTML 表单火力全开，浏览器自带控件撑起整场演出！',
+              '电平进入红区。',
+              '副歌，全声部合奏。',
             ]
           : [
-              '副歌爆发 · 原生 <meter> 生理色引擎冲入红区！',
-              '能量破表！340+ 原生 HTML 表单控件同步进入满载共振！',
-              '超新星峰值：<range> 磁流与 <meter> 红区山脉全线沸腾！',
+              '副歌，电平升高。',
+              '合奏达到峰值。',
+              '频谱达到峰值。',
             ];
         this._currentNarrative = createNarrativeResult({
           text: pickOne(peakLines, this._ambientCursor++),
@@ -2150,63 +2150,63 @@
       switch (evt.type) {
         case 'raw_on':
           return {
-            text: '纯素颜暴走中：零样式修饰的浏览器默认表单正在满帧合奏！',
+            text: '素颜模式已开启。',
             tag: '纯素颜',
             tone: 'special',
           };
         case 'raw_off':
           return {
-            text: '舞台灯光回归：暗夜声学剧场重新包裹 340+ 原生控件。',
+            text: '已恢复舞台样式。',
             tag: '视觉回归',
             tone: 'info',
           };
         case 'mix_pure_form':
           return {
-            text: '原曲已退场——此刻响起的每个音符，都由屏幕上的原生 HTML 控件现场重演！',
+            text: '合成器独奏。',
             tag: '纯表单发声',
             tone: 'special',
           };
         case 'mix_original':
           return {
-            text: '切换至原声主导：原生表单阵列正以 60fps 贴身捕捉每个频段起伏。',
+            text: '原曲主导。',
             tag: '原声监听',
             tone: 'info',
           };
         case 'mix_hybrid':
           return {
-            text: '双轨融合已就绪：原曲血肉与原生表单合成器正在同频共振。',
+            text: '原曲与合成器混音。',
             tag: '混合交响',
             tone: 'info',
           };
         case 'stem_mute':
           return {
-            text: `<details> 闸门已闭合：[${stemName}] 已被物理静音。`,
+            text: `${stemName}已静音。`,
             tag: '轨道静音',
             tone: 'warn',
           };
         case 'stem_unmute':
           return {
-            text: `<details> 闸门已拉开：[${stemName}] 重新归队合奏！`,
+            text: `${stemName}已恢复。`,
             tag: '轨道归队',
             tone: 'info',
           };
         case '3d_on':
           return {
-            text: '空间升维 · 原生表单阵列已折展为 3D 浮雕频谱沙盘！',
+            text: '已开启 3D 浮雕。',
             tag: '3D 浮雕',
             tone: 'special',
           };
         case '3d_off':
           return {
-            text: '视角归平：回到精密平面原生表单控制台。',
+            text: '已切回平面。',
             tag: '2D 控制台',
             tone: 'info',
           };
         case 'upload':
           return {
             text: evt.isMidi
-              ? `MIDI 乐谱「${fileName}」已解析——四声部精准分配给原生表单乐手！`
-              : `新曲「${fileName}」已接入——340+ 原生 HTML 控件正在现场拆轨接管！`,
+              ? `已分轨「${fileName}」。`
+              : `已载入「${fileName}」。`,
             tag: '新曲接管',
             tone: 'special',
           };
@@ -2218,35 +2218,35 @@
           };
         case 'dj_scrub':
           return {
-            text: 'DJ 磁头已介入：你正在用原生 <input type="range"> 手动搓盘扫频！',
+            text: '拖动滑块扫频。',
             tag: 'DJ 扫频',
             tone: 'special',
           };
         case 'chord_tap':
           return {
             text: evt.label
-              ? `即兴加花！你手工点亮了「${evt.label}」<checkbox> 和弦音符。`
-              : '即兴加花！原生 <checkbox> 复选框已被你当成打击垫现场拨响！',
+              ? `即兴和弦「${evt.label}」。`
+              : '即兴和弦。',
             tag: '即兴加花',
             tone: 'special',
           };
         case 'score_change':
           return {
-            text: `乐谱已切换至《${evt.title || nf.title}》——表单乐团各声部就位。`,
+            text: `已切换至《${evt.title || nf.title}》。`,
             tag: '切曲',
             tone: 'info',
           };
         case 'play':
           return {
             text: nf.rawMode
-              ? '纯素颜开演！请欣赏浏览器出厂默认表单的魔性合奏。'
-              : `《${nf.title}》开演——全员原生 HTML 控件进入实时共振！`,
+              ? '素颜合奏中。'
+              : `正在播放《${nf.title}》。`,
             tag: '开演',
             tone: 'info',
           };
         case 'pause':
           return {
-            text: '演出已定格：所有 <range> / <meter> / <radio> 控件保持当前乐谱姿态。',
+            text: '已暂停。',
             tag: '定格',
             tone: 'idle',
           };
@@ -2262,9 +2262,9 @@
         return {
           text: pickOne(
             [
-              '纯素颜暴走中：零样式修饰的浏览器默认表单正在满帧合奏！',
-              '此刻页面零装饰滤镜——连 <meter> 的绿黄红都是 HTML 标准自带的生理变色！',
-              '谁说默认表单丑？给它 128 BPM，它就是最硬核的赛博乐团！',
+              '原生控件合奏中。',
+              '电平表随音量变色。',
+              '看控件跟着节拍动。',
             ],
             this._ambientCursor++
           ),
@@ -2274,21 +2274,21 @@
       }
       if (nf.mixRatio > 0.85) {
         return {
-          text: '原曲已退场——此刻响起的每个音符，都由屏幕上的原生 HTML 控件现场重演！',
+          text: '合成器独奏中。',
           tag: '纯表单发声',
           tone: 'special',
         };
       }
       if (nf.is3D) {
         return {
-          text: '3D 浮雕沙盘运转中：每一道起伏山脊，都是实打实的原生表单 DOM 节点。',
+          text: '3D 浮雕随节奏起伏。',
           tag: '3D 沙盘',
           tone: 'info',
         };
       }
       if (momentum.isBuildUp) {
         return {
-          text: '滚军鼓张力拉满——盯紧 <meter> 山谷，下一拍即将引爆红区 Drop！',
+          text: '军鼓渐强。',
           tag: '蓄力临界',
           tone: 'warn',
         };
@@ -2296,10 +2296,10 @@
       return {
         text: pickOne(
           [
-            '小提示：合上任意声部的 <details> 折页，即可用纯 HTML 语义实现物理静音。',
-            '试试随手勾点 <checkbox> 矩阵，或拖拽滑块当 DJ 扫频即兴合奏！',
-            '把桌面上的 .mid / .midi 乐谱拖进窗口，或点「找 MIDI」免费搜歌现场合奏！',
-            '试试切换「纯素颜」开关，一键剥光 CSS，见证 100% 裸奔控件的震撼合奏！',
+            '收起声部即可静音。',
+            '点方格弹和弦，拖滑块扫频。',
+            '拖入 MIDI，或点「找谱」。',
+            '点「素颜」查看原生控件。',
           ],
           this._ambientCursor++
         ),

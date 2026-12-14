@@ -141,15 +141,15 @@
     backdrop.setAttribute('aria-labelledby', 'sy-comm-title');
 
     var tipText = state.mode === 'mobile'
-      ? '长按二维码识别/保存，或复制群号打开手机 QQ 加入'
-      : '使用手机 QQ 扫一扫即刻加入，或点击右侧一键复制群号';
+      ? '长按识别二维码，或复制群号加入 QQ 群'
+      : '用手机 QQ 扫码入群';
 
     var sheetHref = detectBasePrefix() + 'feedback.html';
     var sheetBlock = isOnFeedbackPage() ? '' : [
       '  <div class="sy-comm-sheet-bar">',
       '    <div class="sy-comm-sheet-info">',
-      '      <div class="sy-comm-sheet-t">📝 共享建议表格（免登录直填）</div>',
-      '      <div class="sy-comm-sheet-s">点歌许愿、提建议，或给同好点 +1</div>',
+      '      <div class="sy-comm-sheet-t">共享建议表</div>',
+      '      <div class="sy-comm-sheet-s">点歌、留言、点赞</div>',
       '    </div>',
       '    <a class="sy-comm-sheet-btn" href="' + sheetHref + '" target="_blank" rel="noopener">打开表格 →</a>',
       '  </div>'
@@ -162,7 +162,7 @@
       '    <img class="sy-comm-avatar" src="' + state.assetBase + 'shiyue-icon-192.png" alt="视乐黑胶图标">',
       '    <div>',
       '      <div class="sy-comm-title" id="sy-comm-title">' + GROUP_NAME + '</div>',
-      '      <div class="sy-comm-sub">欢迎填表提建议、点歌许愿，或扫码加入官方 QQ 群</div>',
+      '      <div class="sy-comm-sub">和大家聊聊音乐与玩法</div>',
       '    </div>',
       '  </div>',
       sheetBlock,
@@ -172,12 +172,12 @@
       '  </div>',
       '  <div class="sy-comm-num-box">',
       '    <div class="sy-comm-num-meta">',
-      '      <span class="sy-comm-num-lbl">官方 QQ 交流群号</span>',
+      '      <span class="sy-comm-num-lbl">QQ 群号</span>',
       '      <span class="sy-comm-num-val" id="sy-comm-num">' + GROUP_NUMBER + '</span>',
       '    </div>',
       '    <button type="button" class="sy-comm-copy-btn" id="sy-comm-copy">复制群号</button>',
       '  </div>',
-      '  <div class="sy-comm-foot" id="sy-comm-foot">感谢体验《视乐》！每一条反馈都会认真看、持续更新。</div>',
+      '  <div class="sy-comm-foot" id="sy-comm-foot">感谢你的反馈。</div>',
       '</div>'
     ].join('');
 
@@ -190,8 +190,8 @@
     nudge.setAttribute('role', 'status');
     nudge.innerHTML = [
       '<img class="sy-comm-nudge-av" src="' + state.assetBase + 'shiyue-icon-64.png" alt="">',
-      '<span class="sy-comm-nudge-txt">有建议或想点歌？欢迎加入《视乐》群</span>',
-      '<button type="button" class="sy-comm-nudge-go" id="sy-comm-nudge-go">提建议 / 进群</button>',
+      '<span class="sy-comm-nudge-txt">想点歌或提建议？</span>',
+      '<button type="button" class="sy-comm-nudge-go" id="sy-comm-nudge-go">去交流</button>',
       '<button type="button" class="sy-comm-nudge-x" id="sy-comm-nudge-x" aria-label="暂不提醒">✕</button>'
     ].join('');
     document.body.appendChild(nudge);

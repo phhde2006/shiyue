@@ -427,12 +427,12 @@
           <span>视乐 · 共享建议表</span>
           <span class="count-pill" id="total-count">加载中</span>
         </div>
-        <div class="brand-sub">免登录 5 秒填表 · 点歌许愿、提建议、给同好点赞 +1</div>
+        <div class="brand-sub">公开留言，请勿填写个人隐私。</div>
       </div>
     </div>
     <div class="top-btns">
       <a class="tbtn" href="./index.html">← 返回视乐</a>
-      <button type="button" class="tbtn dark" data-open-community>💬 QQ 群 1140338577</button>
+      <button type="button" class="tbtn dark" data-open-community>加入 QQ 群</button>
       <button type="button" class="tbtn" id="btn-export-csv" title="导出完整共享建议表为 Excel 可直接打开的 CSV 文档">↓ 导出表格</button>
     </div>
   </header>
@@ -440,16 +440,16 @@
   <section class="form-card" aria-label="提交建议">
     <div class="cat-row">
       <div class="cat-pills" id="cat-pills" role="radiogroup" aria-label="建议类型">
-        <button type="button" class="cat-pill active" data-cat="点歌许愿">🎵 点歌许愿</button>
-        <button type="button" class="cat-pill" data-cat="功能建议">💡 功能建议</button>
-        <button type="button" class="cat-pill" data-cat="问题反馈">🛠️ 问题反馈</button>
+        <button type="button" class="cat-pill active" data-cat="点歌许愿">点歌许愿</button>
+        <button type="button" class="cat-pill" data-cat="功能建议">功能建议</button>
+        <button type="button" class="cat-pill" data-cat="问题反馈">问题反馈</button>
       </div>
       <span class="char-hint" id="char-count">0 / 200</span>
     </div>
-    <textarea class="input-area" id="sug-content" maxlength="200" placeholder="写下想听的歌名/歌手，或对《视乐》的任何改进建议…"></textarea>
+    <textarea class="input-area" id="sug-content" maxlength="200" placeholder="想听哪首歌，或有什么建议？"></textarea>
     <div class="submit-row">
       <input type="text" class="nick-input" id="sug-nick" maxlength="24" placeholder="称呼（选填）">
-      <button type="button" class="submit-btn" id="btn-submit">提交到共享表</button>
+      <button type="button" class="submit-btn" id="btn-submit">提交</button>
     </div>
     <div class="form-msg" id="form-msg" aria-live="polite"></div>
   </section>
@@ -480,7 +480,7 @@
         </tr>
       </thead>
       <tbody id="sheet-tbody">
-        <tr><td colspan="5" class="empty-row">正在连接云端共享建议表…</td></tr>
+        <tr><td colspan="5" class="empty-row">加载中…</td></tr>
       </tbody>
     </table>
   </section>
@@ -595,7 +595,7 @@
       renderTable();
     } catch (err) {
       elCount.textContent = '离线';
-      elTbody.innerHTML = '<tr><td colspan="5" class="empty-row">暂时无法连接云端共享表，请稍后刷新或直接加入 QQ 群 1140338577 留言。</td></tr>';
+      elTbody.innerHTML = '<tr><td colspan="5" class="empty-row">加载失败，请刷新重试。</td></tr>';
     }
   }
 
@@ -645,10 +645,10 @@
       renderTable();
       setMsg('✓ 已写入共享建议表！感谢你的好点子。');
     } catch (err) {
-      setMsg('提交失败，请检查网络或直接进 QQ 群 1140338577 告诉作者。', true);
+      setMsg('提交失败，请检查网络后重试。', true);
     } finally {
       elSubmit.disabled = false;
-      elSubmit.textContent = '提交到共享表';
+      elSubmit.textContent = '提交';
     }
   }
 
@@ -691,7 +691,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    setMsg('✓ 已导出 CSV 表格（可用 Excel / WPS 直接打开）。');
+    setMsg('已导出 CSV。');
   }
 
   document.getElementById('cat-pills').addEventListener('click', (e) => {

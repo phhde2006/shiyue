@@ -3484,6 +3484,67 @@
     .orch-check { width: 14px; height: 14px; }
     .orch-meter-bar { height: 11px; }
   }
+
+  /* 交响播放条。原版曲目栏和四声部舞台沿用原有样式。 */
+  .deck {
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(240px, 1.35fr) auto;
+    align-items:center;
+    gap:18px;
+    margin:-7px -11px 0;
+    padding:14px 18px;
+    border-radius:10px 10px 0 0;
+    font-family:Consolas, SimSun, "Songti SC", serif;
+    color:#fffdf3;
+    background:radial-gradient(ellipse at 0 0,#335753,transparent 53%),
+      repeating-linear-gradient(100deg,#ffffff03 0 1px,transparent 1px 4px),#173735;
+  }
+  .deck-info,.deck .orch-timeline-row { min-width:0 }
+  .deck-tools,.song-line,.song-sub { display:flex;align-items:center;gap:9px }
+  .song-sub { margin-top:6px }
+  .deck .orch-track-title { max-width:none;flex-shrink:1;color:inherit;font-size:clamp(14px,1.35vw,19px) }
+  .deck .orch-bpm-pill { display:none }
+  .deck .orch-ensemble-pill,.deck .orch-default-btn {
+    background:none;border:0;padding:0;color:#b9d5cd;
+    font:600 12px Consolas,SimSun,"Songti SC",serif;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .deck .orch-ensemble-pill { min-width:0;flex-shrink:1 }
+  .deck .orch-default-btn { flex:none }
+  .deck .orch-share-btn,.deck .orch-mode-pill { color:#17433e;background:#e6f5ea;flex:none }
+  .deck .is-dirty,.deck .song-sub button:hover { color:#ffba68 }
+  .deck .orch-timeline-row { gap:10px }
+  .deck-tools button,.deck .orch-play-btn,.deck .orch-icon-btn {
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+    background:#ffffff0d;border:1px solid #b7dbcb54;border-radius:9px;
+    color:#fffdf3;height:40px;font:700 14px Consolas,SimSun,"Songti SC",serif;
+    box-shadow:none;padding:0 16px;
+  }
+  .deck .orch-play-btn { background:#ffba68;color:#2b2418;border:none;min-width:82px }
+  .deck .orch-icon-btn { width:36px;height:36px;padding:0;flex:none;font:20px system-ui;color:#c1ccc5 }
+  .deck .orch-icon-btn.active { color:#a8efcd;background:#559a812e;border-color:#b1dfcb3d }
+  .deck .orch-press-btn { background:#fff4dd;color:#352918;border:0 }
+  .deck .vinyl-dot { width:15px;height:15px;background:radial-gradient(#fff 0 8%,#db6839 10% 30%,#222 32%);box-shadow:none }
+  .deck button:hover { filter:brightness(1.13);transform:translateY(-1px) }
+  .deck .orch-time { color:inherit;font:600 12px Consolas,monospace }
+  .deck .orch-progress { min-width:0;height:20px;padding:7px 0;accent-color:#ffba68 }
+  .deck .orch-progress::-webkit-progress-bar { background:#ffffff38;border-radius:8px }
+  .deck .orch-progress::-webkit-progress-value { background:#ffba68;border-radius:8px }
+  body:not(.raw-mode) .deck .orch-progress { appearance:none;background:none;border:0 }
+  body.raw-mode .deck { background:#fff;color:#111;margin:0;padding:3px }
+  @media (max-width:1000px) {
+    .deck { grid-template-columns:minmax(0,1fr) minmax(200px,1fr) auto;gap:8px;padding:13px }
+    .deck .orch-timeline-row,.deck-tools { gap:6px }
+    .deck-tools button,.deck .orch-play-btn { padding:0 9px;min-width:0;font-size:13px }
+    .deck .orch-time { font-size:10px }
+  }
+  @media (max-height:760px) {
+    .deck { margin:-5px -9px 0;padding-block:10px }
+  }
+  @media (max-width:690px) {
+    .deck { grid-template-columns:minmax(0,1fr) auto }
+    .deck .orch-timeline-row { grid-column:1/-1;grid-row:2 }
+  }
 </style>
 </head>
 <body class="engine-orchestra">
@@ -3528,7 +3589,7 @@
         指南
       </button>
       <button type="button" class="tool-btn comm-btn" id="btn-community" data-open-community title="提建议、填共享建议表或加入 QQ 交流群 1140338577">
-        建议/群
+        交流
       </button>
       <button type="button" class="tool-btn active" id="btn-sound" title="开启或静音声音">
         <span class="dot-ind"></span><span id="sound-text">声音</span>
@@ -3540,23 +3601,45 @@
   <main class="stage-wrap">
     <fieldset class="stage-frame" id="stage-frame">
       <legend id="stage-legend">表单交响 · 326 控件</legend>
-      <div class="raw-banner">纯素颜模式：系统原装 HTML 控件实时驱动</div>
+      <div class="raw-banner">素颜 · 原生表单</div>
 
       <div class="stage-viewport" id="stage-viewport">
         <!-- 场景 0（默认首屏）：表单交响厅 <orchestra> -->
         <section class="scene active" id="scene-orchestra" aria-label="表单交响厅舞台">
           <!-- 顶部指挥栏 -->
           <div class="orch-cmdbar">
-            <div class="orch-cmd-top">
-              <div class="orch-cmd-left">
+            <div class="deck">
+              <div class="deck-info">
+                <div class="song-line">
+                  <span class="orch-track-title" id="orch-track-title">Never Gonna Give You Up</span>
+                  <button type="button" class="orch-share-btn" id="orch-btn-share-track" title="复制本曲直达链接发给朋友（手机打开自动进移动版直播）">分享</button>
+                  <span class="orch-bpm-pill" id="orch-bpm">118 BPM</span>
+                </div>
+                <div class="song-sub">
+                  <span class="orch-mode-pill" id="orch-mode-pill">内置乐谱</span>
+                  <button type="button" class="orch-ensemble-pill" id="orch-ensemble-pill" title="本曲自动识别登台的乐团编制（点击一键复原原曲配器）" data-orch-role="动态登台乐团编制 <button>">80s 复古流行真乐队</button>
+                  <button type="button" class="orch-default-btn" id="orch-btn-default-inst" title="一键恢复当前曲目的默认乐器组合" data-orch-role="一键恢复默认乐器 <button>">↺ 还原</button>
+                  <span class="orch-momentum-pill" id="orch-momentum">待机</span>
+                </div>
+              </div>
+              <div class="orch-timeline-row">
                 <button type="button" class="orch-play-btn" id="orch-btn-play" title="播放或暂停 (快捷键 Space)">▶ 播放</button>
                 <button type="button" class="orch-icon-btn active" id="orch-btn-loop" title="单曲循环开关">↻</button>
-                <button type="button" class="orch-cloud-btn" id="orch-btn-cloud-lib" title="打开视乐云曲库：搜 10,000 首华语/影视动漫/古典钢琴/经典游戏/欧美/吉他/民乐，点击自动配器演奏 (快捷键 /)">云曲库</button>
+                <progress class="orch-progress" id="orch-progress" max="1000" value="0" title="点击或拖动跳转进度" data-orch-role="乐曲时间轴 <progress>"></progress>
+                <span class="orch-time" id="orch-time">00:00 / 03:30</span>
+              </div>
+              <div class="deck-tools">
+                <button type="button" class="orch-cloud-btn" id="orch-btn-cloud-lib" title="搜歌（/）">搜歌</button>
+                <button type="button" class="orch-press-btn" id="orch-btn-press-vinyl" title="压制当前编排，最长 10 分钟" data-orch-role="离线压制实体黑胶母盘 <button>"><span class="vinyl-dot"></span>压制黑胶</button>
+              </div>
+            </div>
+            <div class="orch-cmd-top">
+              <div class="orch-cmd-left">
                 <label class="orch-upload-label" title="仅支持上传标准 .mid / .midi 多轨乐谱（也可直接拖进窗口）">
                   <span>传 MIDI</span>
                   <input type="file" id="orch-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" data-orch-role="MIDI 乐谱上传入口 <input type=file>">
                 </label>
-                <button type="button" class="orch-find-btn" id="orch-btn-find-midi" title="打开免费 MIDI 搜谱导航（直达 BitMidi / MidiShow / FreeMidi 或音频转 MIDI）">外站找谱</button>
+                <button type="button" class="orch-find-btn" id="orch-btn-find-midi" title="打开免费 MIDI 搜谱导航（直达 BitMidi / MidiShow / FreeMidi 或音频转 MIDI）">找谱</button>
                 <div class="orch-score-group" id="orch-score-group" aria-label="内置示范曲选择">
                   <button type="button" class="orch-score-btn active" data-score="never_gonna" title="Never Gonna Give You Up (118 BPM)">Never Gonna</button>
                   <button type="button" class="orch-score-btn" data-score="cancel_57" title="第57次取消发送 (B 大调 · 85 BPM · 音乐厅大三角钢琴独奏)">第57次</button>
@@ -3564,7 +3647,6 @@
                   <button type="button" class="orch-score-btn" data-score="neon_jazz">爵士</button>
                   <button type="button" class="orch-score-btn" data-score="origami_finale">折纸</button>
                 </div>
-                <button type="button" class="orch-press-btn" id="orch-btn-press-vinyl" title="将当前整首曲目与实时乐器配置离线压制成实体密纹 LP 黑胶母盘（最长支持 10 分钟），进入黑胶工坊搓盘/划痕/导出 WAV" data-orch-role="离线压制实体黑胶母盘 <button>"><span class="vinyl-dot"></span>压制黑胶</button>
               </div>
 
               <div class="orch-mix-box" id="orch-mix-box" title="在真乐器与 8-bit 机械（或原曲与重演）间自由滑移 · 快捷键 M">
@@ -3575,17 +3657,6 @@
               </div>
             </div>
 
-            <div class="orch-timeline-row">
-              <span class="orch-mode-pill" id="orch-mode-pill">内置乐谱</span>
-              <span class="orch-track-title" id="orch-track-title">Never Gonna Give You Up</span>
-              <button type="button" class="orch-share-btn" id="orch-btn-share-track" title="复制本曲直达链接发给朋友（手机打开自动进移动版直播）">分享此曲</button>
-              <button type="button" class="orch-ensemble-pill" id="orch-ensemble-pill" title="本曲自动识别登台的乐团编制（点击一键复原原曲配器）" data-orch-role="动态登台乐团编制 <button>">80s 复古流行真乐队</button>
-              <button type="button" class="orch-default-btn" id="orch-btn-default-inst" title="一键恢复当前曲目的默认乐器组合" data-orch-role="一键恢复默认乐器 <button>">↺ 一键默认</button>
-              <progress class="orch-progress" id="orch-progress" max="1000" value="0" title="点击或拖动跳转进度" data-orch-role="乐曲时间轴 <progress>"></progress>
-              <span class="orch-time" id="orch-time">00:00 / 03:30</span>
-              <span class="orch-bpm-pill" id="orch-bpm">118 BPM</span>
-              <span class="orch-momentum-pill" id="orch-momentum">待机</span>
-            </div>
           </div>
 
           <!-- 下部主体：左侧精简声部闸门 + 右侧四象限合奏台 -->
@@ -3670,7 +3741,7 @@
                   <span class="orch-narr-title"><span class="orch-narr-dot" id="orch-narr-dot"></span>实况</span>
                   <span class="orch-narr-tag" id="orch-narr-tag">就绪</span>
                 </div>
-                <div class="orch-narr-text" id="orch-narr-text">点击播放、拖入 .mid 乐谱，或点「找 MIDI」免费搜歌即刻合奏。</div>
+                <div class="orch-narr-text" id="orch-narr-text">点击播放，或拖入 MIDI。</div>
                 <div class="orch-narr-meta">
                   <span>声部 <strong id="orch-meta-stems">4/4</strong></span>
                   <span>能量 <strong id="orch-meta-energy">0%</strong></span>
@@ -3738,8 +3809,8 @@
           <div class="vinyl-press-overlay" id="vinyl-press-overlay" aria-live="polite">
             <div class="vinyl-press-card">
               <div class="vinyl-press-disc"></div>
-              <div class="vinyl-press-title" id="vinyl-press-title">正在离线压制整曲密纹 LP 黑胶母盘…</div>
-              <div class="vinyl-press-sub" id="vinyl-press-sub">正在合成 18 套真实乐器多点采样与音乐厅混响</div>
+              <div class="vinyl-press-title" id="vinyl-press-title">正在压制黑胶…</div>
+              <div class="vinyl-press-sub" id="vinyl-press-sub">正在混音…</div>
             </div>
           </div>
         </section>
@@ -3794,8 +3865,8 @@
         </div>
       </div>
       <div class="insp-code-label">指针下方的真实原生 HTML 节点：</div>
-      <div class="insp-code" id="insp-code">将鼠标移至舞台任意原生控件上，此处将实时直播它的真实 HTML 标签、动态属性与所属乐团声部…</div>
-      <div class="insp-note">提示：随时按 <strong>X</strong> 切换纯素颜裸奔态，右键任意控件“检查元素”即可亲眼验证 0 Canvas。</div>
+      <div class="insp-code" id="insp-code">悬停控件，查看标签和实时数值。</div>
+      <div class="insp-note">按 X 查看原生控件。</div>
     </aside>
   </main>
 
@@ -3834,46 +3905,46 @@
           <img src="./assets/shiyue-icon-192.png" alt="视乐黑胶图标">
         </div>
         <div>
-          <div class="guide-title" id="guide-modal-title">视乐 · 玩法与使用指南</div>
-          <div class="guide-sub">前 6 舞台严格 0 Canvas 原生控件驱动 · 第 7 舞台联动实体黑胶压盘工坊</div>
+          <div class="guide-title" id="guide-modal-title">视乐指南</div>
+          <div class="guide-sub">交响、独奏与黑胶</div>
         </div>
       </div>
       <button type="button" class="guide-close" id="guide-close" aria-label="关闭使用指南">✕</button>
     </div>
 
     <div class="guide-tabs" role="tablist">
-      <button type="button" class="guide-tab active" data-guide-pane="start">30秒上手</button>
-      <button type="button" class="guide-tab" data-guide-pane="orchestra">表单交响厅</button>
-      <button type="button" class="guide-tab" data-guide-pane="instruments">18 套真乐器</button>
-      <button type="button" class="guide-tab" data-guide-pane="solo">五大独奏舞台</button>
-      <button type="button" class="guide-tab" data-guide-pane="vinyl">黑胶压盘工坊</button>
+      <button type="button" class="guide-tab active" data-guide-pane="start">上手</button>
+      <button type="button" class="guide-tab" data-guide-pane="orchestra">交响</button>
+      <button type="button" class="guide-tab" data-guide-pane="instruments">乐器</button>
+      <button type="button" class="guide-tab" data-guide-pane="solo">独奏</button>
+      <button type="button" class="guide-tab" data-guide-pane="vinyl">黑胶</button>
       <button type="button" class="guide-tab" data-guide-pane="keys">快捷键</button>
     </div>
 
     <div class="guide-body">
-      <!-- 1. 30秒上手 -->
+      <!-- 1. 上手 -->
       <section class="guide-pane active" data-guide-pane="start">
-        <p class="guide-lead">整个网页没有使用任何 &lt;canvas&gt; 或图片，所有会动的波浪、声波、灯阵与频谱都是真正的 <strong>滑块、单选框、复选框、进度条与折叠面板</strong>。按下面 3 步即可玩透：</p>
+        <p class="guide-lead">先选歌，再试着用鼠标和键盘加入演奏。</p>
         <div class="guide-list">
           <div class="guide-step">
             <div class="guide-num">1</div>
             <div class="guide-step-body">
-              <strong>听内置曲目或拖入你自己的歌</strong>
-              <span>点击左上角「▶ 播放」可试听《Never Gonna Give You Up》《第57次取消发送》《卡农》《爵士》《折纸》5 首专属编排示范曲；也可点击「上传 MIDI」或把电脑里的 <strong>.mid / .midi</strong> 拖进窗口，系统会自动识别原曲真实乐器编制并搬上合奏台。没有谱子？点「找 MIDI」直达免费 MIDI 网站搜歌下载！</span>
+              <strong>选一首歌</strong>
+              <span>点「播放」试听，或按 / 搜歌。拖入 .mid 或 .midi 文件可自动配器。</span>
             </div>
           </div>
           <div class="guide-step">
             <div class="guide-num">2</div>
             <div class="guide-step-body">
-              <strong>边听边动：每个区域都能上手互动</strong>
-              <span>合上左侧声部折叠面板可实时静音对应乐器；在右侧四个舞台上直接划动、点按或悬停即可改音色、即兴加花、做 DJ 扫频和频段聚焦；按键盘 <strong>A–K</strong> 可随时锁调弹奏。</span>
+              <strong>加入演奏</strong>
+              <span>点击左侧声部可静音。试试划过和弦方格，或按 A–K 随曲即兴。</span>
             </div>
           </div>
           <div class="guide-step">
             <div class="guide-num">3</div>
             <div class="guide-step-body">
-              <strong>切换五大独奏舞台 + 必试彩蛋模式</strong>
-              <span>点顶部导航可切换 5 个单控件互动艺术装置，每个舞台底部都能自由切换 18 套真实乐器。随时点右上角<strong>「素颜 (X)」</strong>剥掉全部皮肤看纯系统原装控件，或点<strong>「3D (V)」</strong>立起立体沙盘、点<strong>「探针」</strong>实时查源码！</span>
+              <strong>留一张黑胶</strong>
+              <span>点「压制黑胶」把当前编排刻成唱片。落针试听，满意后导出 WAV。</span>
             </div>
           </div>
         </div>
@@ -3881,76 +3952,76 @@
 
       <!-- 2. 表单交响厅 -->
       <section class="guide-pane" data-guide-pane="orchestra">
-        <p class="guide-lead">交响厅把一首曲子拆成 <strong>主旋律、和弦、贝斯、鼓组</strong> 四个声部，分别交由 4 种原生控件演奏，并支持边放边玩：</p>
+        <p class="guide-lead">四个声部都能在播放时调整。</p>
         <div class="guide-grid">
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">左上 · 主旋律示波琴</span>
               <span class="guide-pill">168×&lt;radio&gt;</span>
             </div>
-            <p><strong>按住鼠标横向划动</strong>，直接把单选框摆成你想要的波形形状，系统会做实时 DFT 谐波塑形改变音色；改动后标题栏会出现「复位」按钮。</p>
+            <p>按住横向划动，画出音色。点「复位」恢复默认波形。</p>
           </div>
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">右上 · 和弦与鼓点灯阵</span>
               <span class="guide-pill">72×&lt;checkbox&gt;</span>
             </div>
-            <p>利用复选框的勾选 / 半选 / 未选三态显示和声。<strong>点按或划过上方 5 行</strong>可自动锁调即兴加花，<strong>最底行</strong>是 12 键打击乐鼓垫。</p>
+            <p>划过上面五行即兴演奏。最下面一行是鼓垫。</p>
           </div>
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">左下 · 贝斯律动磁场</span>
               <span class="guide-pill">36×&lt;range&gt;</span>
             </div>
-            <p><strong>按住不放并上下左右拖拽</strong>，即刻化身 DJ 共振滤波台：左右扫频并摆动立体声像，上下调节共振峰值，松手平滑复位。</p>
+            <p>左右拖动扫频，上下调共振，松手复位。</p>
           </div>
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">右下 · 三色频谱峡谷</span>
               <span class="guide-pill">24×&lt;meter&gt;</span>
             </div>
-            <p>纯靠原生 &lt;meter&gt; 阈值呈现绿/黄/红三色。<strong>鼠标悬停在任意一根频柱上</strong>，会实时给该频段叠加 +7dB 听觉聚焦放大。</p>
+            <p>悬停在频柱上，突出该频段（+7 dB）。</p>
           </div>
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">左侧 · 声部开关与节拍</span>
               <span class="guide-pill">&lt;details&gt;</span>
             </div>
-            <p>点击任意声部面板的小三角<strong>折叠合上即物理静音</strong>，展开即复播。未用到的声部会自动标「休止」；改动过任意乐器或开关后，随时点曲名右侧的<strong>「↺ 一键默认」</strong>即可完整还原该曲默认乐器组合。</p>
+            <p>合上声部静音，展开恢复。点「还原」恢复默认配器。</p>
           </div>
           <div class="guide-card">
             <div class="guide-card-head">
-              <span class="guide-card-title">右上 · 交叉推子 (M)</span>
+              <span class="guide-card-title">音色混合 (M)</span>
               <span class="guide-pill">0% ↔ 100%</span>
             </div>
-            <p>在<strong>真实录音室乐团 ↔ 8-bit 机械音色</strong>间丝滑渐变，一键按 <kbd>M</kbd> 即可在真实交响乐团与复古芯片味之间秒切对比。</p>
+            <p>拖动滑杆混合乐器与芯片音色，按 M 快速切换。</p>
           </div>
         </div>
       </section>
 
       <!-- 3. 18 套真乐器 -->
       <section class="guide-pane" data-guide-pane="instruments">
-        <p class="guide-lead">内置 <strong>18 套真实录音室采样乐器</strong>（9 套已打包本地，双击离线秒响；9 套联网按需拉取，断网自动回退同家族本地真乐器）：</p>
+        <p class="guide-lead">9 套本地采样，9 套联网加载。离线时自动改用同类乐器。</p>
         <div class="guide-list">
           <div class="guide-step">
             <div class="guide-num">A</div>
             <div class="guide-step-body">
-              <strong>曲目驱动动态合奏团</strong>
-              <span>上传 MIDI 时会自动读取每一轨的标准乐器编号（GM 0–127）、鼓道（Ch.10）与各声部音域，把曲子真正需要的真实乐器搬上台（例如《第57次取消发送》等纯钢琴曲会自动让鼓组「休止」）。</span>
+              <strong>自动配器</strong>
+              <span>导入 MIDI 后，视乐按乐器编号、鼓道和音域分配声部。没用到的声部显示「休止」。</span>
             </div>
           </div>
           <div class="guide-step">
             <div class="guide-num">B</div>
             <div class="guide-step-body">
-              <strong>自由换装 18 套真实乐器</strong>
-              <span>本地离线 9 套：大三角钢琴、钢弦木吉他、Rhodes 电钢、管弦弦乐群、独奏小提琴、独奏大提琴、指弹电贝斯、录音室架子鼓、爵士真刷鼓。<br>云端扩展 9 套：尼龙古典吉他、清音电吉他、原声贝斯、中音萨克斯、西洋长笛、东方古筝、交响竖琴、水晶钢片琴、交响小号。</span>
+              <strong>可选乐器</strong>
+              <span>本地有钢琴、钢弦吉他、电钢、弦乐、小提琴、大提琴、电贝斯和两套鼓。<br>联网可选尼龙吉他、电吉他、原声贝斯、萨克斯、长笛、古筝、竖琴、钢片琴和小号。</span>
             </div>
           </div>
           <div class="guide-step">
             <div class="guide-num">C</div>
             <div class="guide-step-body">
-              <strong>一键默认复原 &amp; 旧合成对比</strong>
-              <span>每首曲子都会锁定独立的默认乐器组合。随意更换各声部乐器或静音后，随时点击曲名旁的<strong>「↺ 一键默认」</strong>即可完整还原该曲默认阵容与开关状态；下拉框底部还保留了旧版合成器与 1.0 原味声效供即时对照。</span>
+              <strong>还原配器</strong>
+              <span>点曲名下的「还原」，恢复本曲默认乐器和声部开关。</span>
             </div>
           </div>
         </div>
@@ -3958,69 +4029,69 @@
 
       <!-- 4. 五大独奏舞台 -->
       <section class="guide-pane" data-guide-pane="solo">
-        <p class="guide-lead">顶栏右侧 5 个舞台把每种原生控件做到了极限。每个舞台底部都有独立的<strong>乐器选单 + 一键试听</strong>，默认各配不同真乐器且独立记忆：</p>
+        <p class="guide-lead">五个舞台各自记住上次选用的乐器，可在底部切换和试听。</p>
         <div class="guide-grid">
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">滑块磁流</span>
               <span class="guide-pill">默认 · 钢弦木吉他</span>
             </div>
-            <p>176 根原生滑块构成磁流体。移动鼠标扰动磁场，或<strong>直接拖住任意一颗滑块圆头</strong>牵动整片波浪；切换「3D 旋转环面」再开 3D 模式视觉极佳。</p>
+            <p>移动鼠标或拖动任一滑块，带动整片波浪。</p>
           </div>
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">单选示波</span>
               <span class="guide-pill">默认 · 大三角钢琴</span>
             </div>
-            <p>480 颗真互斥单选框组成琴弦与示波器。可拨弦、看重力弹珠反弹，或在「手绘声波板」切回 <strong>1.0 原味声效</strong>，亲耳听你画的形状变成音色。</p>
+            <p>拨动琴弦，或在「手绘声波板」里画出自己的音色。</p>
           </div>
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">复选光影</span>
               <span class="guide-pill">默认 · Rhodes 电钢</span>
             </div>
-            <p>448 颗三态复选框渲染 3D 光照球环、康威生命游戏、浮雕汉字与多米诺水波。按住鼠标直接涂抹播种或搅动汉字涟漪。</p>
+            <p>按住鼠标涂抹方格，触发生命游戏或汉字涟漪。</p>
           </div>
           <div class="guide-card">
             <div class="guide-card-head">
               <span class="guide-card-title">仪表浮雕</span>
               <span class="guide-pill">默认 · 管弦弦乐群</span>
             </div>
-            <p>192 个原生进度仪表组成三色海啸、火山与频谱瀑布。移动或点击隆起红峰，强烈建议搭配右上角 <strong>3D (V)</strong> 观看立体山脉。</p>
+            <p>移动或点击抬高波峰，按 V 切换立体视角。</p>
           </div>
           <div class="guide-card" style="grid-column: 1 / -1;">
             <div class="guide-card-head">
               <span class="guide-card-title">折叠虹膜</span>
               <span class="guide-pill">默认 · 独奏小提琴 / 推荐试真架子鼓</span>
             </div>
-            <p>中央 12 层真嵌套 &lt;details&gt; 递归光圈 + 两侧 16 片折叠翼。试着在底部把乐器切换成<strong>「录音室架子鼓」</strong>再点右下角<strong>「连锁快门」</strong>，或切「多米诺折叠」亲手点一个小三角，会触发 12 层立体声真实套鼓滚奏！</p>
+            <p>点折叠三角触发连锁节奏。换成架子鼓再试「连锁快门」。</p>
           </div>
         </div>
       </section>
 
       <!-- 5. 黑胶压盘工坊 -->
       <section class="guide-pane" data-guide-pane="vinyl">
-        <p class="guide-lead">《视乐》与物理声学实验台《声纹凿刻仪 1924》联机打通——<strong>先在表单交响厅编排演奏，再一键压成实体黑胶把玩与导出！</strong></p>
+        <p class="guide-lead">把当前编排做成一张能搓、能倒放的虚拟唱片。</p>
         <div class="guide-list">
           <div class="guide-step">
             <div class="guide-num">1</div>
             <div class="guide-step-body">
-              <strong>一键离线压制整曲密纹 LP 实体黑胶（最长 10 分钟）</strong>
-              <span>在交响厅选好曲目（或上传自己的 .mid / .midi 乐谱）、自由改配 18 套真实乐器与声部开关后，点击曲目栏旁的<strong>「● 压制黑胶」</strong>，引擎将按整首歌的完整时长自适应计算密纹圈数（如 3 分半曲目自动压成 118 圈 LP，最长支持 10 分钟），离线高速合成真实母带并直接刻进螺旋物理沟槽，盘心纸标也会实时印上你的曲名、时长与乐团阵容。</span>
+              <strong>压制唱片</strong>
+              <span>选好曲目和乐器，点「压制黑胶」。最长支持 10 分钟。</span>
             </div>
           </div>
           <div class="guide-step">
             <div class="guide-num">2</div>
             <div class="guide-step-body">
-              <strong>搓盘、倒放、划痕、烤弯、三代唱头与导出 WAV</strong>
-              <span>在黑胶工坊里可以按住唱片搓盘、断电听转盘惯性滑停、切换 <strong>1924 机械号角 / 1972 动磁唱头 / 1989 激光干涉</strong>、拿刀划出真实爆豆跳针、用酒精灯烤弯抖晃，在 40× 显微镜下肉眼观测声纹沟槽，最后点<strong>「↓ 导出 WAV」</strong>带走成品音频！</span>
+              <strong>落针试听</strong>
+              <span>拖动唱片搓盘，拖动唱臂跳转。试试倒放、切换唱头，或用显微镜看沟槽。点「导出 WAV」保存。</span>
             </div>
           </div>
           <div class="guide-step">
             <div class="guide-num">3</div>
             <div class="guide-step-body">
-              <strong>红宝石直刻工坊 &amp; 随时重压最新编排</strong>
-              <span>随时切回表单交响厅换歌或改配乐器，再点黑胶台顶栏的<strong>「✦ 压入视乐」</strong>即可秒级重压新碟；也可切入黑胶台右侧的「✦ 红宝石直刻工坊」，在空白蜡盘上亲手弹琴、把汉字刻进沟槽或直接手绘声波。</span>
+              <strong>重新录制</strong>
+              <span>修改编排后，点「压入视乐」重新压制。打开「直刻工坊」还能弹琴、刻字或手绘声波。</span>
             </div>
           </div>
         </div>
@@ -4028,23 +4099,23 @@
 
       <!-- 6. 快捷键 -->
       <section class="guide-pane" data-guide-pane="keys">
-        <p class="guide-lead">记住这几个快捷键，演奏和展示效率翻倍：</p>
+        <p class="guide-lead">按 ? 打开指南，按 Esc 关闭。</p>
         <div class="guide-kbd-grid">
-          <div class="guide-kbd-row"><span>切换 7 大舞台（交响 + 5 独奏 + 黑胶压盘）</span><kbd>1</kbd> ~ <kbd>7</kbd></div>
+          <div class="guide-kbd-row"><span>切换舞台</span><kbd>1</kbd> ~ <kbd>7</kbd></div>
           <div class="guide-kbd-row"><span>锁调即兴 / 音阶弹奏 / 8 键套鼓</span><kbd>A</kbd> ~ <kbd>K</kbd></div>
           <div class="guide-kbd-row"><span>交响播放暂停 / 独奏定格</span><kbd>Space</kbd></div>
-          <div class="guide-kbd-row"><span>快切真乐器 ↔ 8-bit 或原曲 ↔ 重演</span><kbd>M</kbd></div>
-          <div class="guide-kbd-row"><span>纯素颜透视（还原系统原装控件）</span><kbd>X</kbd></div>
-          <div class="guide-kbd-row"><span>3D 立体浮雕沙盘模式</span><kbd>V</kbd></div>
-          <div class="guide-kbd-row"><span>打开 / 关闭本使用指南</span><kbd>?</kbd> / <kbd>Esc</kbd></div>
+          <div class="guide-kbd-row"><span>切换音色</span><kbd>M</kbd></div>
+          <div class="guide-kbd-row"><span>素颜 · 查看原生控件</span><kbd>X</kbd></div>
+          <div class="guide-kbd-row"><span>立体视角</span><kbd>V</kbd></div>
+          <div class="guide-kbd-row"><span>打开 / 关闭指南</span><kbd>?</kbd> / <kbd>Esc</kbd></div>
           <div class="guide-kbd-row"><span>拖放任意本地 .mid / .midi 乐谱</span><kbd>拖入窗口</kbd></div>
         </div>
       </section>
     </div>
 
     <div class="guide-foot">
-      <span><button type="button" class="stage-comm-link" style="margin-left:0;" data-open-community>💬 提建议 / 共享建议表 / QQ群 1140338577 →</button></span>
-      <span><a href="./mobile.html" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:12px;">体验手机移动版 →</a>按 Esc 或点击遮罩关闭</span>
+      <span><button type="button" class="stage-comm-link" style="margin-left:0;" data-open-community>提建议 · 加入 QQ 群</button></span>
+      <span><a href="./mobile.html" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:12px;">手机版 →</a>Esc 关闭</span>
     </div>
   </div>
 </div>
@@ -4054,35 +4125,35 @@
   <div class="guide-modal cloud-lib-modal">
     <div class="guide-head">
       <div class="guide-head-left">
-        <span class="guide-title" id="cloud-lib-title">视乐云曲库 · 搜歌即播</span>
-        <span class="guide-sub" id="cloud-lib-sub">正在连接静态分片云曲库…</span>
+        <span class="guide-title" id="cloud-lib-title">云曲库</span>
+        <span class="guide-sub" id="cloud-lib-sub">加载中…</span>
       </div>
       <button type="button" class="guide-close" id="cloud-lib-close" title="关闭 (Esc)">✕</button>
     </div>
     <div class="cloud-lib-body">
       <div class="cloud-search-row">
-        <input type="text" class="cloud-search-input" id="cloud-lib-query" aria-label="搜索云曲库" placeholder="搜歌名 / 歌手 / 作曲家 / 拼音（如 周杰伦、卡农、天空之城、贝多芬、马里奥、中国国歌）…" autocomplete="off">
-        <button type="button" class="cloud-rand-btn" id="cloud-lib-rand" title="从精选高分曲目中随机点一首立即演奏">随机来一首</button>
+        <input type="text" class="cloud-search-input" id="cloud-lib-query" aria-label="搜索云曲库" placeholder="歌名、歌手或拼音" autocomplete="off">
+        <button type="button" class="cloud-rand-btn" id="cloud-lib-rand" title="从精选高分曲目中随机点一首立即演奏">随机</button>
         <button type="button" class="cloud-clear-btn" id="cloud-lib-clear" title="清空关键词">清空</button>
       </div>
       <div class="cloud-filter-bar">
         <div class="cloud-cat-tabs" id="cloud-cat-tabs"></div>
         <div class="cloud-sort-tabs" id="cloud-sort-tabs">
-          <button type="button" class="cloud-pill-btn active" data-sort="quality">编配精选</button>
-          <button type="button" class="cloud-pill-btn" data-sort="notes">音符丰富</button>
-          <button type="button" class="cloud-pill-btn" data-sort="duration">完整长曲</button>
+          <button type="button" class="cloud-pill-btn active" data-sort="quality">精选</button>
+          <button type="button" class="cloud-pill-btn" data-sort="notes">音符最多</button>
+          <button type="button" class="cloud-pill-btn" data-sort="duration">时长最长</button>
         </div>
       </div>
       <div class="cloud-hot-row" id="cloud-hot-row">
-        <span>热门速搜：</span>
+        <span>热搜</span>
       </div>
       <div class="cloud-list-wrap" id="cloud-lib-list">
         <div class="cloud-empty-box">正在按需加载云曲库索引…</div>
       </div>
     </div>
     <div class="guide-foot">
-      <span id="cloud-lib-status" role="status">点击任意曲目即刻拉取 MIDI 并自动匹配 18 套真实乐器开奏</span>
-      <button type="button" class="cloud-foot-link" id="cloud-lib-fallback-ext">没搜到？去免费外站找 MIDI →</button>
+      <span id="cloud-lib-status" role="status">点击曲目播放</span>
+      <button type="button" class="cloud-foot-link" id="cloud-lib-fallback-ext">外站找谱 →</button>
     </div>
   </div>
 </div>
@@ -4092,26 +4163,26 @@
   <div class="guide-modal midi-finder-modal">
     <div class="guide-head">
       <div class="guide-head-left">
-        <span class="guide-title" id="midi-finder-title">免费找 MIDI 乐谱</span>
-        <span class="guide-sub">下载 .mid 后直接拖进视乐窗口即可自动配器演奏</span>
+        <span class="guide-title" id="midi-finder-title">找 MIDI 乐谱</span>
+        <span class="guide-sub">下载后拖入窗口即可演奏</span>
       </div>
       <button type="button" class="guide-close" id="midi-finder-close" title="关闭 (Esc)">✕</button>
     </div>
     <div class="midi-finder-body">
       <div class="midi-finder-alert" id="midi-finder-alert"></div>
       <div class="midi-search-bar">
-        <input type="text" class="midi-search-input" id="midi-finder-query" placeholder="输入歌名或歌手（如 周杰伦、晴天、Canon、千与千寻）…" autocomplete="off">
-        <button type="button" class="midi-search-go" id="midi-finder-go">直达 BitMidi 搜谱 →</button>
+        <input type="text" class="midi-search-input" id="midi-finder-query" placeholder="歌名或歌手" autocomplete="off">
+        <button type="button" class="midi-search-go" id="midi-finder-go">BitMidi 搜谱 →</button>
       </div>
       <div class="midi-hot-row" id="midi-hot-row">
-        <span>热门速搜：</span>
+        <span>热搜</span>
       </div>
       <div class="midi-source-grid" id="midi-source-grid"></div>
       <div class="midi-finder-status" id="midi-finder-status"></div>
     </div>
     <div class="guide-foot">
-      <span>仅支持 .mid / .midi 标准乐谱以保障多轨真实乐器音质</span>
-      <span>按 Esc 或点击遮罩关闭</span>
+      <span>支持 .mid 和 .midi</span>
+      <span>Esc 关闭</span>
     </div>
   </div>
 </div>
@@ -4159,10 +4230,10 @@
       p1: '音量',
       p2: '律动',
       presets: [
-        { id: 'symphony', name: '全员合奏', hint: '拖入 .mid 乐谱自动配器 · 按 <strong>A–K</strong> 锁调即兴' },
-        { id: 'pureform', name: '纯表单重演', hint: '已切至 <strong>100%</strong> 重演 / 8-bit 机械音色 · 按 <strong>M</strong> 切回' },
-        { id: 'rhythm', name: '鼓与贝斯', hint: '已静音旋律与和弦 · 按住左下磁场可做 <strong>DJ 扫频</strong>' },
-        { id: 'acapella', name: '旋律清唱', hint: '仅留旋律与和弦 · 按住划过左上单选框可改波表音色' }
+        { id: 'symphony', name: '合奏', hint: '空格 播放 / 暂停 · / 搜歌 · A–K 即兴' },
+        { id: 'pureform', name: '8-bit', hint: '按 M 切回乐器音色' },
+        { id: 'rhythm', name: '鼓与贝斯', hint: '拖动贝斯扫频' },
+        { id: 'acapella', name: '旋律和弦', hint: '滑动旋律改音色' }
       ]
     },
     range: {
@@ -4173,10 +4244,10 @@
       p1: '场强',
       p2: '阻尼',
       presets: [
-        { id: 'magnet', name: '铁磁波浪', hint: '移动鼠标扰动磁场 · 拖住滑块圆头可牵动整片波浪' },
-        { id: 'torus', name: '3D 环面', hint: '176 根滑块织出旋转环面 · 推荐开启 <strong>3D (V)</strong>' },
-        { id: 'interfere', name: '双缝干涉', hint: '点击或拖动舞台移动第二波源，观察波纹干涉' },
-        { id: 'vortex', name: '引力漩涡', hint: '移动鼠标控制漩涡中心，按 <strong>A–K</strong> 弹奏' }
+        { id: 'magnet', name: '铁磁波浪', hint: '拖动滑块掀起波浪' },
+        { id: 'torus', name: '3D 环面', hint: '按 V 看立体环面' },
+        { id: 'interfere', name: '双缝干涉', hint: '拖动第二波源' },
+        { id: 'vortex', name: '引力漩涡', hint: '移动鼠标控制漩涡' }
       ]
     },
     radio: {
@@ -4187,10 +4258,10 @@
       p1: '张力',
       p2: '阻尼',
       presets: [
-        { id: 'pluck', name: '拨弦示波', hint: '按住划过单选框拨弦 · 按 <strong>A–K</strong> 弹奏' },
-        { id: 'standing', name: '双波共振', hint: '按住任意一列制造泛音波节 · 可随时切换底部乐器' },
-        { id: 'gravity', name: '重力弹珠', hint: '点击上方扔下重力弹珠，触底反弹发声' },
-        { id: 'sculpt', name: '手绘声波', hint: '直接点画波形，切 <strong>1.0 原味</strong> 可听形状变音色' }
+        { id: 'pluck', name: '拨弦示波', hint: '滑动拨弦 · A–K 弹奏' },
+        { id: 'standing', name: '双波共振', hint: '按住一列制造泛音' },
+        { id: 'gravity', name: '重力弹珠', hint: '点击投下弹珠' },
+        { id: 'sculpt', name: '手绘声波', hint: '画波形，切至 1.0 原味试听' }
       ]
     },
     checkbox: {
@@ -4201,10 +4272,10 @@
       p1: '速率',
       p2: '阈值',
       presets: [
-        { id: 'ray3d', name: '3D 光影球', hint: '移动鼠标改变光照方向 · 点击投出涟漪' },
-        { id: 'life', name: '生命演化', hint: '按住鼠标直接涂抹复选框播种新生命' },
-        { id: 'hanzi', name: '汉字浮雕', hint: '划过可把汉字搅成涟漪 · 点右下角切换词组' },
-        { id: 'domino', name: '多米诺波', hint: '点击或拖拽投石激起三态连锁水波' }
+        { id: 'ray3d', name: '3D 光影球', hint: '移动调光 · 点击泛起涟漪' },
+        { id: 'life', name: '生命演化', hint: '拖动方格播种' },
+        { id: 'hanzi', name: '汉字浮雕', hint: '划过汉字 · 右下角换词' },
+        { id: 'domino', name: '多米诺波', hint: '点击或拖动触发连锁波' }
       ]
     },
     meter: {
@@ -4215,10 +4286,10 @@
       p1: '波能',
       p2: '流速',
       presets: [
-        { id: 'tsunami', name: '三色海啸', hint: '点击掀起三色海浪 · 按 <strong>A–K</strong> 叠加音色' },
-        { id: 'volcano', name: '3D 火山', hint: '移动鼠标隆起熔岩红峰 · 推荐开启 <strong>3D (V)</strong>' },
-        { id: 'spectrum', name: '频谱瀑布', hint: '点击或按 <strong>A–K</strong> 打入高能频段' },
-        { id: 'spiral', name: '双星旋臂', hint: '拖动鼠标牵引三色星云旋臂' }
+        { id: 'tsunami', name: '三色海啸', hint: '点击掀起海浪' },
+        { id: 'volcano', name: '3D 火山', hint: '移动抬高波峰 · V 立体视角' },
+        { id: 'spectrum', name: '频谱瀑布', hint: '点击或按 A–K 叠加频段' },
+        { id: 'spiral', name: '双星旋臂', hint: '拖动旋臂' }
       ]
     },
     details: {
@@ -4229,10 +4300,10 @@
       p1: '律动',
       p2: '旋扭',
       presets: [
-        { id: 'inception', name: '递归光圈', hint: '12 层真嵌套折叠光圈 · 试试切<strong>录音室架子鼓</strong>点快门' },
-        { id: 'butterfly', name: '呼吸翼', hint: '16 片折叠翼随节拍起伏 · 按 <strong>A–K</strong> 演奏' },
-        { id: 'domino_det', name: '多米诺折叠', hint: '亲手点击任意一个小三角触发连锁多米诺波' },
-        { id: 'manual', name: '手动拆解', hint: '逐层手点 12 层套娃 · 按 <strong>X</strong> 切换素颜透视' }
+        { id: 'inception', name: '递归光圈', hint: '试试用架子鼓触发快门' },
+        { id: 'butterfly', name: '呼吸翼', hint: '按 A–K 演奏' },
+        { id: 'domino_det', name: '多米诺折叠', hint: '点击三角触发连锁折叠' },
+        { id: 'manual', name: '手动拆解', hint: '逐层展开 · X 素颜' }
       ]
     },
     vinyl: {
@@ -4243,7 +4314,7 @@
       p1: '音量',
       p2: '律动',
       presets: [
-        { id: 'lathe', name: '黑胶母盘工坊', hint: '在《视乐》编排好曲目与乐器后可随时重新压制实体黑胶，并支持搓盘、划痕、烤弯、直刻汉字声纹与导出 WAV' }
+        { id: 'lathe', name: '黑胶母盘工坊', hint: '拖动搓盘 · 导出 WAV' }
       ]
     }
   };
@@ -5017,7 +5088,7 @@
         btnDefaultInst.classList.toggle('is-dirty', customized);
         btnDefaultInst.setAttribute('aria-pressed', customized ? 'false' : 'true');
         btnDefaultInst.title = customized
-          ? `检测到已改配乐器或声部开关，点击一键还原默认组合：\n${defaultComboText}`
+          ? `点此恢复默认组合\n${defaultComboText}`
           : `当前已是本曲默认乐器组合：\n${defaultComboText}`;
       }
       syncMixUI();
@@ -5095,7 +5166,7 @@
           const ens = symphonyAudio.getEnsembleState();
           emitDirectorEvent({
             type: 'custom',
-            text: `《${score.title}》登台！${ens.reason}`,
+            text: `已切换至《${score.title}》。`,
             tag: ens.label,
             tone: 'special',
             force: true
@@ -5119,7 +5190,7 @@
       trackTitle.textContent = `解析 MIDI 中：${file.name}`;
       emitDirectorEvent({
         type: 'custom',
-        text: `正在读取「${file.name}」的轨道与真实乐器编制…`,
+        text: `正在读取 ${file.name}…`,
         tag: '读谱中',
         tone: 'info',
         force: true
@@ -5141,7 +5212,7 @@
         const ens = symphonyAudio.getEnsembleState();
         emitDirectorEvent({
           type: 'custom',
-          text: `《${symphonyAudio.title}》原曲编制已搬上台【${ens.label}】— ${ens.reason}`,
+          text: `已按原曲配器。`,
           tag: ens.label,
           tone: 'special',
           force: true
@@ -5159,7 +5230,7 @@
           const q = err.suggestedQuery || String(file.name || '').replace(/\.[^.]+$/, '');
           window.__openShiyueMidiFinder({
             query: q,
-            alertText: `《视乐》当前仅支持标准 .mid / .midi 乐谱。已帮你填入「${q || '曲名'}」，可点下方免费网站直接搜谱，或点 Spotify Basic Pitch 把音频免费转成 .mid！`
+            alertText: `仅支持 .mid / .midi。可搜「${q || '曲名'}」或转换音频。`
           });
         }
       } finally {
@@ -5184,7 +5255,7 @@
       trackTitle.textContent = `加载云曲目：${displayTitle}`;
       emitDirectorEvent({
         type: 'custom',
-        text: `正在从云曲库拉取《${displayTitle}》并自动匹配 18 套真实乐器…`,
+        text: `正在加载《${displayTitle}》…`,
         tag: '云端读谱',
         tone: 'info',
         force: true
@@ -5210,8 +5281,8 @@
         emitDirectorEvent({
           type: 'custom',
           text: autoPlay
-            ? `云曲库《${displayTitle}》自动配器登台【${ens.label}】— ${ens.reason}`
-            : `好友分享曲目《${displayTitle}》已就绪【${ens.label}】，点击「▶ 播放」立即开奏！`,
+            ? `已自动配器。`
+            : `分享曲目已就绪，点播放。`,
           tag: ens.label,
           tone: 'special',
           force: true
@@ -5476,7 +5547,7 @@
         if (ev.state === 'loading' && !ev.meta.local) {
           emitDirectorEvent({
             type: 'custom',
-            text: `正在从公开开源音色库拉取【${ev.meta.shortName}】真实采样（加载期间由同家族本地真乐器无缝顶上）…`,
+            text: `正在加载${ev.meta.shortName}，暂用本地音色。`,
             tag: '拉取云端乐器',
             tone: 'info',
             force: true
@@ -5484,7 +5555,7 @@
         } else if (ev.state === 'ready' && !ev.meta.local) {
           emitDirectorEvent({
             type: 'custom',
-            text: `云端真实采样【${ev.meta.shortName}】已加载完毕并正式登台！`,
+            text: `${ev.meta.shortName}已就绪。`,
             tag: '真乐器就绪',
             tone: 'special',
             force: true
@@ -5671,7 +5742,7 @@
         quadEls.lead.classList.remove('is-engaged');
         emitDirectorEvent({
           type: 'custom_wave',
-          text: '已用 24 列原生 <radio> 形状完成 DFT 谐波塑形，主旋律音色实时生效！',
+          text: '新波形已生效。',
           tag: '波表塑形',
           tone: 'special'
         });
@@ -5836,7 +5907,7 @@
             setTimeout(() => {
               window.__openShiyueMidiFinder({
                 query: q,
-                alertText: `《视乐》仅支持 .mid / .midi 标准乐谱。已帮你把「${q || '曲名'}」填入搜索框，可直接前往下方免费站搜谱或在线将音频转为 .mid！`
+                alertText: `仅支持 .mid / .midi。可搜「${q || '曲名'}」或转换音频。`
               });
             }, 380);
           }
@@ -5868,7 +5939,7 @@
           const ens = symphonyAudio.getEnsembleState();
           emitDirectorEvent({
             type: 'custom',
-            text: `【${ens.label}】全员登台开演！${ens.reason}`,
+            text: `划过和弦，加入演奏。`,
             tag: ens.label,
             tone: 'special',
             force: true
@@ -5902,8 +5973,8 @@
         emitDirectorEvent({
           type: symphonyAudio.mode === 'audio' ? 'mix_original' : 'mix_hybrid',
           text: symphonyAudio.mode === 'audio'
-            ? '已切回原声主导（0%）：原生表单阵列实时跟拍起舞。'
-            : '已切回真实大三角钢琴交响（0%）：音乐厅实录多点采样与立体声混响回归。',
+            ? '已切回原声。'
+            : '已切回真乐器。',
           tag: symphonyAudio.mode === 'audio' ? '原声监听' : '真钢琴交响',
           tone: 'info',
           force: true
@@ -5933,7 +6004,7 @@
         setStemOpenProgrammatic({ lead: false, chord: false, bass: true, drums: true });
         emitDirectorEvent({
           type: 'preset_rhythm',
-          text: '已合上主旋律与和弦 <details> 闸门：仅留贝斯磁场与鼓组频谱狂飙！',
+          text: '仅播放贝斯和鼓组。',
           tag: '分轨示范',
           tone: 'warn',
           force: true
@@ -5942,7 +6013,7 @@
         setStemOpenProgrammatic({ lead: true, chord: true, bass: false, drums: false });
         emitDirectorEvent({
           type: 'preset_acapella',
-          text: '已合上贝斯与鼓组 <details> 闸门：聆听单选示波琴与复选和弦清唱！',
+          text: '仅播放旋律和和弦。',
           tag: '示波独奏',
           tone: 'info',
           force: true
@@ -5983,7 +6054,7 @@
       });
       emitDirectorEvent({
         type: 'chord_tap',
-        text: '即兴华彩！已按当前乐曲调性自动锁调插入五声琶音加花！',
+        text: '已加入五声琶音。',
         tag: '自动锁调',
         tone: 'special',
         force: true
@@ -6010,7 +6081,7 @@
         wasPlayingBeforeLeave = false;
         emitDirectorEvent({
           type: 'welcome_back',
-          text: '已返回表单交响厅，按 Space 或点击「开始合奏」即可无缝续播！',
+          text: '按空格继续播放。',
           tag: '一键续播',
           tone: 'info',
           force: true
@@ -8004,7 +8075,7 @@
 
     function formatElement(el) {
       if (!el || !el.isConnected) {
-        return '将鼠标移至舞台任意原生控件上，此处将实时直播它的真实 HTML 标签、动态属性与所属乐团声部…';
+        return '悬停控件，查看标签和实时数值。';
       }
       const role = el.dataset && el.dataset.orchRole
         ? `<!-- ${el.dataset.orchRole} -->\n`
@@ -8155,7 +8226,7 @@
       const estMin = Math.floor(estDur / 60);
       const estSec = Math.round(estDur % 60);
       const estDurStr = `${String(estMin).padStart(2, '0')}:${String(estSec).padStart(2, '0')}`;
-      setOverlay(true, `正在将《${title}》整曲（${estDurStr} · ${estTurns} 圈 LP）离线压制成实体黑胶…`, '离线合成真实乐器多点采样、声部编排与音乐厅混响');
+      setOverlay(true, `正在压制《${title}》`, `${estDurStr} · ${estTurns} 圈 LP`);
 
       try {
         const readyPromise = ensureFrameMounted();
@@ -8769,18 +8840,18 @@
         if (curKw && src.copyKeywordOnOpen && navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(curKw).catch(() => {});
           if (midiFinderStatus) {
-            midiFinderStatus.textContent = `✓ 已复制「${curKw}」并打开 ${src.name}，在站内搜索框直接粘贴即可`;
+            midiFinderStatus.textContent = `✓ 已复制「${curKw}」，请在 ${src.name} 粘贴。`;
           }
         } else if (midiFinderStatus) {
           midiFinderStatus.textContent = curKw && src.supportsDirectQuery
-            ? `✓ 已在 ${src.name} 打开「${curKw}」搜索结果，下载 .mid 后拖回本页即可演奏`
-            : `✓ 已打开 ${src.name}，下载 .mid 后直接拖回本页即可演奏`;
+            ? `已在 ${src.name} 搜索「${curKw}」，下载后拖回本页。`
+            : `已打开 ${src.name}，下载后拖回本页。`;
         }
       });
       midiSourceGrid.appendChild(a);
     }
     if (midiFinderGo) {
-      midiFinderGo.textContent = kw ? `搜「${kw.slice(0, 8)}」→` : '直达 BitMidi 搜谱 →';
+      midiFinderGo.textContent = kw ? `搜「${kw.slice(0, 8)}」→` : 'BitMidi 搜谱 →';
     }
   }
 
@@ -8844,7 +8915,7 @@
         window.open(buildMidiUrl('bitmidi', kw), '_blank', 'noopener,noreferrer');
         if (midiFinderStatus) {
           midiFinderStatus.textContent = kw
-            ? `✓ 已在 BitMidi 打开「${kw}」搜索结果，也可点下方 MidiShow 搜华语歌`
+            ? `已在 BitMidi 搜索「${kw}」。`
             : '✓ 已打开 BitMidi 免费曲库';
         }
       }
@@ -8856,7 +8927,7 @@
       window.open(buildMidiUrl('bitmidi', kw), '_blank', 'noopener,noreferrer');
       if (midiFinderStatus) {
         midiFinderStatus.textContent = kw
-          ? `✓ 已在 BitMidi 打开「${kw}」搜索结果，也可点下方 MidiShow 搜华语歌`
+          ? `已在 BitMidi 搜索「${kw}」。`
           : '✓ 已打开 BitMidi 免费曲库';
       }
     });
@@ -8898,7 +8969,7 @@
         setTimeout(() => { feedbackEl.textContent = orig; }, 1600);
       }
       if (cloudStatus) {
-        cloudStatus.textContent = `✓ 已复制《${track.title}》跨端直达链接，发微信给朋友手机打开即奏！`;
+        cloudStatus.textContent = `✓ 已复制《${track.title}》链接。`;
       }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -8920,7 +8991,7 @@
   function renderCloudFilters(categories, hotQueries, totalCatalogTracks, activeCategory) {
     const activeCat = activeCategory || cloudState.category;
     if (cloudSub) {
-      cloudSub.textContent = `共收录 ${totalCatalogTracks} 首高质完整 MIDI（${(categories || []).length} 大分类 · 按需加载）· 支持中英文 / 歌手 / 拼音秒搜`;
+      cloudSub.textContent = `${totalCatalogTracks} 首 · ${categories.length} 个分类`;
     }
     if (cloudCatTabs) {
       if (!cloudState.booted) {
@@ -8929,14 +9000,14 @@
         allBtn.type = 'button';
         allBtn.className = 'cloud-pill-btn' + (activeCat === 'all' ? ' active' : '');
         allBtn.dataset.cat = 'all';
-        allBtn.textContent = `全部 (${totalCatalogTracks})`;
+        allBtn.textContent = `全部`;
         cloudCatTabs.appendChild(allBtn);
         for (const c of (categories || [])) {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'cloud-pill-btn' + (activeCat === c.id ? ' active' : '');
           b.dataset.cat = c.id;
-          b.textContent = `${c.name} (${c.count})`;
+          b.textContent = `${c.name}`;
           cloudCatTabs.appendChild(b);
         }
       } else {
@@ -8948,7 +9019,7 @@
     const hotKey = activeCat + '|' + (hotQueries || []).join(',');
     if (cloudHotRow && cloudState.lastHotKey !== hotKey) {
       cloudState.lastHotKey = hotKey;
-      cloudHotRow.innerHTML = '<span>热门速搜：</span>';
+      cloudHotRow.innerHTML = '<span>热搜</span>';
       for (const h of (hotQueries || [])) {
         const chip = document.createElement('button');
         chip.type = 'button';
@@ -8999,7 +9070,7 @@
     const meta = document.createElement('div');
     meta.className = 'cloud-track-meta';
     const durStr = window.ShiyueCloudCatalog.formatDuration(track.dur);
-    meta.textContent = `${durStr} · ${track.bpm} BPM · ${track.notes} 音符 · ${track.inst}`;
+    meta.textContent = `${durStr} · ${track.bpm} BPM · ${track.notes} 音符`;
 
     main.appendChild(top);
     main.appendChild(meta);
@@ -9011,7 +9082,7 @@
     shareBtn.type = 'button';
     shareBtn.className = 'cloud-row-share';
     shareBtn.textContent = '分享';
-    shareBtn.title = '复制直达链接发给朋友（手机也能直接听）';
+    shareBtn.title = '复制歌曲链接';
     shareBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       copyShareLinkForTrack(track, shareBtn);
@@ -9020,7 +9091,7 @@
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
     playBtn.className = 'cloud-row-play' + (isActive ? ' is-playing' : '');
-    playBtn.textContent = cloudState.busyId === track.id ? '加载中…' : (isActive ? '重播 ♪' : '▶ 演奏');
+    playBtn.textContent = cloudState.busyId === track.id ? '加载中…' : (isActive ? '重播 ♪' : '▶ 播放');
 
     actions.appendChild(shareBtn);
     actions.appendChild(playBtn);
@@ -9031,7 +9102,7 @@
       if (cloudState.busyId) return;
       cloudState.busyId = track.id;
       playBtn.textContent = '加载中…';
-      if (cloudStatus) cloudStatus.textContent = `正在加载《${track.title}》并自动匹配 18 套真实乐器…`;
+      if (cloudStatus) cloudStatus.textContent = `加载《${track.title}》…`;
       const ok = await OrchestraEngine.loadCloudTrack(track, true);
       cloudState.busyId = '';
       if (ok) {

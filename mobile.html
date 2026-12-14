@@ -1968,8 +1968,9 @@
     transform: translateX(-50%) translateY(0);
   }
 </style>
+<link rel="stylesheet" href="./assets/studio.css?v=1">
 </head>
-<body>
+<body data-ui="mobile">
 <div class="app-shell">
   <!-- 顶部栏 -->
   <header class="m-header">
@@ -1978,20 +1979,20 @@
         <img src="./assets/shiyue-icon-192.png" alt="视乐黑胶图标">
       </div>
       <span class="brand-title">视乐</span>
-      <span class="brand-tag">移动版</span>
+      <span class="brand-tag">SHIYUE</span>
     </div>
 
     <div class="hdr-actions">
       <button type="button" class="hdr-btn" id="m-btn-raw">素颜</button>
       <button type="button" class="hdr-btn" id="m-btn-guide">指南</button>
-      <button type="button" class="hdr-btn comm" id="m-btn-community" data-open-community>进群</button>
+      <button type="button" class="hdr-btn comm" id="m-btn-community" data-open-community>交流</button>
       <button type="button" class="hdr-btn" id="m-btn-sound" aria-label="声音开关">
         <span class="hdr-dot"></span><span id="m-sound-txt">声音</span>
       </button>
     </div>
   </header>
 
-  <div class="raw-banner">纯素颜透视：零皮肤修饰 · 系统原装 HTML 表单控件现场演奏</div>
+  <div class="raw-banner">素颜 · 原生表单</div>
 
   <!-- 隐藏文件选择器（仅限标准 MIDI 乐谱） -->
   <input type="file" id="m-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" style="display:none">
@@ -2002,11 +2003,12 @@
     <section class="tab-panel active" id="panel-orchestra" aria-label="表单交响">
       <div class="player-card">
         <div class="player-head">
+          <div class="record" aria-hidden="true"><i></i></div>
           <div class="track-meta">
             <div class="track-title" id="m-track-title">Never Gonna Give You Up</div>
             <div class="track-sub">
               <span class="ens-chip" id="m-ens-chip">80s 复古流行真乐队</span>
-              <span id="m-sec-label">待机就绪</span>
+              <span id="m-sec-label">就绪</span>
               <button type="button" class="m-share-btn" id="m-btn-share-track">分享</button>
             </div>
           </div>
@@ -2022,7 +2024,7 @@
           <button type="button" class="btn-play-main" id="m-btn-play">▶ 播放</button>
           <button type="button" class="btn-icon active" id="m-btn-loop" title="循环播放">↻</button>
           <button type="button" class="btn-icon cloud-lib" id="m-btn-cloud-lib" title="搜索云端 10,000 首全风格曲库立即自动播放">搜歌</button>
-          <button type="button" class="btn-icon" id="m-btn-upload" title="仅支持上传 .mid / .midi 乐谱">↑ MIDI</button>
+          <button type="button" class="btn-icon" id="m-btn-upload" title="仅支持上传 .mid / .midi 乐谱">MIDI</button>
           <button type="button" class="btn-press-vinyl" id="m-btn-press">
             <span class="v-dot"></span>压黑胶
           </button>
@@ -2032,19 +2034,19 @@
       <!-- 好友直链点歌提醒条（打开 ?track=xxx 时显现，点一下立即出声） -->
       <div class="m-shared-banner" id="m-shared-banner" role="button" tabindex="0">
         <span id="m-shared-banner-txt">好友分享曲目已就绪</span>
-        <span class="m-shared-banner-go">▶ 立即演奏</span>
+        <span class="m-shared-banner-go">▶ 播放</span>
       </div>
 
       <!-- 云曲库速达 + 5 首内置曲速切 -->
       <div class="score-strip" id="m-score-strip">
         <button type="button" class="score-chip cloud-chip" id="m-chip-cloud">云曲库 · 1万首</button>
-        <button type="button" class="score-chip rand-chip" id="m-chip-rand">随机一首</button>
-        <button type="button" class="score-chip active" data-score="never_gonna">Never Gonna</button>
-        <button type="button" class="score-chip" data-score="cancel_57">第57次取消发送</button>
-        <button type="button" class="score-chip" data-score="canon">表单卡农</button>
-        <button type="button" class="score-chip" data-score="neon_jazz">芯片爵士</button>
-        <button type="button" class="score-chip" data-score="origami_finale">星际折纸</button>
-        <button type="button" class="score-chip" id="m-btn-find-midi">外站找谱</button>
+        <button type="button" class="score-chip rand-chip" id="m-chip-rand">随机</button>
+        <button type="button" class="score-chip active" data-score="never_gonna">Never</button>
+        <button type="button" class="score-chip" data-score="cancel_57">第57次</button>
+        <button type="button" class="score-chip" data-score="canon">卡农</button>
+        <button type="button" class="score-chip" data-score="neon_jazz">爵士</button>
+        <button type="button" class="score-chip" data-score="origami_finale">折纸</button>
+        <button type="button" class="score-chip" id="m-btn-find-midi">找谱</button>
       </div>
 
       <!-- 原生表单活体交响大舞台（严格 0 Canvas） -->
@@ -2058,7 +2060,7 @@
             <button type="button" class="view-pill" data-view="drums">频谱</button>
           </div>
           <button type="button" class="stage-reset-btn" id="m-btn-reset-wave">复位波表</button>
-          <span class="stage-hint" id="m-stage-hint">102 活体控件</span>
+          <span class="stage-hint" id="m-stage-hint">点按放大</span>
         </div>
 
         <div class="stage-body">
@@ -2087,25 +2089,25 @@
           <!-- 视图 1: 旋律单选波表手绘 -->
           <div class="orch-view" id="ov-lead">
             <div class="big-touch-pad big-radio-grid" id="big-radio-grid"></div>
-            <span class="pad-badge" id="lead-pad-badge">手指横滑重塑泛音波表</span>
+            <span class="pad-badge" id="lead-pad-badge">横滑改变音色</span>
           </div>
 
           <!-- 视图 2: 和弦与鼓垫复选矩阵 -->
           <div class="orch-view" id="ov-chord">
             <div class="big-touch-pad big-check-grid" id="big-check-grid"></div>
-            <span class="pad-badge">上 5 行锁调加花 · 底行 8 键鼓垫</span>
+            <span class="pad-badge">上方弹奏 · 底行打鼓</span>
           </div>
 
           <!-- 视图 3: 贝斯 DJ 共振扫频滑块 -->
           <div class="orch-view" id="ov-bass">
             <div class="big-touch-pad big-range-grid" id="big-range-grid"></div>
-            <span class="pad-badge" id="bass-pad-badge">按住拖拽：左右扫频 · 上下共振</span>
+            <span class="pad-badge" id="bass-pad-badge">左右扫频 · 上下共振</span>
           </div>
 
           <!-- 视图 4: 16 段频谱聚焦 -->
           <div class="orch-view" id="ov-drums">
             <div class="big-touch-pad big-meter-grid" id="big-meter-grid"></div>
-            <span class="pad-badge" id="drums-pad-badge">按住频柱：该频段 +7dB 聚焦</span>
+            <span class="pad-badge" id="drums-pad-badge">按住频柱增强 7 dB</span>
           </div>
         </div>
       </div>
@@ -2132,14 +2134,14 @@
             <div class="m-card-title" id="mx-ens-label">80s 复古流行真乐队</div>
             <div class="m-card-sub" id="mx-ens-reason">每首曲目独立锁定默认编制，改动后可随时一键还原</div>
           </div>
-          <button type="button" class="btn-restore" id="m-btn-default-inst">↺ 一键默认</button>
+          <button type="button" class="btn-restore" id="m-btn-default-inst">↺ 还原</button>
         </div>
 
         <div class="preset-grid">
-          <button type="button" class="preset-btn" data-arr="full">全员合奏</button>
-          <button type="button" class="preset-btn" data-arr="forms">纯表单重演</button>
+          <button type="button" class="preset-btn" data-arr="full">合奏</button>
+          <button type="button" class="preset-btn" data-arr="forms">8-bit</button>
           <button type="button" class="preset-btn" data-arr="rhythm">鼓与贝斯</button>
-          <button type="button" class="preset-btn" data-arr="solo">旋律清唱</button>
+          <button type="button" class="preset-btn" data-arr="solo">旋律</button>
         </div>
       </div>
 
@@ -2203,8 +2205,8 @@
       <!-- 交叉推子、音量与上传 -->
       <div class="m-card">
         <div class="m-card-hd">
-          <span class="m-card-title" id="m-mix-label">真实乐团 ↔ 8-bit 机械</span>
-          <button type="button" class="btn-restore" id="m-btn-mix-flip">快切 0↔100%</button>
+          <span class="m-card-title" id="m-mix-label">乐器 ↔ 8-bit</span>
+          <button type="button" class="btn-restore" id="m-btn-mix-flip">切换</button>
         </div>
         <div class="slider-row">
           <span class="slider-label">交叉推子</span>
@@ -2263,8 +2265,8 @@
       <div class="vinyl-frame-wrap" id="m-vinyl-wrap">
         <div class="vinyl-overlay" id="m-vinyl-overlay">
           <div class="vinyl-spinner"></div>
-          <div style="font-size:14px;font-weight:700;" id="m-vinyl-ov-title">正在启动密纹 LP 物理黑胶工坊…</div>
-          <div style="font-size:12px;color:#C9BA9E;" id="m-vinyl-ov-sub">正在铸造螺旋沟槽与三代唱头声学模型</div>
+          <div style="font-size:14px;font-weight:700;" id="m-vinyl-ov-title">正在启动黑胶工坊…</div>
+          <div style="font-size:12px;color:#C9BA9E;" id="m-vinyl-ov-sub">正在加载唱片和唱头</div>
         </div>
       </div>
     </section>
@@ -2295,27 +2297,27 @@
 <div class="sheet-backdrop" id="m-guide-sheet" role="dialog" aria-modal="true" aria-labelledby="m-guide-title">
   <div class="sheet-panel">
     <div class="sheet-hd">
-      <span class="sheet-title" id="m-guide-title">视乐移动版 · 快速上手</span>
+      <span class="sheet-title" id="m-guide-title">视乐指南</span>
       <button type="button" class="sheet-close" id="m-guide-close" aria-label="关闭指南">✕</button>
     </div>
     <div class="guide-item">
-      <h4>1. 零 Canvas 原生表单交响</h4>
-      <p>你看到的跳动圆点、光影灯阵、滑块波浪与三色频谱全都是浏览器原生 HTML 表单控件！点右上角 <strong>「素颜」</strong> 可瞬间剥离皮肤裸露系统原装控件。</p>
+      <h4>播放与搜歌</h4>
+      <p>点「播放」听内置曲目，或点「搜歌」找歌。点 MIDI 可导入 .mid 或 .midi 文件。</p>
     </div>
     <div class="guide-item">
-      <h4>2. 交响厅手指互动</h4>
-      <p>在「交响」舞台切换 <strong>旋律 / 和弦 / 贝斯 / 频谱</strong>，直接用手指横滑重塑波表、锁调即兴加花、DJ 共振扫频或按住频柱 +7dB 聚焦；底部 8 键怎么弹都不跑调。</p>
+      <h4>跟着演奏</h4>
+      <p>点方格放大声部。滑动旋律改音色，点和弦加花，拖贝斯扫频，按频柱突出该频段。</p>
     </div>
     <div class="guide-item">
-      <h4>3. 18 套真实乐器 &amp; 上传 MIDI 乐谱</h4>
-      <p>内置 5 首精选曲目（含《Never Gonna Give You Up》《第57次取消发送》等）。切到「乐团」可把 4 声部任意换成 18 套真实乐器，改动后点 <strong>「↺ 一键默认」</strong> 秒还原；导入曲目仅支持 <strong>.mid / .midi</strong>，点 <strong>「找谱」</strong> 可直达免费 MIDI 网站搜歌下载。</p>
+      <h4>换乐器</h4>
+      <p>在「乐团」里切换乐器，收起声部即可静音。点「还原」恢复默认配器。</p>
     </div>
     <div class="guide-item">
-      <h4>4. 独奏乐器 &amp; 物理黑胶压盘</h4>
-      <p>「独奏」收录 5 套独立原生控件触屏乐器；点 <strong>「● 压黑胶」</strong> 可把整首完整曲目（最长支持 10 分钟自适应密纹 LP）离线压成实体黑胶，在「黑胶」页用手指搓盘、拖唱臂跳转任意乐段、划伤、烤弯并导出完整 WAV。</p>
+      <h4>独奏与黑胶</h4>
+      <p>「独奏」有五种触屏乐器。点「压黑胶」可压制最长 10 分钟的曲目，搓盘试听后导出 WAV。</p>
     </div>
-    <button type="button" class="guide-comm-btn" id="m-guide-open-comm" data-open-community>💬 提建议 / 共享建议表 / QQ 交流群 1140338577</button>
-    <a class="switch-desktop-link" href="./index.html?view=desktop" id="m-switch-desktop">切换到桌面完整版</a>
+    <button type="button" class="guide-comm-btn" id="m-guide-open-comm" data-open-community>提建议 · 加入 QQ 群</button>
+    <a class="switch-desktop-link" href="./index.html?view=desktop" id="m-switch-desktop">桌面版</a>
   </div>
 </div>
 
@@ -2323,21 +2325,21 @@
 <div class="sheet-backdrop" id="m-cloud-sheet" role="dialog" aria-modal="true" aria-labelledby="m-cloud-title">
   <div class="sheet-panel cloud-sheet-panel">
     <div class="sheet-hd">
-      <span class="sheet-title" id="m-cloud-title">视乐云曲库 · 搜歌即播</span>
+      <span class="sheet-title" id="m-cloud-title">云曲库</span>
       <button type="button" class="sheet-close" id="m-cloud-close" aria-label="关闭云曲库">✕</button>
     </div>
-    <div class="m-cloud-sub" id="m-cloud-sub">正在连接静态分片云曲库…</div>
+    <div class="m-cloud-sub" id="m-cloud-sub">加载中…</div>
     <div class="m-cloud-search-row">
-      <input type="search" class="m-cloud-input" id="m-cloud-query" aria-label="搜索云曲库" placeholder="搜歌名/歌手/作曲家/拼音（周杰伦、卡农、宫崎骏、马里奥）" autocomplete="off">
+      <input type="search" class="m-cloud-input" id="m-cloud-query" aria-label="搜索云曲库" placeholder="歌名、歌手或拼音" autocomplete="off">
       <button type="button" class="m-cloud-rand" id="m-cloud-rand">随机</button>
     </div>
     <div class="m-cloud-strip" id="m-cloud-cats"></div>
     <div class="m-cloud-strip" id="m-cloud-hots"></div>
     <div class="m-cloud-list" id="m-cloud-list">
-      <div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">正在按需加载云曲库索引…</div>
+      <div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">正在加载曲库…</div>
     </div>
     <div class="m-cloud-foot">
-      <span id="m-cloud-status" role="status">点任意歌曲即自动匹配 18 套真乐器开奏</span>
+      <span id="m-cloud-status" role="status">点歌即播</span>
       <button type="button" class="m-cloud-ext-btn" id="m-cloud-ext">外站找谱 →</button>
     </div>
   </div>
@@ -2347,12 +2349,12 @@
 <div class="sheet-backdrop" id="m-midi-sheet" role="dialog" aria-modal="true" aria-labelledby="m-midi-title">
   <div class="sheet-panel">
     <div class="sheet-hd">
-      <span class="sheet-title" id="m-midi-title">免费找 MIDI 乐谱</span>
+      <span class="sheet-title" id="m-midi-title">找 MIDI 乐谱</span>
       <button type="button" class="sheet-close" id="m-midi-close" aria-label="关闭找谱">✕</button>
     </div>
     <div class="m-midi-alert" id="m-midi-alert"></div>
     <div class="m-midi-search">
-      <input type="text" class="m-midi-input" id="m-midi-query" placeholder="输入歌名或歌手（如 周杰伦、晴天、Canon）…" autocomplete="off">
+      <input type="text" class="m-midi-input" id="m-midi-query" placeholder="歌名或歌手" autocomplete="off">
       <button type="button" class="m-midi-go" id="m-midi-go">搜谱 →</button>
     </div>
     <div class="m-midi-hots" id="m-midi-hots"><span>热搜：</span></div>
@@ -2454,7 +2456,7 @@
     appState.rawMode = !appState.rawMode;
     document.body.classList.toggle('raw-mode', appState.rawMode);
     btnRaw.classList.toggle('raw-on', appState.rawMode);
-    showToast(appState.rawMode ? '纯素颜透视已开启：系统原装控件驱动' : '已恢复视觉皮肤');
+    showToast(appState.rawMode ? '已显示原生控件' : '已恢复样式');
   });
 
   btnGuide.addEventListener('click', () => guideSheet.classList.add('open'));
@@ -2614,23 +2616,42 @@
   const btnResetWave = document.getElementById('m-btn-reset-wave');
   const stageHint = document.getElementById('m-stage-hint');
   const VIEW_HINTS = {
-    overview: '102 活体控件',
-    lead: '84×<radio>',
-    chord: '48×<checkbox>',
-    bass: '20×<range>',
-    drums: '16×<meter>'
+    overview: '点按放大',
+    lead: '画波形',
+    chord: '点按演奏',
+    bass: '拖动扫频',
+    drums: '按住聚焦'
   };
 
-  document.getElementById('m-view-tabs').addEventListener('click', (e) => {
-    const btn = e.target.closest('.view-pill');
-    if (!btn) return;
-    const v = btn.dataset.view;
+  function selectOrchestraView(v) {
     appState.orchView = v;
     document.querySelectorAll('#m-view-tabs .view-pill').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
     document.querySelectorAll('.orch-view').forEach((el) => el.classList.toggle('active', el.id === `ov-${v}`));
     stageHint.textContent = VIEW_HINTS[v] || '';
     btnResetWave.classList.toggle('show', v === 'lead' && hasCustomWave);
+  }
+
+  const viewTabs = document.getElementById('m-view-tabs');
+  viewTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.view-pill');
+    if (btn) selectOrchestraView(btn.dataset.view);
   });
+  // 全览仅展示实时信号。用独立按钮进入触控演奏，不改变控件值。
+  for (const tab of viewTabs.querySelectorAll('[data-view]')) {
+    const view = tab.dataset.view;
+    if (view === 'overview') continue;
+    const panel = document.getElementById('mq-' + view);
+    const expand = document.createElement('button');
+    expand.type = 'button';
+    expand.className = 'quad-expand';
+    expand.setAttribute('aria-label', '放大' + tab.textContent);
+    expand.setAttribute('aria-controls', 'ov-' + view);
+    expand.addEventListener('click', () => {
+      selectOrchestraView(view);
+      tab.focus({ preventScroll: true });
+    });
+    panel.appendChild(expand);
+  }
 
   // 旋律波表手指手绘
   let drawingWave = false;
@@ -2671,7 +2692,7 @@
     customWave24.fill(0);
     audio.resetCustomRadioWave();
     btnResetWave.classList.remove('show');
-    document.getElementById('lead-pad-badge').textContent = '手指横滑重塑泛音波表';
+    document.getElementById('lead-pad-badge').textContent = '横滑改变音色';
     showToast('已复位默认波表');
   });
 
@@ -2729,7 +2750,7 @@
     if (!djActive) return;
     djActive = false;
     audio.setDjFilter(false, 0.5, 0.5);
-    document.getElementById('bass-pad-badge').textContent = '按住拖拽：左右扫频 · 上下共振';
+    document.getElementById('bass-pad-badge').textContent = '左右扫频 · 上下共振';
   };
   bigRangeGrid.addEventListener('pointerup', endDj);
   bigRangeGrid.addEventListener('pointercancel', endDj);
@@ -2761,7 +2782,7 @@
     focusColIdx = null;
     bigMeterCols.forEach((c) => c.classList.remove('focused'));
     audio.setFocusBand(null);
-    document.getElementById('drums-pad-badge').textContent = '按住频柱：该频段 +7dB 聚焦';
+    document.getElementById('drums-pad-badge').textContent = '按住频柱增强 7 dB';
   };
   bigMeterGrid.addEventListener('pointerup', endFocusMeter);
   bigMeterGrid.addEventListener('pointercancel', endFocusMeter);
@@ -2899,7 +2920,7 @@
     ensChipEl.textContent = ens.label || '视乐真乐团';
     ensChipEl.classList.toggle('is-custom', isCustom);
     mxEnsLabel.textContent = ens.label || '视乐真乐团';
-    mxEnsReason.textContent = ens.reason || '已自动匹配当前曲目乐器编制';
+    mxEnsReason.textContent = audio.title;
     btnDefaultInst.classList.toggle('is-dirty', isCustom);
 
     for (const s of STEMS) {
@@ -2908,7 +2929,7 @@
       const sel = stemSelects[s];
       if (sel && sel.value !== st.instrument) sel.value = st.instrument;
       if (syncGates) setGateProgrammatic(s, !st.muted);
-      stemNameEls[s].textContent = `${STEM_ROLE_CN[s]} · ${st.shortName}`;
+      stemNameEls[s].textContent = STEM_ROLE_CN[s];
       mqNameEls[s].textContent = st.shortName;
       mqEls[s].classList.toggle('muted', Boolean(st.muted));
 
@@ -2918,11 +2939,11 @@
         badge.textContent = st.active ? '已静音' : '休止';
         badge.classList.add(st.active ? 'muted' : 'resting');
       } else {
-        badge.textContent = '演奏中';
+        badge.textContent = '开启';
       }
     }
 
-    mixLabelEl.textContent = audio.mode === 'audio' ? '原曲 ↔ 纯表单重演' : '真实乐团 ↔ 8-bit 机械';
+    mixLabelEl.textContent = audio.mode === 'audio' ? '原曲 ↔ 8-bit' : '乐器 ↔ 8-bit';
     const pct = Math.round((audio.mixRatio || 0) * 100);
     mixSlider.value = String(pct);
     mixValEl.textContent = `${pct}%`;
@@ -3065,7 +3086,7 @@
         const q = err.suggestedQuery || String(file.name || '').replace(/\.[^.]+$/, '');
         openMidiSheet({
           query: q,
-          alertText: `仅支持 .mid / .midi 乐谱。已帮你填入「${q || '曲名'}」，可点下方免费网站搜谱，或点 Spotify Basic Pitch 把音频免费转成 .mid！`
+          alertText: `仅支持 .mid / .midi。可搜「${q || '曲名'}」或转换音频。`
         });
       } else {
         showToast('解析失败：' + (err && err.message ? err.message : '仅支持 .mid / .midi 格式'));
@@ -3244,7 +3265,7 @@
   function renderMobileCloudFilters(categories, hotQueries, totalCatalogTracks, activeCategory) {
     const activeCat = activeCategory || mCloudState.category;
     if (mCloudSub) {
-      mCloudSub.textContent = `共 ${totalCatalogTracks} 首精选（${(categories || []).length} 大分类 · 按需省流）· 中英文/拼音秒搜`;
+      mCloudSub.textContent = `${totalCatalogTracks} 首 · ${categories.length} 个分类`;
     }
     if (mChipCloud) {
       mChipCloud.textContent = `云曲库 (${totalCatalogTracks})`;
@@ -3256,14 +3277,14 @@
         allP.type = 'button';
         allP.className = 'm-cloud-pill' + (activeCat === 'all' ? ' active' : '');
         allP.dataset.cat = 'all';
-        allP.textContent = `全部 ${totalCatalogTracks}`;
+        allP.textContent = `全部`;
         mCloudCats.appendChild(allP);
         for (const c of (categories || [])) {
           const p = document.createElement('button');
           p.type = 'button';
           p.className = 'm-cloud-pill' + (activeCat === c.id ? ' active' : '');
           p.dataset.cat = c.id;
-          p.textContent = `${c.name} ${c.count}`;
+          p.textContent = `${c.name}`;
           mCloudCats.appendChild(p);
         }
       } else {
@@ -3330,7 +3351,7 @@
     const pl = document.createElement('button');
     pl.type = 'button';
     pl.className = 'm-cloud-play' + (isActive ? ' is-playing' : '');
-    pl.textContent = mCloudState.busyId === track.id ? '载入…' : (isActive ? '重播' : '▶ 播');
+    pl.textContent = mCloudState.busyId === track.id ? '载入…' : (isActive ? '重播' : '▶ 播放');
     acts.appendChild(sh);
     acts.appendChild(pl);
 
@@ -3346,7 +3367,7 @@
       if (ok) {
         mCloudSheet.classList.remove('open');
       } else {
-        pl.textContent = '▶ 播';
+        pl.textContent = '▶ 播放';
       }
     });
     return row;
@@ -3463,7 +3484,7 @@
   btnDefaultInst.addEventListener('click', () => {
     audio.resetToTrackEnsemble();
     syncEnsembleUI(true);
-    showToast('已一键还原默认乐器组合');
+    showToast('已恢复默认配器');
   });
 
   document.querySelectorAll('[data-arr]').forEach((btn) => {
@@ -3740,8 +3761,8 @@
   function ensureVinylMounted() {
     if (!appState.vinylFrame) {
       if (!appState.pressingVinyl) {
-        vinylOvTitle.textContent = '正在唤醒密纹 LP 物理黑胶工坊…';
-        vinylOvSub.textContent = '首次载入需约 1~2 秒铸造实体声纹沟槽';
+        vinylOvTitle.textContent = '正在启动黑胶工坊…';
+        vinylOvSub.textContent = '首次加载约 1–2 秒';
         vinylOverlay.classList.add('show');
       }
       const f = document.createElement('iframe');
@@ -3861,7 +3882,7 @@
       progressEl.value = Math.round((frame.progress || 0) * 1000);
     }
     timeEl.textContent = `${fmtTime(frame.currentTime)} / ${fmtTime(frame.duration)}`;
-    secLabelEl.textContent = frame.playing ? (frame.sectionLabel || '演奏中') : '待机就绪';
+    secLabelEl.textContent = frame.playing ? (frame.sectionLabel || '演奏中') : '就绪';
 
     // 同步乐团页 4 声部实时电平条
     if (appState.tab === 'mixer') {
@@ -3892,7 +3913,7 @@
         for (let i = 0; i < 24; i++) {
           const chVal = frame.playing
             ? (chroma12[i % 12] || 0)
-            : (Math.sin(t * 1.9 + i * 0.5) * 0.5 + 0.5) * 0.55;
+            : (Math.sin(t * 1.9 + i * 0.5) * 0.5 + 0.5) * 0.85;
           const el = ovChecks[i];
           if (chVal > 0.52) { el.checked = true; el.indeterminate = false; }
           else if (chVal > 0.26) { el.checked = false; el.indeterminate = true; }
@@ -3911,7 +3932,7 @@
         for (let i = 0; i < 12; i++) {
           const sv = frame.playing
             ? Math.max(spec24[i * 2] || 0, spec24[i * 2 + 1] || 0)
-            : (0.18 + 0.24 * Math.abs(Math.sin(t * 2.1 + i * 0.45)));
+            : (0.12 + 0.42 * Math.abs(Math.sin(t * 2.1 + i * 0.45)) + 0.26 * Math.abs(Math.sin(t + i * 1.6)));
           ovMeters[i].value = Math.round(Math.max(4, Math.min(100, sv * 100)));
         }
       } else if (appState.orchView === 'lead' && !drawingWave) {

@@ -1266,8 +1266,8 @@
 
         <!-- 3 秒直觉引导浮标 -->
         <div class="onboarding-pill" id="onboardingPill">
-          <span class="onboarding-cta">点击落针发声</span>
-          <span>按住黑胶搓盘 · 切底栏工具可划痕、烤弯或直刻</span>
+          <span class="onboarding-cta">落针播放</span>
+          <span>拖动搓盘 · 下方切换工具</span>
         </div>
       </div>
 
@@ -1362,10 +1362,10 @@
           <div class="archive-card">
             <div class="archive-name" id="archiveName">I · 月光八音盒（1924）</div>
             <div class="archive-desc" id="archiveDesc">
-              纯数学钢齿模态合成，实时压入 18 圈螺旋物理沟槽。
+              钢齿合成音，18 圈螺旋沟槽。
             </div>
             <div class="archive-clue" id="archiveClue">
-              ✦ 按住碟面搓盘，或切「🔪 划痕」看目镜针尖撞击爆豆。
+              拖唱片搓盘，加划痕看跳针。
             </div>
           </div>
 
@@ -1506,8 +1506,8 @@
       labelSub: '1924 · 钢齿八音盒与雨夜钟楼',
       labelColor: '#8d2b24',
       labelAccent: '#e6c071',
-      desc: '纯数学钢齿模态合成，实时压入 18 圈螺旋物理沟槽。',
-      clue: '✦ 按住碟面搓盘，或切「🔪 划痕」看目镜针尖撞击爆豆。'
+      desc: '钢齿合成音，18 圈螺旋沟槽。',
+      clue: '拖唱片搓盘，加划痕看跳针。'
     },
     {
       id: 1,
@@ -1517,8 +1517,8 @@
       labelSub: '绝密声纹 · 逆向压制母盘',
       labelColor: '#1f4438',
       labelAccent: '#d9be7a',
-      desc: '顺时针播放为反转密文杂响的 1927 实验蜡盘。',
-      clue: '✦ 点击「倒转」或逆时针回搓，隐藏管风琴咏叹调即刻苏醒。'
+      desc: '1927 年蜡盘，正放只有杂音。',
+      clue: '倒转唱片，听隐藏的管风琴。'
     },
     {
       id: 2,
@@ -1528,8 +1528,8 @@
       labelSub: '1958 · 拨弦低音与刷鼓热录音',
       labelColor: '#253959',
       labelAccent: '#ecc674',
-      desc: '物理拨弦行走贝斯、铜刷鼓与温暖爵士九和弦。',
-      clue: '✦ 切 45 RPM 搓盘，或用「🔥 烤弯」调出迷幻复古抖晃。'
+      desc: '行走贝斯、刷鼓与爵士九和弦。',
+      clue: '试试 45 RPM，或烤弯唱片听颤音。'
     },
     {
       id: 3,
@@ -1539,8 +1539,8 @@
       labelSub: '自然声波微槽纹理图谱',
       labelColor: '#4c3823',
       labelAccent: '#e8cb86',
-      desc: '收录玻璃风铃、急雨、滚雷与怀表擒纵物理声纹。',
-      clue: '✦ 拖唱头换圈，在目镜下肉眼对比宽波滚雷与锯齿风铃。'
+      desc: '风铃、急雨、滚雷与怀表。',
+      clue: '拖唱头换圈，在目镜里对比声纹。'
     },
     {
       id: 4,
@@ -1550,8 +1550,8 @@
       labelSub: 'DIRECT-TO-DISC · 等待直刻',
       labelColor: '#1b1918',
       labelAccent: '#e05344',
-      desc: '全新镜面母盘，切入「✦ 直刻工坊」亲手雕刻声音。',
-      clue: '✦ 点「● 下刀刻录」后弹琴、刻汉字或目镜手绘声波。'
+      desc: '空白母盘，可在直刻工坊录音。',
+      clue: '下刀后弹琴、刻字或手绘声波。'
     },
     {
       id: 5,
@@ -1561,8 +1561,8 @@
       labelSub: '视乐交响厅 · 实时压制',
       labelColor: '#1a2e4c',
       labelAccent: '#f2d388',
-      desc: '承接《视乐》18 套真乐器合奏的整首长曲 LP 密纹物理黑胶母盘（最长支持 10 分钟）。',
-      clue: '✦ 搓盘、换 1924 号角、划痕或烤弯，随时「↓ 导出 WAV」。'
+      desc: '合奏黑胶，最长 10 分钟。',
+      clue: '可搓盘、换唱头或导出 WAV。'
     }
   ];
 
@@ -4073,7 +4073,7 @@
       state.reverseListenSec += dt;
       if (state.reverseListenSec > 2.4) {
         state.secretUnlocked = true;
-        showToast('✦ 隐藏密文已破译！你听见了 1927 年倒刻在物理沟槽里的管风琴圣咏！');
+        showToast('已解锁 1927 年的管风琴圣咏。');
       }
     }
 
@@ -4221,7 +4221,7 @@
   scopeShell.addEventListener('pointerdown', (e) => {
     unlockAudio();
     if (!state.microDrawEnabled) {
-      showToast('提示：勾选右下角「目镜手绘微雕」，即可直接在此画线雕刻声纹！');
+      showToast('勾选「目镜手绘微雕」后在此画线。');
       return;
     }
     state.microDrawing = true;
@@ -4345,7 +4345,7 @@
       const id = Number(btn.dataset.disc);
       if (id === 5 && !shiyueMasterPcm && isShiyueEmbed && window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'shiyue:request_press' }, '*');
-        showToast('正在向《视乐》请求压制当前曲目母盘…');
+        showToast('正在请求压制当前曲目…');
         return;
       }
       playMechanicalClick(760, 0.1);
@@ -4361,7 +4361,7 @@
         state.cutStartPhase = state.cutPhase;
         switchTab('lathe');
         updateLatheUI();
-        showToast('已装入全新空白蜡盘 · 红宝石直刻头就绪，开始弹琴或刻入文字吧！');
+        showToast('空白蜡盘就绪，可弹琴或刻字。');
       } else {
         state.cutting = false;
         state.armDown = true;
@@ -4392,7 +4392,7 @@
       document.getElementById('scopeNote').textContent = noteMap[state.pickup];
       if (state.pickup === 'laser') {
         state.isLockedGroove = false;
-        showToast('已切换激光干涉唱头：非接触激光读声，无视灰尘与跳针！');
+        showToast('已换激光唱头，可跳过划痕。');
       }
     });
   });
@@ -4402,7 +4402,7 @@
     state.motorOn = !state.motorOn;
     playMechanicalClick(state.motorOn ? 1150 : 620, 0.12);
     updateMechUI();
-    if (!state.motorOn) showToast('马达已断电：聆听金属转盘的真实惯性降调滑停');
+    if (!state.motorOn) showToast('马达断电，转盘逐渐停下。');
   });
 
   document.getElementById('btnArm').addEventListener('click', () => {
@@ -4436,7 +4436,7 @@
     }
     playMechanicalClick(state.reverse ? 1420 : 880, 0.1);
     updateMechUI();
-    if (state.reverse) showToast('已开启马达物理倒转：唱针正逆向划过沟槽波形！');
+    if (state.reverse) showToast('唱片倒转中。');
   });
 
   document.querySelectorAll('#toolsRack .tool-btn').forEach(btn => {
@@ -4478,7 +4478,7 @@
     unlockAudio();
     playMechanicalClick(1100, 0.1);
     pressMasterDisc(state.discId);
-    showToast('已重新压制一张完好无损的全新黑胶碟面');
+    showToast('唱片已恢复。');
   });
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -4504,7 +4504,7 @@
     playNeedleDropThump();
     updateMechUI();
     updateLatheUI();
-    showToast('已装入 1927 秘档盘并启动逆时针倒转，静听隐藏的管风琴圣咏！');
+    showToast('秘档盘倒放中，听听管风琴。');
   });
 
   document.getElementById('expDemoScratch').addEventListener('click', () => {
@@ -4529,7 +4529,7 @@
     applyPhysicalScratch(p1, p2);
     const turnIdx = Math.floor(state.phase / TWO_PI);
     state.lockedZones.push({ turn: turnIdx, theta: phiTarget, severity: 1.0 });
-    showToast('⚡ 已在唱针前方刻出深划痕卡槽！看白痕撞针跳槽循环，再切「激光干涉」跨越它！');
+    showToast('划痕会引起跳针，可换激光唱头。');
   });
 
   document.getElementById('expDemoWarp').addEventListener('click', () => {
@@ -4543,7 +4543,7 @@
       }
     }
     state.maxWarpMm = 3.74;
-    showToast('🔥 唱片已受热波浪翘曲：观察丝光高光扭曲、唱臂起伏与真实音高抖晃！');
+    showToast('唱片已烤弯，音高随之起伏。');
   });
 
   // 红宝石直刻工坊控件
@@ -4557,7 +4557,7 @@
       state.cutPhase = state.phase;
       state.cutStartPhase = state.cutPhase;
       updateMechUI();
-      showToast('● 红宝石刻刀已下刀：按键盘 A-K 弹琴或画波，声音正实时凿入黑胶沟槽！');
+      showToast('刻录中，可按 A–K 弹琴或画波。');
     } else {
       // 提刀后精准将放音唱针送回本次下刀的精确起始相位，立刻原样回放你刚才刻下的沟槽！
       recomputeTurnEnergy();
@@ -4567,7 +4567,7 @@
       state.armDown = true;
       playNeedleDropThump();
       updateMechUI();
-      showToast('已提刀停止刻录，并自动落放音唱针从起始刻痕回放！');
+      showToast('刻录结束，开始回放。');
     }
     updateLatheUI();
   });
@@ -4626,7 +4626,7 @@
       ? '✦ 按住此处左右拖拽画波成声'
       : '100 μm / 格';
     if (state.microDrawEnabled) {
-      showToast('已开启目镜手绘微雕：在上方圆形显微镜中按住拖动即可画出声音沟槽！');
+      showToast('按住目镜拖动，画出声波。');
     }
   });
 
@@ -4638,11 +4638,11 @@
       state.micActive = false;
       btn.textContent = '🎙 可选麦录';
       btn.style.borderColor = '';
-      showToast('已关闭外部麦克风直刻通道');
+      showToast('麦克风已关闭。');
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast('当前环境不支持麦克风，请直接使用黄铜琴键、画波或汉字刻录');
+      showToast('不支持麦克风，可弹琴、画波或刻字。');
       return;
     }
     try {
@@ -4657,9 +4657,9 @@
       updateLatheUI();
       btn.textContent = '🎙 麦录中';
       btn.style.borderColor = '#dc3a2c';
-      showToast('麦克风已接入红宝石刻刀：对着说话，你的声音正实时刻成实体黑胶沟槽！');
+      showToast('麦克风已接入，可对着说话。');
     } catch (_) {
-      showToast('未获得麦克风权限，可直接使用琴键、文字镌刻或手绘微雕');
+      showToast('未获麦克风权限，可弹琴、画波或刻字。');
     }
   });
 
@@ -4702,7 +4702,7 @@
     DISC_CATALOG[5].labelMain = shortTitle.toUpperCase();
     DISC_CATALOG[5].labelSub = shortSub.length > 22 ? shortSub.slice(0, 22) + '…' : shortSub;
     DISC_CATALOG[5].desc = `阵容：${castSummary}（${bpm} BPM · ${durStr} 整曲 · ${TURNS} 圈 LP）`;
-    DISC_CATALOG[5].clue = `✦ 拖唱臂可跳至全曲任意段落，支持搓盘、划痕、三代唱头与完整 WAV 导出。`;
+    DISC_CATALOG[5].clue = `拖唱臂跳转，可导出完整 WAV。`;
 
     const pill = document.getElementById('discPillShiyue');
     if (pill) {
@@ -4750,7 +4750,7 @@
       unlockAudio();
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'shiyue:request_press' }, '*');
-        showToast('正在从《视乐》重新离线压制最新曲目与乐器阵容…');
+        showToast('正在重新压制当前合奏…');
       }
     });
   }
