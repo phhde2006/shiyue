@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-14T13:21:12+08:00",
+  "totalTracks": 1768,
+  "totalPacks": 749,
+  "categories": [
+    {
+      "id": "zh_pop",
+      "name": "华语流行",
+      "desc": "华语流行金曲 · 经典老歌 · 歌手精选（零算力静态分片库）",
+      "count": 1768,
+      "chunk": "chunks/zh_pop.json",
+      "hotQueries": [
+        "周杰伦",
+        "王菲",
+        "张学友",
+        "刘德华",
+        "Beyond",
+        "七里香",
+        "十年",
+        "海阔天空",
+        "吻别",
+        "忘情水"
+      ]
+    }
+  ]
+}

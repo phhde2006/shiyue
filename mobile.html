@@ -361,6 +361,14 @@
     white-space: nowrap;
   }
 
+  .btn-icon.cloud-lib {
+    border-color: rgba(30, 94, 255, 0.45);
+    background: linear-gradient(135deg, #1E5EFF 0%, #4E46E5 100%);
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(30, 94, 255, 0.22);
+  }
+
   .btn-icon.find-midi {
     border-color: rgba(109, 74, 255, 0.36);
     background: rgba(109, 74, 255, 0.08);
@@ -1596,6 +1604,277 @@
     color: var(--accent);
   }
 
+  .score-chip.cloud-chip {
+    background: linear-gradient(135deg, #1E5EFF 0%, #4E46E5 100%);
+    border-color: #1E5EFF;
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .score-chip.rand-chip {
+    background: rgba(22, 156, 107, 0.10);
+    border-color: rgba(22, 156, 107, 0.36);
+    color: #0E7C54;
+    font-weight: 700;
+  }
+
+  .m-share-btn {
+    display: none;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(30, 94, 255, 0.34);
+    background: rgba(30, 94, 255, 0.08);
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .m-share-btn.show { display: inline-flex; align-items: center; }
+
+  .m-shared-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(30, 94, 255, 0.32);
+    background: linear-gradient(135deg, rgba(30, 94, 255, 0.10) 0%, rgba(109, 74, 255, 0.08) 100%);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .m-shared-banner.show { display: flex; }
+  .m-shared-banner-go {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ==================== 云端曲库底部抽屉 ==================== */
+  .sheet-panel.cloud-sheet-panel {
+    max-height: 86dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 9px;
+  }
+
+  .m-cloud-sub {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: -4px;
+  }
+
+  .m-cloud-search-row {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .m-cloud-input {
+    flex: 1;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .m-cloud-input:focus { border-color: var(--accent); }
+
+  .m-cloud-rand {
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(22, 156, 107, 0.42);
+    background: rgba(22, 156, 107, 0.10);
+    color: #0E7C54;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .m-cloud-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+    padding: 1px 0;
+  }
+  .m-cloud-strip::-webkit-scrollbar { display: none; }
+
+  .m-cloud-pill {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-card);
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .m-cloud-pill.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+  }
+
+  .m-cloud-list {
+    flex: 1;
+    min-height: 200px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 2px;
+  }
+
+  .m-cloud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-card);
+    cursor: pointer;
+  }
+  .m-cloud-row:active { background: rgba(30, 94, 255, 0.08); }
+  .m-cloud-row.is-active {
+    border-color: rgba(30, 94, 255, 0.45);
+    background: rgba(30, 94, 255, 0.06);
+  }
+
+  .m-cloud-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .m-cloud-tline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .m-cloud-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-cloud-art {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .m-cloud-meta {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .m-cloud-acts {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .m-cloud-share {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .m-cloud-play {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .m-cloud-play.is-playing { background: #169C6B; }
+
+  .m-cloud-more {
+    margin: 4px auto 2px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .m-cloud-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+  .m-cloud-ext-btn {
+    border: none;
+    background: transparent;
+    color: #5B38F5;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
   /* ==================== 纯素颜透视模式 ==================== */
   body.raw-mode .app-shell,
   body.raw-mode .player-card,
@@ -1701,6 +1980,7 @@
             <div class="track-sub">
               <span class="ens-chip" id="m-ens-chip">80s 复古流行真乐队</span>
               <span id="m-sec-label">待机就绪</span>
+              <button type="button" class="m-share-btn" id="m-btn-share-track">分享</button>
             </div>
           </div>
           <span class="bpm-chip" id="m-bpm">118 BPM</span>
@@ -1714,21 +1994,30 @@
         <div class="transport-row">
           <button type="button" class="btn-play-main" id="m-btn-play">▶ 播放</button>
           <button type="button" class="btn-icon active" id="m-btn-loop" title="循环播放">↻</button>
+          <button type="button" class="btn-icon cloud-lib" id="m-btn-cloud-lib" title="搜索云端 1,700+ 华语流行曲库立即自动播放">搜歌</button>
           <button type="button" class="btn-icon" id="m-btn-upload" title="仅支持上传 .mid / .midi 乐谱">↑ MIDI</button>
-          <button type="button" class="btn-icon find-midi" id="m-btn-find-midi" title="前往免费 MIDI 网站搜歌">找谱</button>
           <button type="button" class="btn-press-vinyl" id="m-btn-press">
             <span class="v-dot"></span>压黑胶
           </button>
         </div>
       </div>
 
-      <!-- 5 首内置曲速切 -->
+      <!-- 好友直链点歌提醒条（打开 ?track=xxx 时显现，点一下立即出声） -->
+      <div class="m-shared-banner" id="m-shared-banner" role="button" tabindex="0">
+        <span id="m-shared-banner-txt">好友分享曲目已就绪</span>
+        <span class="m-shared-banner-go">▶ 立即演奏</span>
+      </div>
+
+      <!-- 云曲库速达 + 5 首内置曲速切 -->
       <div class="score-strip" id="m-score-strip">
+        <button type="button" class="score-chip cloud-chip" id="m-chip-cloud">云曲库 · 华语</button>
+        <button type="button" class="score-chip rand-chip" id="m-chip-rand">随机一首</button>
         <button type="button" class="score-chip active" data-score="never_gonna">Never Gonna</button>
         <button type="button" class="score-chip" data-score="cancel_57">第57次取消发送</button>
         <button type="button" class="score-chip" data-score="canon">表单卡农</button>
         <button type="button" class="score-chip" data-score="neon_jazz">芯片爵士</button>
         <button type="button" class="score-chip" data-score="origami_finale">星际折纸</button>
+        <button type="button" class="score-chip" id="m-btn-find-midi">外站找谱</button>
       </div>
 
       <!-- 原生表单活体交响大舞台（严格 0 Canvas） -->
@@ -2002,6 +2291,30 @@
   </div>
 </div>
 
+<!-- 云端 MIDI 曲库搜歌即播底部抽屉 -->
+<div class="sheet-backdrop" id="m-cloud-sheet" role="dialog" aria-modal="true" aria-labelledby="m-cloud-title">
+  <div class="sheet-panel cloud-sheet-panel">
+    <div class="sheet-hd">
+      <span class="sheet-title" id="m-cloud-title">视乐云曲库 · 搜歌即播</span>
+      <button type="button" class="sheet-close" id="m-cloud-close" aria-label="关闭云曲库">✕</button>
+    </div>
+    <div class="m-cloud-sub" id="m-cloud-sub">正在连接静态分片云曲库…</div>
+    <div class="m-cloud-search-row">
+      <input type="search" class="m-cloud-input" id="m-cloud-query" placeholder="搜歌名 / 歌手 / 拼音（如 周杰伦、七里香、ghsy）" autocomplete="off">
+      <button type="button" class="m-cloud-rand" id="m-cloud-rand">随机</button>
+    </div>
+    <div class="m-cloud-strip" id="m-cloud-cats"></div>
+    <div class="m-cloud-strip" id="m-cloud-hots"></div>
+    <div class="m-cloud-list" id="m-cloud-list">
+      <div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">正在加载华语流行曲库索引…</div>
+    </div>
+    <div class="m-cloud-foot">
+      <span id="m-cloud-status">点任意歌曲即自动匹配 18 套真乐器开奏</span>
+      <button type="button" class="m-cloud-ext-btn" id="m-cloud-ext">外站找谱 →</button>
+    </div>
+  </div>
+</div>
+
 <!-- 免费找 MIDI 搜索抽屉 -->
 <div class="sheet-backdrop" id="m-midi-sheet" role="dialog" aria-modal="true" aria-labelledby="m-midi-title">
   <div class="sheet-panel">
@@ -2021,11 +2334,12 @@
 
 <div class="m-toast" id="m-toast"></div>
 
-<!-- 共享音频/曲谱内核（立即可交互） + 离线真采样包异步后台流式加载（秒开首屏零阻塞） -->
+<!-- 共享音频/曲谱内核（立即可交互） + 云端静态分片曲库 + 离线真采样包异步后台流式加载（秒开首屏零阻塞） -->
 <script src="./core/symphony-audio-engine.js"></script>
 <script src="./core/symphony-director-pack.js"></script>
-<script async src="./samples/piano-bank.js"></script>
-<script async src="./samples/ensemble-bank.js"></script>
+<script src="./core/midi-cloud-catalog.js"></script>
+<script async fetchpriority="low" src="./samples/piano-bank.js"></script>
+<script async fetchpriority="low" src="./samples/ensemble-bank.js"></script>
 
 <script>
 (() => {
@@ -2585,11 +2899,57 @@
     mixValEl.textContent = `${pct}%`;
   }
 
+  const mShareBtn = document.getElementById('m-btn-share-track');
+  const mSharedBanner = document.getElementById('m-shared-banner');
+  const mSharedBannerTxt = document.getElementById('m-shared-banner-txt');
+  let currentCloudTrack = null;
+
+  function syncShareBtn() {
+    if (mShareBtn) {
+      mShareBtn.classList.toggle('show', appState.sourceOrigin === 'cloud' && Boolean(currentCloudTrack));
+    }
+  }
+
+  function copyMobileShareLink(track) {
+    if (!track || !window.ShiyueCloudCatalog) return;
+    const url = window.ShiyueCloudCatalog.buildShareUrl(track.id);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        showToast(`已复制《${track.title}》直达链接，发给朋友即可听！`);
+      }).catch(() => {
+        window.prompt('复制以下链接发送给好友：', url);
+      });
+    } else {
+      window.prompt('复制以下链接发送给好友：', url);
+    }
+  }
+
+  if (mShareBtn) {
+    mShareBtn.addEventListener('click', () => {
+      if (currentCloudTrack) copyMobileShareLink(currentCloudTrack);
+    });
+  }
+
+  if (mSharedBanner) {
+    mSharedBanner.addEventListener('click', () => {
+      mSharedBanner.classList.remove('show');
+      audio.ensureContext();
+      audio.setMuted(!appState.soundEnabled);
+      audio.ensureEnsembleReady(480).then(() => {
+        audio.play();
+        syncPlayBtn();
+      });
+    });
+  }
+
   function loadBuiltinScore(scoreId, autoPlay) {
     const score = directorPack.getScoreById(scoreId) || directorPack.SCORES[0];
     if (!score) return;
     appState.currentScoreId = score.id;
     appState.sourceOrigin = 'builtin';
+    currentCloudTrack = null;
+    if (mSharedBanner) mSharedBanner.classList.remove('show');
+    syncShareBtn();
     audio.loadScore(score);
     audio.setMasterVolume(appState.volume / 100);
     audio.setMuted(!appState.soundEnabled);
@@ -2658,6 +3018,9 @@
       const info = await audio.loadAudioFile(file);
       appState.currentScoreId = '';
       appState.sourceOrigin = info.mode === 'audio' ? 'audio' : 'midi';
+      currentCloudTrack = null;
+      if (mSharedBanner) mSharedBanner.classList.remove('show');
+      syncShareBtn();
       audio.setMixRatio(0);
       trackTitleEl.textContent = audio.title || file.name;
       bpmEl.textContent = `${Math.round(audio.bpm || 120)} BPM`;
@@ -2769,6 +3132,304 @@
     window.open(buildMidiUrl('bitmidi', kw), '_blank', 'noopener,noreferrer');
   });
   renderMobileMidiCards();
+
+  // ==================== 云端 MIDI 曲库底部抽屉逻辑 ====================
+  const mCloudSheet = document.getElementById('m-cloud-sheet');
+  const mCloudClose = document.getElementById('m-cloud-close');
+  const mCloudSub = document.getElementById('m-cloud-sub');
+  const mCloudQuery = document.getElementById('m-cloud-query');
+  const mCloudRand = document.getElementById('m-cloud-rand');
+  const mCloudCats = document.getElementById('m-cloud-cats');
+  const mCloudHots = document.getElementById('m-cloud-hots');
+  const mCloudList = document.getElementById('m-cloud-list');
+  const mCloudStatus = document.getElementById('m-cloud-status');
+  const mCloudExt = document.getElementById('m-cloud-ext');
+  const mBtnCloudLib = document.getElementById('m-btn-cloud-lib');
+  const mChipCloud = document.getElementById('m-chip-cloud');
+  const mChipRand = document.getElementById('m-chip-rand');
+
+  const mCloudState = {
+    category: 'all',
+    offset: 0,
+    limit: 30,
+    timer: null,
+    booted: false,
+    busyId: ''
+  };
+
+  async function loadCloudTrackMobile(track, autoPlay = true, isSharedBoot = false) {
+    if (!track || !window.ShiyueCloudCatalog || appState.loadingFile) return false;
+    appState.loadingFile = true;
+    // 在触摸点击回调同步内先唤醒音频上下文，穿透 iOS / 微信浏览器自动播放限制
+    if (autoPlay) {
+      audio.ensureContext();
+    }
+    audio.setMuted(!appState.soundEnabled);
+    audio.setMasterVolume(appState.volume / 100);
+    audio.setLoop(appState.loop);
+
+    const displayTitle = track.artist ? `${track.title} · ${track.artist}` : track.title;
+    trackTitleEl.textContent = `加载中：${displayTitle}`;
+    if (!isSharedBoot) showToast(`正在拉取《${track.title}》…`);
+
+    try {
+      const buf = await window.ShiyueCloudCatalog.fetchMidiArrayBuffer(track);
+      audio.loadMidiArrayBuffer(buf, displayTitle);
+      appState.currentScoreId = '';
+      appState.sourceOrigin = 'cloud';
+      currentCloudTrack = track;
+      audio.setMixRatio(0);
+      trackTitleEl.textContent = displayTitle;
+      bpmEl.textContent = `${Math.round(audio.bpm || track.bpm || 120)} BPM`;
+      document.querySelectorAll('#m-score-strip .score-chip').forEach((c) => {
+        if (c.dataset.score) c.classList.remove('active');
+      });
+      syncEnsembleUI(true);
+      syncShareBtn();
+
+      if (autoPlay) {
+        await audio.ensureEnsembleReady(580);
+        audio.play();
+        syncPlayBtn();
+        switchTab('orchestra');
+        if (mSharedBanner) mSharedBanner.classList.remove('show');
+        showToast(`正在演奏《${displayTitle}》`);
+      } else {
+        syncPlayBtn();
+        if (isSharedBoot && mSharedBanner && mSharedBannerTxt) {
+          mSharedBannerTxt.textContent = `好友点歌《${displayTitle}》已就绪`;
+          mSharedBanner.classList.add('show');
+        }
+      }
+      return true;
+    } catch (err) {
+      showToast('云曲目加载失败：' + (err && err.message ? err.message : '请稍后重试'));
+      if (!currentCloudTrack) {
+        loadBuiltinScore(appState.currentScoreId || 'never_gonna', false);
+      }
+      return false;
+    } finally {
+      appState.loadingFile = false;
+    }
+  }
+
+  function renderMobileCloudFilters(categories, hotQueries, totalCatalogTracks) {
+    if (mCloudSub) {
+      mCloudSub.textContent = `共 ${totalCatalogTracks} 首精选完整 MIDI · 支持歌名/歌手/拼音秒搜`;
+    }
+    if (mChipCloud) {
+      mChipCloud.textContent = `云曲库 (${totalCatalogTracks})`;
+    }
+    if (mCloudCats && !mCloudState.booted) {
+      mCloudCats.innerHTML = '';
+      const allP = document.createElement('button');
+      allP.type = 'button';
+      allP.className = 'm-cloud-pill' + (mCloudState.category === 'all' ? ' active' : '');
+      allP.dataset.cat = 'all';
+      allP.textContent = `全部 ${totalCatalogTracks}`;
+      mCloudCats.appendChild(allP);
+      for (const c of (categories || [])) {
+        const p = document.createElement('button');
+        p.type = 'button';
+        p.className = 'm-cloud-pill' + (mCloudState.category === c.id ? ' active' : '');
+        p.dataset.cat = c.id;
+        p.textContent = `${c.name} ${c.count}`;
+        mCloudCats.appendChild(p);
+      }
+    }
+    if (mCloudHots && !mCloudState.booted) {
+      mCloudHots.innerHTML = '';
+      for (const h of (hotQueries || [])) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'm-cloud-pill';
+        chip.textContent = h;
+        chip.addEventListener('click', () => {
+          mCloudQuery.value = h;
+          runMobileCloudSearch(true);
+        });
+        mCloudHots.appendChild(chip);
+      }
+    }
+    mCloudState.booted = true;
+  }
+
+  function createMobileCloudRow(track) {
+    const isActive = Boolean(currentCloudTrack && currentCloudTrack.id === track.id);
+    const row = document.createElement('div');
+    row.className = 'm-cloud-row' + (isActive ? ' is-active' : '');
+    row.dataset.trackId = track.id;
+
+    const info = document.createElement('div');
+    info.className = 'm-cloud-info';
+    const tline = document.createElement('div');
+    tline.className = 'm-cloud-tline';
+    const nm = document.createElement('span');
+    nm.className = 'm-cloud-name';
+    nm.textContent = track.title;
+    tline.appendChild(nm);
+    if (track.artist) {
+      const ar = document.createElement('span');
+      ar.className = 'm-cloud-art';
+      ar.textContent = track.artist;
+      tline.appendChild(ar);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'm-cloud-meta';
+    meta.textContent = `${window.ShiyueCloudCatalog.formatDuration(track.dur)} · ${track.bpm} BPM · ${track.inst}`;
+    info.appendChild(tline);
+    info.appendChild(meta);
+
+    const acts = document.createElement('div');
+    acts.className = 'm-cloud-acts';
+    const sh = document.createElement('button');
+    sh.type = 'button';
+    sh.className = 'm-cloud-share';
+    sh.textContent = '分享';
+    sh.addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyMobileShareLink(track);
+    });
+    const pl = document.createElement('button');
+    pl.type = 'button';
+    pl.className = 'm-cloud-play' + (isActive ? ' is-playing' : '');
+    pl.textContent = mCloudState.busyId === track.id ? '载入…' : (isActive ? '重播' : '▶ 播');
+    acts.appendChild(sh);
+    acts.appendChild(pl);
+
+    row.appendChild(info);
+    row.appendChild(acts);
+
+    row.addEventListener('click', async () => {
+      if (mCloudState.busyId) return;
+      mCloudState.busyId = track.id;
+      pl.textContent = '载入…';
+      const ok = await loadCloudTrackMobile(track, true, false);
+      mCloudState.busyId = '';
+      if (ok) {
+        mCloudSheet.classList.remove('open');
+      } else {
+        pl.textContent = '▶ 播';
+      }
+    });
+    return row;
+  }
+
+  async function runMobileCloudSearch(resetOffset = true) {
+    if (!window.ShiyueCloudCatalog || !mCloudList) return;
+    if (resetOffset) mCloudState.offset = 0;
+    const kw = mCloudQuery ? mCloudQuery.value.trim() : '';
+
+    if (resetOffset) {
+      mCloudList.innerHTML = '<div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">正在搜索云曲库…</div>';
+    }
+    try {
+      const res = await window.ShiyueCloudCatalog.search({
+        query: kw,
+        category: mCloudState.category,
+        limit: mCloudState.limit,
+        offset: mCloudState.offset
+      });
+      renderMobileCloudFilters(res.categories, res.hotQueries, res.totalCatalogTracks);
+
+      if (resetOffset) {
+        mCloudList.innerHTML = '';
+      } else {
+        const oldMore = mCloudList.querySelector('.m-cloud-more');
+        if (oldMore) oldMore.remove();
+      }
+
+      if (res.total === 0) {
+        mCloudList.innerHTML = `<div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">暂未收录「${kw}」，可点右下角去免费外站搜谱</div>`;
+        if (mCloudStatus) mCloudStatus.textContent = `未找到「${kw}」`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const t of res.items) frag.appendChild(createMobileCloudRow(t));
+      mCloudList.appendChild(frag);
+
+      const shown = mCloudState.offset + res.items.length;
+      if (res.hasMore) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'm-cloud-more';
+        more.textContent = `加载更多（${shown} / ${res.total}）`;
+        more.addEventListener('click', () => {
+          mCloudState.offset += mCloudState.limit;
+          runMobileCloudSearch(false);
+        });
+        mCloudList.appendChild(more);
+      }
+      if (mCloudStatus) {
+        mCloudStatus.textContent = kw ? `命中 ${res.total} 首 · 点击即播` : `共 ${res.total} 首精选华语流行`;
+      }
+    } catch (err) {
+      mCloudList.innerHTML = `<div style="padding:28px 12px;text-align:center;color:#B42E16;font-size:12.5px;">云曲库加载失败：${err && err.message ? err.message : '网络异常'}</div>`;
+    }
+  }
+
+  function openMobileCloudSheet() {
+    if (!mCloudSheet) return;
+    mCloudSheet.classList.add('open');
+    runMobileCloudSearch(true);
+  }
+
+  async function playRandomCloudMobile() {
+    if (!window.ShiyueCloudCatalog || mCloudState.busyId) return;
+    // 在同步手势里立刻解锁音频上下文
+    audio.ensureContext();
+    const rand = await window.ShiyueCloudCatalog.getRandomTrack(mCloudState.category, currentCloudTrack ? currentCloudTrack.id : '');
+    if (rand) {
+      mCloudState.busyId = rand.id;
+      const ok = await loadCloudTrackMobile(rand, true, false);
+      mCloudState.busyId = '';
+      if (ok && mCloudSheet) mCloudSheet.classList.remove('open');
+    }
+  }
+
+  if (mBtnCloudLib) mBtnCloudLib.addEventListener('click', openMobileCloudSheet);
+  if (mChipCloud) mChipCloud.addEventListener('click', openMobileCloudSheet);
+  if (mChipRand) mChipRand.addEventListener('click', playRandomCloudMobile);
+  if (mCloudRand) mCloudRand.addEventListener('click', playRandomCloudMobile);
+  if (mCloudClose) mCloudClose.addEventListener('click', () => mCloudSheet.classList.remove('open'));
+  if (mCloudSheet) {
+    mCloudSheet.addEventListener('click', (e) => {
+      if (e.target === mCloudSheet) mCloudSheet.classList.remove('open');
+    });
+  }
+  if (mCloudQuery) {
+    mCloudQuery.addEventListener('input', () => {
+      clearTimeout(mCloudState.timer);
+      mCloudState.timer = setTimeout(() => runMobileCloudSearch(true), 150);
+    });
+    mCloudQuery.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(mCloudState.timer);
+        runMobileCloudSearch(true);
+        mCloudQuery.blur();
+      }
+    });
+  }
+  if (mCloudCats) {
+    mCloudCats.addEventListener('click', (e) => {
+      const p = e.target.closest('.m-cloud-pill');
+      if (!p || !p.dataset.cat) return;
+      mCloudState.category = p.dataset.cat;
+      mCloudCats.querySelectorAll('.m-cloud-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.cat === mCloudState.category);
+      });
+      runMobileCloudSearch(true);
+    });
+  }
+  if (mCloudExt) {
+    mCloudExt.addEventListener('click', () => {
+      const kw = mCloudQuery ? mCloudQuery.value.trim() : '';
+      mCloudSheet.classList.remove('open');
+      openMidiSheet({ query: kw });
+    });
+  }
 
   // 进度条拖拽跳转
   let seeking = false;
@@ -3399,8 +4060,16 @@
     requestAnimationFrame(renderLoop);
   }
 
-  // 启动默认首曲（《Never Gonna Give You Up》）
+  // 启动默认首曲（若 URL 带好友分享参数 ?track=zh0001 则优先加载该云曲目）
   loadBuiltinScore('never_gonna', false);
+  if (window.ShiyueCloudCatalog && window.location.protocol !== 'file:') {
+    const sharedTid = window.ShiyueCloudCatalog.getUrlTrackParam();
+    if (sharedTid) {
+      window.ShiyueCloudCatalog.getTrackById(sharedTid).then((t) => {
+        if (t) loadCloudTrackMobile(t, false, true);
+      }).catch(() => {});
+    }
+  }
   requestAnimationFrame(renderLoop);
 })();
 </script>
