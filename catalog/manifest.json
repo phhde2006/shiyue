@@ -1,15 +1,41 @@
 {
-  "version": 1,
-  "generatedAt": "2026-12-14T13:21:12+08:00",
-  "totalTracks": 1768,
-  "totalPacks": 749,
+  "version": 2,
+  "generatedAt": "2026-12-14T13:39:22+08:00",
+  "totalTracks": 10000,
+  "totalPacks": 1549,
+  "packEncoding": "gzip",
+  "defaultCategory": "zh_pop",
+  "idPrefixMap": {
+    "zh": "zh_pop",
+    "ost": "ost_anime",
+    "cls": "classical",
+    "gam": "game",
+    "pop": "west_pop",
+    "gtr": "guitar",
+    "flk": "folk_world"
+  },
+  "globalHotQueries": [
+    "周杰伦",
+    "卡农",
+    "天空之城",
+    "贝多芬",
+    "最终幻想",
+    "王菲",
+    "仙剑",
+    "迈克尔杰克逊",
+    "梁祝",
+    "马里奥"
+  ],
   "categories": [
     {
       "id": "zh_pop",
+      "prefix": "zh",
       "name": "华语流行",
-      "desc": "华语流行金曲 · 经典老歌 · 歌手精选（零算力静态分片库）",
+      "desc": "周杰伦 · 王菲 · 张学友 · 刘德华 · Beyond · 华语经典",
       "count": 1768,
+      "packs": 239,
       "chunk": "chunks/zh_pop.json",
+      "chunkKB": 239.5,
       "hotQueries": [
         "周杰伦",
         "王菲",
@@ -21,6 +47,136 @@
         "海阔天空",
         "吻别",
         "忘情水"
+      ]
+    },
+    {
+      "id": "ost_anime",
+      "prefix": "ost",
+      "name": "影视动漫",
+      "desc": "宫崎骏 · 天空之城 · 龙猫 · 柯南 · EVA · 火影 · 泰坦尼克 · 西游记",
+      "count": 1232,
+      "packs": 237,
+      "chunk": "chunks/ost_anime.json",
+      "chunkKB": 257.6,
+      "hotQueries": [
+        "天空之城",
+        "龙猫",
+        "宫崎骏",
+        "柯南",
+        "火影",
+        "EVA",
+        "泰坦尼克",
+        "上海滩",
+        "狮子王",
+        "西游记"
+      ]
+    },
+    {
+      "id": "classical",
+      "prefix": "cls",
+      "name": "古典钢琴",
+      "desc": "卡农 · 贝多芬 · 肖邦 · 莫扎特 · 巴赫 · 柴可夫斯基 · 克莱德曼",
+      "count": 3039,
+      "packs": 426,
+      "chunk": "chunks/classical.json",
+      "chunkKB": 531.1,
+      "hotQueries": [
+        "卡农",
+        "贝多芬",
+        "肖邦",
+        "莫扎特",
+        "巴赫",
+        "柴可夫斯基",
+        "致爱丽丝",
+        "克莱德曼",
+        "夜曲",
+        "土耳其进行曲"
+      ]
+    },
+    {
+      "id": "game",
+      "prefix": "gam",
+      "name": "经典游戏",
+      "desc": "仙剑 · 轩辕剑 · 最终幻想 · 马里奥 · 塞尔达 · 宝可梦 · 魂斗罗",
+      "count": 2279,
+      "packs": 447,
+      "chunk": "chunks/game.json",
+      "chunkKB": 533.1,
+      "hotQueries": [
+        "最终幻想",
+        "仙剑",
+        "轩辕剑",
+        "马里奥",
+        "塞尔达",
+        "宝可梦",
+        "魂斗罗",
+        "恶魔城",
+        "俄罗斯方块",
+        "逆转裁判"
+      ]
+    },
+    {
+      "id": "west_pop",
+      "prefix": "pop",
+      "name": "欧美爵士",
+      "desc": "迈克尔·杰克逊 · 披头士 · 后街男孩 · 恩雅 · 爵士标准曲 · 蓝调",
+      "count": 443,
+      "packs": 108,
+      "chunk": "chunks/west_pop.json",
+      "chunkKB": 87.9,
+      "hotQueries": [
+        "迈克尔杰克逊",
+        "披头士",
+        "后街男孩",
+        "恩雅",
+        "Jazz",
+        "Blues",
+        "Beat It",
+        "Hey Jude",
+        "Yesterday",
+        "Autumn Leaves"
+      ]
+    },
+    {
+      "id": "guitar",
+      "prefix": "gtr",
+      "name": "吉他指弹",
+      "desc": "巴赫 · 塔雷加 · 索尔 · 阿尔贝尼兹 · 古典独奏指弹",
+      "count": 1013,
+      "packs": 74,
+      "chunk": "chunks/guitar.json",
+      "chunkKB": 196.4,
+      "hotQueries": [
+        "巴赫",
+        "塔雷加",
+        "索尔",
+        "阿尔罕布拉",
+        "Romance",
+        "Prelude",
+        "Waltz",
+        "Etude",
+        "Nocturne",
+        "Sonata"
+      ]
+    },
+    {
+      "id": "folk_world",
+      "prefix": "flk",
+      "name": "民乐童谣",
+      "desc": "梁祝 · 二泉映月 · 花好月圆 · 两只老虎 · 世界各国国歌",
+      "count": 226,
+      "packs": 18,
+      "chunk": "chunks/folk_world.json",
+      "chunkKB": 35.2,
+      "hotQueries": [
+        "梁祝",
+        "两只老虎",
+        "铃儿响叮当",
+        "中国国歌",
+        "法国国歌",
+        "兔子舞",
+        "康定情歌",
+        "国歌"
       ]
     }
   ]

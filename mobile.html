@@ -1994,7 +1994,7 @@
         <div class="transport-row">
           <button type="button" class="btn-play-main" id="m-btn-play">▶ 播放</button>
           <button type="button" class="btn-icon active" id="m-btn-loop" title="循环播放">↻</button>
-          <button type="button" class="btn-icon cloud-lib" id="m-btn-cloud-lib" title="搜索云端 1,700+ 华语流行曲库立即自动播放">搜歌</button>
+          <button type="button" class="btn-icon cloud-lib" id="m-btn-cloud-lib" title="搜索云端 10,000 首全风格曲库立即自动播放">搜歌</button>
           <button type="button" class="btn-icon" id="m-btn-upload" title="仅支持上传 .mid / .midi 乐谱">↑ MIDI</button>
           <button type="button" class="btn-press-vinyl" id="m-btn-press">
             <span class="v-dot"></span>压黑胶
@@ -2010,7 +2010,7 @@
 
       <!-- 云曲库速达 + 5 首内置曲速切 -->
       <div class="score-strip" id="m-score-strip">
-        <button type="button" class="score-chip cloud-chip" id="m-chip-cloud">云曲库 · 华语</button>
+        <button type="button" class="score-chip cloud-chip" id="m-chip-cloud">云曲库 · 1万首</button>
         <button type="button" class="score-chip rand-chip" id="m-chip-rand">随机一首</button>
         <button type="button" class="score-chip active" data-score="never_gonna">Never Gonna</button>
         <button type="button" class="score-chip" data-score="cancel_57">第57次取消发送</button>
@@ -2300,13 +2300,13 @@
     </div>
     <div class="m-cloud-sub" id="m-cloud-sub">正在连接静态分片云曲库…</div>
     <div class="m-cloud-search-row">
-      <input type="search" class="m-cloud-input" id="m-cloud-query" placeholder="搜歌名 / 歌手 / 拼音（如 周杰伦、七里香、ghsy）" autocomplete="off">
+      <input type="search" class="m-cloud-input" id="m-cloud-query" placeholder="搜歌名/歌手/作曲家/拼音（周杰伦、卡农、宫崎骏、马里奥）" autocomplete="off">
       <button type="button" class="m-cloud-rand" id="m-cloud-rand">随机</button>
     </div>
     <div class="m-cloud-strip" id="m-cloud-cats"></div>
     <div class="m-cloud-strip" id="m-cloud-hots"></div>
     <div class="m-cloud-list" id="m-cloud-list">
-      <div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">正在加载华语流行曲库索引…</div>
+      <div style="padding:28px 12px;text-align:center;color:var(--ink-soft);font-size:12.5px;">正在按需加载云曲库索引…</div>
     </div>
     <div class="m-cloud-foot">
       <span id="m-cloud-status">点任意歌曲即自动匹配 18 套真乐器开奏</span>
@@ -3149,11 +3149,12 @@
   const mChipRand = document.getElementById('m-chip-rand');
 
   const mCloudState = {
-    category: 'all',
+    category: 'zh_pop',
     offset: 0,
     limit: 30,
     timer: null,
     booted: false,
+    lastHotKey: '',
     busyId: ''
   };
 
@@ -3213,31 +3214,40 @@
     }
   }
 
-  function renderMobileCloudFilters(categories, hotQueries, totalCatalogTracks) {
+  function renderMobileCloudFilters(categories, hotQueries, totalCatalogTracks, activeCategory) {
+    const activeCat = activeCategory || mCloudState.category;
     if (mCloudSub) {
-      mCloudSub.textContent = `共 ${totalCatalogTracks} 首精选完整 MIDI · 支持歌名/歌手/拼音秒搜`;
+      mCloudSub.textContent = `共 ${totalCatalogTracks} 首精选（${(categories || []).length} 大分类 · 按需省流）· 中英文/拼音秒搜`;
     }
     if (mChipCloud) {
       mChipCloud.textContent = `云曲库 (${totalCatalogTracks})`;
     }
-    if (mCloudCats && !mCloudState.booted) {
-      mCloudCats.innerHTML = '';
-      const allP = document.createElement('button');
-      allP.type = 'button';
-      allP.className = 'm-cloud-pill' + (mCloudState.category === 'all' ? ' active' : '');
-      allP.dataset.cat = 'all';
-      allP.textContent = `全部 ${totalCatalogTracks}`;
-      mCloudCats.appendChild(allP);
-      for (const c of (categories || [])) {
-        const p = document.createElement('button');
-        p.type = 'button';
-        p.className = 'm-cloud-pill' + (mCloudState.category === c.id ? ' active' : '');
-        p.dataset.cat = c.id;
-        p.textContent = `${c.name} ${c.count}`;
-        mCloudCats.appendChild(p);
+    if (mCloudCats) {
+      if (!mCloudState.booted) {
+        mCloudCats.innerHTML = '';
+        const allP = document.createElement('button');
+        allP.type = 'button';
+        allP.className = 'm-cloud-pill' + (activeCat === 'all' ? ' active' : '');
+        allP.dataset.cat = 'all';
+        allP.textContent = `全部 ${totalCatalogTracks}`;
+        mCloudCats.appendChild(allP);
+        for (const c of (categories || [])) {
+          const p = document.createElement('button');
+          p.type = 'button';
+          p.className = 'm-cloud-pill' + (activeCat === c.id ? ' active' : '');
+          p.dataset.cat = c.id;
+          p.textContent = `${c.name} ${c.count}`;
+          mCloudCats.appendChild(p);
+        }
+      } else {
+        mCloudCats.querySelectorAll('.m-cloud-pill').forEach((b) => {
+          b.classList.toggle('active', b.dataset.cat === activeCat);
+        });
       }
     }
-    if (mCloudHots && !mCloudState.booted) {
+    const hotKey = activeCat + '|' + (hotQueries || []).join(',');
+    if (mCloudHots && mCloudState.lastHotKey !== hotKey) {
+      mCloudState.lastHotKey = hotKey;
       mCloudHots.innerHTML = '';
       for (const h of (hotQueries || [])) {
         const chip = document.createElement('button');
@@ -3328,9 +3338,13 @@
         query: kw,
         category: mCloudState.category,
         limit: mCloudState.limit,
-        offset: mCloudState.offset
+        offset: mCloudState.offset,
+        autoExpandAll: true
       });
-      renderMobileCloudFilters(res.categories, res.hotQueries, res.totalCatalogTracks);
+      if (res.expandedToAll && res.effectiveCategory) {
+        mCloudState.category = res.effectiveCategory;
+      }
+      renderMobileCloudFilters(res.categories, res.hotQueries, res.totalCatalogTracks, res.effectiveCategory || mCloudState.category);
 
       if (resetOffset) {
         mCloudList.innerHTML = '';
@@ -3362,7 +3376,11 @@
         mCloudList.appendChild(more);
       }
       if (mCloudStatus) {
-        mCloudStatus.textContent = kw ? `命中 ${res.total} 首 · 点击即播` : `共 ${res.total} 首精选华语流行`;
+        const curCatObj = (res.categories || []).find((c) => c.id === (res.effectiveCategory || mCloudState.category));
+        const scopeName = curCatObj ? curCatObj.name : '全库';
+        mCloudStatus.textContent = kw
+          ? `${res.expandedToAll ? '全库' : scopeName}命中 ${res.total} 首 · 点击即播`
+          : `${scopeName}共 ${res.total} 首 · 搜歌自动覆盖 1 万首`;
       }
     } catch (err) {
       mCloudList.innerHTML = `<div style="padding:28px 12px;text-align:center;color:#B42E16;font-size:12.5px;">云曲库加载失败：${err && err.message ? err.message : '网络异常'}</div>`;

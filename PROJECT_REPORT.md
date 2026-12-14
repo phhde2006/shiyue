@@ -15,7 +15,7 @@ flowchart TB
   subgraph SharedCore["双端共享核心层 (core/ + samples/ + catalog/)"]
     AudioDSP["core/symphony-audio-engine.js<br/>SMF MIDI · 离线锁调扒谱 · 18 套真乐器 · renderVinylMasterPCM()"]
     Director["core/symphony-director-pack.js<br/>5 首内置曲谱 (Never Gonna/第57次取消发送/卡农/爵士/折纸) · 外站找 MIDI 导航 · 演出导演"]
-    CloudCat["core/midi-cloud-catalog.js + catalog/<br/>零算力静态分片云曲库（1,768 首华语流行 · 749×61KB 分片 · IndexedDB 缓存）"]
+    CloudCat["core/midi-cloud-catalog.js + catalog/<br/>万首零算力静态分片云曲库（10,000 首 · 7 大分类 · 1,549×42KB .zbin · 双通道解压 · IndexedDB）"]
     Banks["samples/piano-bank.js + ensemble-bank.js<br/>9 套本地离线采样（手机端 low-priority 异步流式加载）"]
     CloudCDN["FluidR3_GM 云端按需扩展<br/>9 套风格化真乐器（断网自动回退）"]
   end
@@ -44,8 +44,8 @@ flowchart TB
 | `mobile.html` | 手机端专属入口 | 面向手机竖屏单手/双拇指打造的纯原生表单前端（严格 `0 <canvas>`）：顶栏、底部 4 大导航（`交响`/`乐团`/`独奏`/`黑胶`）、一键「搜歌」云曲库底部抽屉、「随机一首」、好友分享直链横幅、触屏全览与单声部互动垫、8 键锁调键盘、`<details>` 物理静音、`↺ 一键默认`、5 大触控独奏台及低优先级异步采样加载。 |
 | `core/symphony-audio-engine.js` | 共享音频内核 | 桌面与手机双端共用：Web Audio DSP、SMF MIDI 解析、离线锁调扒谱、18 套真实乐器管理、`renderVinylMasterPCM()` 整曲自适应密纹 LP 离线黑胶母带混音器（最长 10 分钟）。 |
 | `core/symphony-director-pack.js` | 共享曲谱导演 | 桌面与手机双端共用：5 首内置曲谱（含完整 4,291 音符《Never Gonna Give You Up》与 1,665 音符《第57次取消发送》精编）、免费 MIDI 搜谱导航清单（`FREE_MIDI_SOURCES`）与纯 MIDI 拖放演出导演引擎。 |
-| `core/midi-cloud-catalog.js` | 共享云曲库引擎 | 桌面与手机双端共用：读取 `catalog/manifest.json` 与分类索引块，提供简繁汉字 / 歌手 / 全拼 / 拼音首字母智能排序检索、高优先级 Range 206 / CDN 200 整包自适应拉取、内存 LRU 与 IndexedDB 持久化缓存及跨端分享直链构造。 |
-| `catalog/` | 零算力静态分片曲库 | 存放可扩展总清单 `manifest.json`、华语流行 1,768 首精选索引 `chunks/zh_pop.json`（237 KB）及 749 个均值 61 KB 的原始 MIDI 打包分片 `packs/zh_pop_000..748.bin`（总计 44.46 MB），零数据库算力开销，后续可无缝追加动漫/游戏/古典/吉他等分类。 |
+| `core/midi-cloud-catalog.js` | 共享云曲库引擎 | 桌面与手机双端共用：读取 `catalog/manifest.json` 与 7 个按需懒加载分类块，提供中英双语别名 / 简繁 / 歌手 / 全拼 / 拼音首字母智能评分检索、跨分类自动扩展、并发限流队列（上限 3）与弱网重试、双通道 Gzip 解压（原生 `DecompressionStream` + 纯 JS RFC 1951 兜底）、O(1) 前缀分享直链定位、24 包内存 LRU 与 180 首自动淘汰 IndexedDB 缓存。 |
+| `catalog/` | 万首零算力静态分片曲库 | 存放 7 大分类总清单 `manifest.json`、按需懒加载紧凑元数据索引 `chunks/*.json`（7 块合计 Gzip 传输 ~478 KB）及 1,549 个 Gzip 预压缩分片 `packs/*.zbin`（原始 277.81 MB 压降至 63.21 MB，均包 41.8 KB），完全零数据库与后端算力开销。 |
 | `vinyl/index.html` | 嵌入/独立黑胶工坊 | 物理黑胶压盘与声学实验工坊：新增 `@media (max-width: 680px)` 与 `?mobile=1` 竖屏自适应排版及 `touch-action: none` 防滚动误触搓盘，兼顾桌面双栏与手机竖屏；修复 Android 字体 `33.3` 显示。 |
 | `samples/piano-bank.js` | 离线音频桥接包 | Salamander Yamaha C5 大三角钢琴 22 点小三度实录采样 Base64 桥接包，支持 `file://` 双击断网零报错秒解。 |
 | `samples/ensemble-bank.js` | 离线音频桥接包 | 其余 8 套本地核心真乐器（钢弦木吉他、Rhodes 电钢、弦乐群、小提琴、大提琴、电贝斯、录音室架子鼓、爵士真刷鼓）多点采样桥接包。 |
@@ -75,10 +75,10 @@ flowchart TB
 3. **跨 Frame 零拷贝传输**：`ensureFrameMounted()` 按需挂载 `<iframe src="./vinyl/index.html?embed=shiyue">` → 通过 `postMessage({ type: 'shiyue:press_vinyl', pcmBuffer, sampleRate, durationSec, turns, title, ... }, '*', [pcmBuffer])` 零拷贝送入工坊。
 4. **自适应密纹物理沟槽与完整导出**：`vinyl/index.html` 接收母带 → 动态调用 `configureDiscGeometry(turns, sampleRate)` 调整沟槽圈数与损伤场精度（经典 0~4 号盘保持 18 圈，6 号视乐盘全曲自适应 18~334 圈），HUD 实时显示 `MM:SS / MM:SS · 第 XXX/XXX 圈`，支持拖臂任意跳段、搓盘、倒转、唱头滤波、划痕卡槽、热烤抖晃、40× 显微镜同步与完整整曲 `.wav` 导出。
 
-### 3.3 零算力静态分片云曲库搜歌即播与跨端分享链路
-1. **搜索触发与零延迟匹配**：桌面点「`云曲库`」（或按 `/`）/ 手机点「`搜歌`」→ `ShiyueCloudCatalog.search()` 加载 `catalog/manifest.json` 与 `chunks/zh_pop.json`（237 KB 紧凑元组，仅首开加载一次）→ 支持汉字（简繁归一化）、歌手名、全拼、拼音首字母（如 `ghsy`）及多词组合，结合编配质量分 `q` 实时排序，毫秒级返回结果。
-2. **手势解锁与分层缓存拉取**：点击曲目行 → **同步在用户点击回调内先调用 `audio.ensureContext()` 穿透手机 iOS / 微信自动播放限制** → `fetchMidiArrayBuffer(track)` 按三层缓存依次查找：① IndexedDB（`shiyue_midi_cache_v1`，二次点播 0 流量秒开）；② 内存整包 LRU（24 包）；③ 高优先级网络请求（兼容 HTTP Range 206 单曲精准拉取与腾讯云静态托管 200 整包自动切片，每包均值 61 KB），并校验 `MThd` 魔数。
-3. **自动配器即刻合奏与好友直链**：拉取到的 `ArrayBuffer` 直接喂给 `symphonyAudio.loadMidiArrayBuffer()` → 自动识别 GM 乐器并动态登台 18 套真实乐器 → 关闭抽屉自动开奏；点「`分享此曲`」生成跨端目录直链 `?track=zh0001`，手机打开根路径自动携带参数跳转 `mobile.html?track=zh0001` 并弹出好友点歌快捷横幅。
+### 3.3 万首零算力静态分片云曲库搜歌即播与防崩链路
+1. **按需懒加载与双语智能检索**：桌面点「`云曲库`」（或按 `/`）/ 手机点「`搜歌`」→ 首开仅加载 `manifest.json` 与默认 `zh_pop.json`（Gzip 仅 83 KB）毫秒出列表；切换其他分类按需拉取单块索引，输入关键词且当前分类无结果时以并发上限 3 的限流队列自动扩展至全库 10,000 首检索；支持中英文歌名、简繁归一化、作曲家/游戏/动漫/国歌中文别名（如 `卡农`/`贝多芬`/`宫崎骏`/`马里奥`/`中国国歌`）、全拼及拼音首字母。
+2. **手势解锁、双通道解压与分层防爆缓存**：点击曲目行 → **同步在点击手势内解锁 `AudioContext` 穿透手机 iOS / 微信自动播放限制** → `fetchMidiArrayBuffer(track)` 依次查：① IndexedDB（`shiyue_midi_cache_v1`，超 180 首自动按 LRU 清理防爆存储）；② 内存已解压整包 LRU（24 包，同包相邻 8–14 首 0 流量 0 解压秒开）；③ 高优先级拉取均值 41.8 KB 的 Gzip `.zbin` 分片（弱网自动重试 1 次）→ 优先通过 C++ 原生 `DecompressionStream('gzip')`（<1ms）解压，老旧设备自动回退内置纯 JS RFC 1951 `inflateRaw`（~4ms）并校验 `MThd` 魔数。
+3. **O(1) 跨端分享直链与自动配器**：点「`分享此曲`」生成目录根路径直链（如 `?track=zh0001` / `?track=cls0001`）；好友打开时 `getTrackById()` 根据 ID 前缀直接命中唯一所属分类块（免拉全库），手机端自动跳转 `mobile.html` 并弹出好友点歌横幅，点击即自动配器 18 套真实乐器开奏。
 
 ---
 
@@ -110,6 +110,11 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 | `TC-C2` | 汉字 / 歌手 / 拼音首字母搜歌与一键自动播放 | 桌面打开「云曲库」加载 1,768 首华语流行，搜 `ghsy` 命中《光辉岁月》、搜 `周杰伦` 置顶《七里香完整版》，点击即关弹层并自动配器为「流行摇滚真乐队」开奏；移动搜 `王菲` 点播自动开奏并展示「分享」按钮；并在内置浏览器（`1280×800`）完成实时视觉与播放进度推进验收。 | 通过（全链路 0 报错） |
 | `TC-C3` | 跨端分享直链（`?track=zh0001`）自动路由与点歌横幅 | 桌面打开 `?track=zh0001` 自动预载《七里香完整版 · 周杰伦》；手机 UA 打开根路径 `/?track=zh0001` 自动保留参数路由至 `mobile.html?track=zh0001` 并弹出好友点歌横幅，轻点横幅即刻开奏。 | 通过 |
 | `TC-C4` | 腾讯云上海站公网手机端零算力分片直连验收 | 部署 751 个云曲库文件（749 个均值 61 KB `.bin` 分片）与双端新版至 `/shiyue/`，公网直连校验 `manifest.json`、`zh_pop.json`、首尾 `.bin` 与 `MThd` 切片均返 `200 OK`；无头 Chrome 模拟手机直连 `mobile.html` 搜「七里香」点击自动拉取 36 KB `zh_pop_037.bin` 并成功自动配器开奏，0 报错。 | 通过 |
+| `TC-10K-1` | 万首 7 大分类按需懒加载、动态热搜与跨分类双语搜索 | 运行 `verify_shiyue_cloud_10k.js`：桌面（`1440×900` / `1280×720` / `760×900`）与移动（`390×844` / `360×800`）全部严格 `0 <canvas>`、`ox=0, oy=0`、0 报错；首开云曲库仅请求 `zh_pop.json` 1 块；切换「古典钢琴」热搜即时切为 `卡农/贝多芬/肖邦…`；在华语标签搜「中国国歌」自动跨全库命中《中国国歌 · 义勇军进行曲》；7 大分类双语关键词（`宫崎骏` 51 / `泰坦尼克` 2 / `马里奥` 86 / `迈克尔杰克逊` 17 / `塔雷加` 35 / `梁祝` 5 / `ghsy` 3）全部命中。 | 通过（退出码 0，0 报错） |
+| `TC-10K-2` | 双通道 Gzip `.zbin` 解压与老旧设备纯 JS 兜底校验 | 桌面端点击《卡农 Canon · dance remix》与移动端点击《超级马里奥》通过原生 `DecompressionStream('gzip')` 毫秒解压 `.zbin` 自动开奏；并在浏览器中强制置空 `window.DecompressionStream` 模拟老旧 iOS 15 走纯 JS RFC 1951 `inflateRaw` 兜底通道，成功解压《泰坦尼克号 (My Heart Will Go On)》（20,659 字节，`MThd` 校验通过）。 | 通过 |
+| `TC-10K-3` | O(1) 分享直链精准定位与旧链向后兼容 | 访问 `?track=cls0001` 仅拉取 `classical.json` 1 块（免拉全库）加载维瓦尔第《Spring》；手机 UA 访问旧链接 `/?track=zh0001` 自动路由 `mobile.html?track=zh0001` 且仅拉 `zh_pop.json` 1 块并弹出《七里香完整版 · 周杰伦》点歌横幅。 | 通过 |
+| `TC-10K-4` | 内置浏览器万首多分类视觉与交互验收 | 在 Antigravity 内置浏览器（`1280×800`）核验 8 个分类胶囊两行齐整无遮挡、切分类热搜实时切换、搜「卡农」点击加载 `classical_003.zbin`（200 OK）后自动配器为「流行交响弦乐团」持续推进演奏、4 组原生表单控件同步律动。 | 通过（截图逐项核验） |
+| `TC-10K-5` | 腾讯云上海站万首压缩分片公网手机端 E2E 验收 | 清理旧 749 个未压缩 `.bin` 后部署 1,557 个万首压缩分片文件与双端前端至 `/shiyue/`；公网直连校验 `manifest.json`（v2, `totalTracks=10000`, `cats=7`, `packs=1549`）与多分类 `.zbin`（`gzipMagic=true`）均返 `200 OK`；无头 Chrome 模拟 iPhone 直连公网 `mobile.html` 搜「卡农」自动拉取 `classical_003.zbin` 并自动开奏，0 报错。 | 通过 |
 
 ---
 
@@ -121,7 +126,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
   2. **本地采样加载排查**：检查 Network 中 `./samples/piano-bank.js` 与 `./samples/ensemble-bank.js` 是否返回 `200`（离线双击时检查 `window.__SYMPHONY_LOCAL_BANKS__` 已挂载全部 9 套本地真乐器键）。
   3. **云端扩展乐器断网回退**：切换云端 9 套乐器若离线或 CDN 受限，Console 仅记轻量降级日志，引擎会自动平滑回退到同家族本地真乐器，不中断演奏。
   4. **黑胶工坊联机排查**：确认 `<iframe id="vinyl-frame">` 的 `src` 指向 `./vinyl/index.html?embed=shiyue` 且同源/正常响应 `200`，检查 Console 无 `postMessage` 异常。
-  5. **云曲库拉取与缓存排查**：云曲库依赖 HTTP/HTTPS 协议拉取 `./catalog/manifest.json`、`chunks/*.json` 与 `packs/*.bin`（`file://` 双击模式会自动提示需在 HTTP/线上打开）；若某曲加载慢或报校验失败，检查 Network 中 `.bin` 返回 `200`/`206` 且首 4 字节为 `MThd`，必要时可在 Application → IndexedDB 中清理 `shiyue_midi_cache_v1` 重试。
+  5. **云曲库拉取与解压缓存排查**：云曲库依赖 HTTP/HTTPS 协议按需拉取 `./catalog/manifest.json`、`chunks/*.json` 与 Gzip 压缩分片 `packs/*.zbin`（`file://` 双击模式会自动提示需在 HTTP/线上打开）；若某曲加载失败，检查 Network 中 `.zbin` 返回 `200` 且首 2 字节为 `1F 8B`（Gzip 魔数），现代浏览器走 `DecompressionStream('gzip')`、老旧环境自动走内置纯 JS `inflateRaw` 兜底；必要时可在 Application → IndexedDB 中清理 `shiyue_midi_cache_v1`（系统会在超 180 首时自动淘汰最老缓存）。
 
 ---
 
@@ -129,6 +134,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-14 | **万首防崩云曲库 2.0 扩容上线**：从 `D:\MIDI_Curated\` 30,496 首候选多核解析清洗、全局 SHA-256 去重并按大众常听优先级精准收敛至 **10,000 首** 7 大黄金分类（华语流行 1,768 · 影视动漫 1,232 · 古典钢琴 3,039 · 经典游戏 2,279 · 欧美爵士 443 · 吉他指弹 1,013 · 民乐童谣与各国国歌 226），100% 锁定 `zh0001`~`zh1768` 旧分享 ID 不漂移；引入 **Gzip 预压缩分片 `.zbin`** 将 277.81 MB 原始 MIDI 压降至 **63.21 MB**（1,549 包，均包 **41.8 KB**，压缩比 22.8%）；升级 `core/midi-cloud-catalog.js` 支持按需单分类懒加载、并发上限 3 限流与弱网重试、双通道解压（原生 `DecompressionStream('gzip')` + 内置纯 JS RFC 1951 `inflateRaw` 老旧设备兜底）、O(1) 前缀分享直链定位与 180 首自动淘汰 IndexedDB 缓存；双端 UI 升级为 7 大分类胶囊、随分类动态切换的专属热搜词及未命中自动跨全库检索；清理远端旧未压缩包并全量上线腾讯云国内上海站 `/shiyue/`，通过公网手机端 E2E 与内置浏览器验收。 | `core/midi-cloud-catalog.js`, `catalog/*`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 响应用户将云曲库拓展至 10,000 首大众常听曲目并确保数据库与后端高并发零崩溃的需求，通过零数据库纯静态 Gzip 分片与前端防崩策略兼顾手机端极速秒播、低托管空间占用与万级并发稳定性。 |
 | 2026-12-14 | 从 40 万 MIDI 压缩包白名单安全过滤（屏蔽 144 个 `.exe` 与杂项）高速抽取 29 个精品目录共 33,804 首纯 MIDI 至 `D:\MIDI_Curated\`，并首批清洗去重打包 **1,768 首华语流行精选完整曲目** 为零算力静态分片曲库（`catalog/manifest.json` + `237 KB` 拼音首字母索引 + `749` 个均值 61 KB `.bin` 分片包）；新增双端共享引擎 `core/midi-cloud-catalog.js`（简繁/拼音/首字母排序、高优先级 Range/200 自适应拉取、LRU + IndexedDB 本地缓存、跨端直链 `?track=xxx`），全面接入桌面端「云曲库」弹层（`/` 快捷键）与手机端「搜歌」抽屉/随机一首/好友点歌横幅，并将 751 个曲库文件与双端前端增量部署至腾讯云开发国内站 `/shiyue/` 通过公网实测。 | `core/midi-cloud-catalog.js`, `catalog/*`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 满足用户“极速安全解压 MIDI 曲库至 D 盘、接入视乐建库搜索并自动播放、让朋友在手机端免翻墙秒搜秒听”的核心需求，同时规避体验版 PG 数据库算力耗尽风险。 |
 | 2026-12-13 | 通过腾讯云开发 CloudBase 国内站（`ap-shanghai` 环境 `square-skunk-d0gab3zbhc73fea03`）独立子目录 `/shiyue/` 全量上传 129 个纯净静态文件，上线中国大陆手机直连长期静态站点 `https://square-skunk-d0gab3zbhc73fea03-1558121591.tcloudbaseapp.com/shiyue/`，同步更新 `README.md` 与 `PROJECT_REPORT.md`。 | `README.md`, `PROJECT_REPORT.md` | 解决中国大陆手机直连不上 GitHub Pages 及海外测试域受限的问题，提供稳定直连的腾讯云国内长期静态访问地址。 |
 | 2026-12-13 | 新增 `.nojekyll` 零转换标记并正式开通 **GitHub Pages 永久静态托管**（`https://phhde2006.github.io/shiyue/`），全相对路径零改动支持电脑/手机双端自动分流与直连访问，同步更新 `README.md` 与 `PROJECT_REPORT.md`。 | `.nojekyll`, `README.md`, `PROJECT_REPORT.md` | 解决 EdgeOne 默认测试域名在手机直连受限及用户担忧临时过期的问题，提供永久稳定可一直访问的纯静态线上地址。 |

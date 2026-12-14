@@ -3530,7 +3530,7 @@
               <div class="orch-cmd-left">
                 <button type="button" class="orch-play-btn" id="orch-btn-play" title="播放或暂停 (快捷键 Space)">▶ 播放</button>
                 <button type="button" class="orch-icon-btn active" id="orch-btn-loop" title="单曲循环开关">↻</button>
-                <button type="button" class="orch-cloud-btn" id="orch-btn-cloud-lib" title="打开视乐云曲库：搜 1,700+ 华语流行金曲，点击自动配器演奏 (快捷键 /)">云曲库</button>
+                <button type="button" class="orch-cloud-btn" id="orch-btn-cloud-lib" title="打开视乐云曲库：搜 10,000 首华语/影视动漫/古典钢琴/经典游戏/欧美/吉他/民乐，点击自动配器演奏 (快捷键 /)">云曲库</button>
                 <label class="orch-upload-label" title="仅支持上传标准 .mid / .midi 多轨乐谱（也可直接拖进窗口）">
                   <span>传 MIDI</span>
                   <input type="file" id="orch-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" data-orch-role="MIDI 乐谱上传入口 <input type=file>">
@@ -4046,7 +4046,7 @@
     </div>
     <div class="cloud-lib-body">
       <div class="cloud-search-row">
-        <input type="text" class="cloud-search-input" id="cloud-lib-query" placeholder="搜歌名 / 歌手 / 拼音首字母（如 周杰伦、七里香、ghsy、王菲）…" autocomplete="off">
+        <input type="text" class="cloud-search-input" id="cloud-lib-query" placeholder="搜歌名 / 歌手 / 作曲家 / 拼音（如 周杰伦、卡农、天空之城、贝多芬、马里奥、中国国歌）…" autocomplete="off">
         <button type="button" class="cloud-rand-btn" id="cloud-lib-rand" title="从精选高分曲目中随机点一首立即演奏">随机来一首</button>
         <button type="button" class="cloud-clear-btn" id="cloud-lib-clear" title="清空关键词">清空</button>
       </div>
@@ -4062,7 +4062,7 @@
         <span>热门速搜：</span>
       </div>
       <div class="cloud-list-wrap" id="cloud-lib-list">
-        <div class="cloud-empty-box">正在加载华语流行云曲库索引…</div>
+        <div class="cloud-empty-box">正在按需加载云曲库索引…</div>
       </div>
     </div>
     <div class="guide-foot">
@@ -8853,12 +8853,13 @@
   const cloudFallbackExt = document.getElementById('cloud-lib-fallback-ext');
 
   const cloudState = {
-    category: 'all',
+    category: 'zh_pop',
     sort: 'quality',
     offset: 0,
     limit: 40,
     searchTimer: null,
     booted: false,
+    lastHotKey: '',
     busyId: ''
   };
 
@@ -8891,28 +8892,37 @@
     });
   }
 
-  function renderCloudFilters(categories, hotQueries, totalCatalogTracks) {
+  function renderCloudFilters(categories, hotQueries, totalCatalogTracks, activeCategory) {
+    const activeCat = activeCategory || cloudState.category;
     if (cloudSub) {
-      cloudSub.textContent = `共收录 ${totalCatalogTracks} 首高质完整 MIDI · 支持汉字 / 歌手 / 拼音首字母秒搜`;
+      cloudSub.textContent = `共收录 ${totalCatalogTracks} 首高质完整 MIDI（${(categories || []).length} 大分类 · 按需加载）· 支持中英文 / 歌手 / 拼音秒搜`;
     }
-    if (cloudCatTabs && !cloudState.booted) {
-      cloudCatTabs.innerHTML = '';
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.className = 'cloud-pill-btn' + (cloudState.category === 'all' ? ' active' : '');
-      allBtn.dataset.cat = 'all';
-      allBtn.textContent = `全部 (${totalCatalogTracks})`;
-      cloudCatTabs.appendChild(allBtn);
-      for (const c of (categories || [])) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'cloud-pill-btn' + (cloudState.category === c.id ? ' active' : '');
-        b.dataset.cat = c.id;
-        b.textContent = `${c.name} (${c.count})`;
-        cloudCatTabs.appendChild(b);
+    if (cloudCatTabs) {
+      if (!cloudState.booted) {
+        cloudCatTabs.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'cloud-pill-btn' + (activeCat === 'all' ? ' active' : '');
+        allBtn.dataset.cat = 'all';
+        allBtn.textContent = `全部 (${totalCatalogTracks})`;
+        cloudCatTabs.appendChild(allBtn);
+        for (const c of (categories || [])) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cloud-pill-btn' + (activeCat === c.id ? ' active' : '');
+          b.dataset.cat = c.id;
+          b.textContent = `${c.name} (${c.count})`;
+          cloudCatTabs.appendChild(b);
+        }
+      } else {
+        cloudCatTabs.querySelectorAll('.cloud-pill-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.cat === activeCat);
+        });
       }
     }
-    if (cloudHotRow && !cloudState.booted) {
+    const hotKey = activeCat + '|' + (hotQueries || []).join(',');
+    if (cloudHotRow && cloudState.lastHotKey !== hotKey) {
+      cloudState.lastHotKey = hotKey;
       cloudHotRow.innerHTML = '<span>热门速搜：</span>';
       for (const h of (hotQueries || [])) {
         const chip = document.createElement('button');
@@ -9031,9 +9041,13 @@
         category: cloudState.category,
         sort: cloudState.sort,
         limit: cloudState.limit,
-        offset: cloudState.offset
+        offset: cloudState.offset,
+        autoExpandAll: true
       });
-      renderCloudFilters(res.categories, res.hotQueries, res.totalCatalogTracks);
+      if (res.expandedToAll && res.effectiveCategory) {
+        cloudState.category = res.effectiveCategory;
+      }
+      renderCloudFilters(res.categories, res.hotQueries, res.totalCatalogTracks, res.effectiveCategory || cloudState.category);
 
       if (resetOffset) {
         cloudListWrap.innerHTML = '';
@@ -9068,9 +9082,11 @@
       }
 
       if (cloudStatus) {
+        const curCatObj = (res.categories || []).find((c) => c.id === (res.effectiveCategory || cloudState.category));
+        const scopeLabel = curCatObj ? curCatObj.name : `全库 ${res.totalCatalogTracks} 首`;
         cloudStatus.textContent = kw
-          ? `共命中 ${res.total} 首与「${kw}」相关的华语曲目 · 点击即自动配器开奏`
-          : `已展示前 ${shown} / ${res.total} 首精选华语流行 · 支持歌名/歌手/拼音首字母搜索`;
+          ? `${res.expandedToAll ? '已自动跨全库检索 · ' : ''}在「${scopeLabel}」命中 ${res.total} 首「${kw}」相关曲目 · 点击即自动配器开奏`
+          : `「${scopeLabel}」已展示前 ${shown} / ${res.total} 首 · 切换分类按需秒载，搜歌自动覆盖全库`;
       }
     } catch (err) {
       const msg = err && err.message ? err.message : '网络异常';
