@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="paperBg" cx="42%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#FAF7EF"/>
+      <stop offset="100%" stop-color="#ECE6D6"/>
+    </radialGradient>
+    <radialGradient id="vinylDisc" cx="38%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#353330"/>
+      <stop offset="48%" stop-color="#191817"/>
+      <stop offset="100%" stop-color="#0E0D0C"/>
+    </radialGradient>
+    <linearGradient id="goldBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EBD39D"/>
+      <stop offset="50%" stop-color="#C69D4F"/>
+      <stop offset="100%" stop-color="#8C6929"/>
+    </linearGradient>
+    <radialGradient id="rubyDot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF6B66"/>
+      <stop offset="65%" stop-color="#D9322C"/>
+      <stop offset="100%" stop-color="#D9322C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#paperBg)" stroke="#C7A667" stroke-width="2"/>
+  <!-- 极简底部蓝/琥珀滑块弧线呼应原生表单 -->
+  <path d="M12 49 A25 25 0 0 0 32 56" fill="none" stroke="#2F5EDB" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="20.5" cy="53.6" r="2.6" fill="#E89A34" stroke="#FAF7EF" stroke-width="1"/>
+  <!-- 物理黑胶唱片 -->
+  <circle cx="29" cy="31" r="22" fill="url(#vinylDisc)" stroke="#B7924A" stroke-width="1.4"/>
+  <circle cx="29" cy="31" r="18.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.11" stroke-width="0.9"/>
+  <circle cx="29" cy="31" r="14.6" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="0.9"/>
+  <circle cx="29" cy="31" r="11.2" fill="none" stroke="#D8B671" stroke-opacity="0.22" stroke-width="0.9"/>
+  <!-- 香槟金盘心与轴孔 -->
+  <circle cx="29" cy="31" r="8.2" fill="url(#goldBrass)"/>
+  <circle cx="29" cy="31" r="2.2" fill="#171614"/>
+  <!-- 拉丝黄铜唱臂与红宝石激光针尖 -->
+  <circle cx="51" cy="18" r="5" fill="url(#goldBrass)" stroke="#7E5E24" stroke-width="1"/>
+  <circle cx="51" cy="18" r="1.9" fill="#2A241A"/>
+  <path d="M50 22 L45.5 34.5 L38.5 40.5" fill="none" stroke="url(#goldBrass)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="33.5" y="38.2" width="6.5" height="4.2" rx="1.2" transform="rotate(-38 36.7 40.3)" fill="#9E7932"/>
+  <circle cx="34.2" cy="42.4" r="3.4" fill="url(#rubyDot)"/>
+  <circle cx="34.2" cy="42.4" r="1.3" fill="#FF9894"/>
+</svg>

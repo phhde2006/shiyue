@@ -32,7 +32,9 @@
   } catch (_) {}
 })();
 </script>
-<link id="dyn-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318191C'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%231E5EFF'/%3E%3C/svg%3E">
+<link id="dyn-favicon" rel="icon" type="image/svg+xml" href="./assets/shiyue-vinyl-icon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/shiyue-icon-64.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./assets/shiyue-icon-192.png">
 <style>
   :root {
     --bg: #F4F3EE;
@@ -108,22 +110,29 @@
   }
 
   .brand-mark {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 9px;
-    background: linear-gradient(145deg, #242733 0%, #121318 100%);
-    color: #fff;
+    background: #F1EEE3;
+    overflow: hidden;
     display: grid;
     place-items: center;
-    box-shadow: 0 2px 8px rgba(17, 19, 26, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 8px rgba(154, 120, 56, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    border: 1.2px solid rgba(167, 130, 59, 0.58);
     flex-shrink: 0;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
   .brand-mark:hover {
-    transform: translateY(-1px) scale(1.03);
-    box-shadow: 0 4px 12px rgba(30, 94, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px) scale(1.04);
+    box-shadow: 0 4px 12px rgba(167, 130, 59, 0.34);
+  }
+
+  .brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .brand-mark svg {
@@ -131,6 +140,32 @@
     height: 24px;
     display: block;
   }
+
+  .tool-btn.comm-btn {
+    border-color: rgba(167, 130, 59, 0.52);
+    background: linear-gradient(180deg, #FDF9EE 0%, #F6EED9 100%);
+    color: #5C4418;
+    font-weight: 700;
+  }
+  .tool-btn.comm-btn:hover {
+    border-color: #A7823B;
+    background: #F4E9CC;
+    color: #2E2009;
+  }
+  .stage-comm-link {
+    margin-left: 8px;
+    border: none;
+    background: transparent;
+    color: #8C6825;
+    font-weight: 700;
+    font-size: inherit;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 0 2px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .stage-comm-link:hover { color: var(--accent); }
 
   .brand-text {
     display: flex;
@@ -3455,26 +3490,8 @@
   <!-- 顶部精密控制栏 -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true" title="视乐 · 声波之瞳">
-        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="syEyeArc" x1="3" y1="14" x2="25" y2="14" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.72"/>
-              <stop offset="50%" stop-color="#F8FAFC" stop-opacity="0.96"/>
-              <stop offset="100%" stop-color="#F5B94E" stop-opacity="0.88"/>
-            </linearGradient>
-            <linearGradient id="syCoreBar" x1="14" y1="7" x2="14" y2="21" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#7DD3FC"/>
-              <stop offset="55%" stop-color="#818CF8"/>
-              <stop offset="100%" stop-color="#F5B94E"/>
-            </linearGradient>
-          </defs>
-          <path d="M3.6 14C6.8 8.3 10.4 6.2 14 6.2C17.6 6.2 21.2 8.3 24.4 14C21.2 19.7 17.6 21.8 14 21.8C10.4 21.8 6.8 19.7 3.6 14Z" stroke="url(#syEyeArc)" stroke-width="1.55" stroke-linejoin="round"/>
-          <rect x="9.6" y="11.2" width="2.1" height="5.6" rx="1.05" fill="#38BDF8"/>
-          <rect x="12.95" y="8.9" width="2.1" height="10.2" rx="1.05" fill="url(#syCoreBar)"/>
-          <rect x="16.3" y="10.4" width="2.1" height="7.2" rx="1.05" fill="#F5B94E"/>
-          <circle cx="20.4" cy="9.4" r="1.15" fill="#FDE68A"/>
-        </svg>
+      <div class="brand-mark" aria-hidden="true" title="视乐 · 物理黑胶唱片图标">
+        <img src="./assets/shiyue-icon-192.png" alt="视乐黑胶图标">
       </div>
       <div class="brand-text">
         <div class="brand-title">视乐</div>
@@ -3508,6 +3525,9 @@
       </button>
       <button type="button" class="tool-btn guide-btn" id="btn-guide" title="打开各模块玩法与操作指南 (快捷键 ?)">
         指南
+      </button>
+      <button type="button" class="tool-btn comm-btn" id="btn-community" data-open-community title="提建议、填共享建议表或加入 QQ 交流群 1140338577">
+        建议/群
       </button>
       <button type="button" class="tool-btn active" id="btn-sound" title="开启或静音声音">
         <span class="dot-ind"></span><span id="sound-text">声音</span>
@@ -3727,7 +3747,7 @@
       <!-- 舞台底部微提示、独奏真乐器选单与可点键盘 -->
       <div class="stage-footer-bar">
         <div class="stage-hint" id="stage-hint">
-          拖入 .mid 乐谱自动编排 · 点「找 MIDI」免费搜谱 · 按 <strong>A–K</strong> 锁调即兴
+          拖入 .mid 乐谱自动编排 · 按 <strong>A–K</strong> 锁调即兴 · <button type="button" class="stage-comm-link" data-open-community>提建议 / 加群 1140338577</button>
         </div>
         <div class="solo-inst-bar" id="solo-inst-bar" aria-label="当前独奏舞台乐器选择">
           <span class="solo-inst-dot" id="solo-inst-dot" title="真实乐器采样就绪"></span>
@@ -3810,13 +3830,7 @@
     <div class="guide-head">
       <div class="guide-head-left">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3.6 14C6.8 8.3 10.4 6.2 14 6.2C17.6 6.2 21.2 8.3 24.4 14C21.2 19.7 17.6 21.8 14 21.8C10.4 21.8 6.8 19.7 3.6 14Z" stroke="#E2E8F0" stroke-width="1.55" stroke-linejoin="round"/>
-            <rect x="9.6" y="11.2" width="2.1" height="5.6" rx="1.05" fill="#38BDF8"/>
-            <rect x="12.95" y="8.9" width="2.1" height="10.2" rx="1.05" fill="#A5B4FC"/>
-            <rect x="16.3" y="10.4" width="2.1" height="7.2" rx="1.05" fill="#F5B94E"/>
-            <circle cx="20.4" cy="9.4" r="1.15" fill="#FDE68A"/>
-          </svg>
+          <img src="./assets/shiyue-icon-192.png" alt="视乐黑胶图标">
         </div>
         <div>
           <div class="guide-title" id="guide-modal-title">视乐 · 玩法与使用指南</div>
@@ -4028,7 +4042,7 @@
     </div>
 
     <div class="guide-foot">
-      <span>本地断网同样完整可用（内置 9 套真实录音室采样包）</span>
+      <span><button type="button" class="stage-comm-link" style="margin-left:0;" data-open-community>💬 提建议 / 共享建议表 / QQ群 1140338577 →</button></span>
       <span><a href="./mobile.html" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:12px;">体验手机移动版 →</a>按 Esc 或点击遮罩关闭</span>
     </div>
   </div>
@@ -4116,6 +4130,9 @@
 
 <!-- 共享核心模块 4：黑胶导出交付中心（系统分享/另存选目录/现场试听/精准文件定位指引） -->
 <script src="./core/vinyl-export-sheet.js"></script>
+
+<!-- 共享核心模块 5：建议收集共享表 & QQ 交流群 (1140338577) -->
+<script src="./core/community-feedback.js"></script>
 
 <!-- 内联模块 3：1 号总装架构 · 交响厅舞台 + 原 5 大独奏引擎 + 全局协同 -->
 <script>

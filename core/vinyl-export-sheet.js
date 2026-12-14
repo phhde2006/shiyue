@@ -673,6 +673,11 @@
             <div class="sy-vexp-hist-hd">🎧 本次已导出的黑胶唱片盒（点击随时切换试听或重存）</div>
             <div class="sy-vexp-hist-list" id="sy-vexp-hist-list"></div>
           </div>
+
+          <div style="padding-top:6px;border-top:1px dashed #E4DCC9;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#6E6658;">
+            <span>有改进建议或想点新歌？</span>
+            <button type="button" id="sy-vexp-open-comm" style="border:1px solid rgba(167,130,59,.48);background:#FAF4E6;color:#5B4316;font-weight:700;font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer;">💬 填建议表 / 进 QQ 群 1140338577 →</button>
+          </div>
         </div>
       </div>
     `;
@@ -702,6 +707,15 @@
     };
 
     els.close.addEventListener('click', () => closeModal());
+    const openCommBtn = bd.querySelector('#sy-vexp-open-comm');
+    if (openCommBtn) {
+      openCommBtn.addEventListener('click', () => {
+        closeModal();
+        if (window.ShiyueCommunity && typeof window.ShiyueCommunity.open === 'function') {
+          window.ShiyueCommunity.open();
+        }
+      });
+    }
     bd.addEventListener('click', (e) => {
       if (e.target === bd) closeModal();
     });

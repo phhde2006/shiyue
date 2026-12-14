@@ -19,4 +19,7 @@ dist/
 .env
 .edgeone/*
 .tef_dist/*
-  
+
+# 本地超大 4K 印刷海报位图（留存本地供打印，不占 Git 仓库体积）
+poster/shiyue_roadshow_poster_A2_4K.png
+poster/assets/hero_vinyl_4k.png

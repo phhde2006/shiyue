@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F4F3EE">
+<title>视乐 · 共享建议表</title>
+<link rel="icon" type="image/svg+xml" href="./assets/shiyue-vinyl-icon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/shiyue-icon-64.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./assets/shiyue-icon-192.png">
+<style>
+  :root {
+    --bg: #F4F3EE;
+    --panel: #FCFBF7;
+    --card: #FFFFFF;
+    --ink: #181715;
+    --ink-soft: #635D52;
+    --ink-faint: #968E7F;
+    --line: #E5E0D4;
+    --line-strong: #D4CCB9;
+    --gold: #A7823B;
+    --accent: #1E5EFF;
+    --green: #169C6B;
+    --ruby: #C73E3A;
+    --font-ui: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+  }
+
+  /* 顶部精简导航 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    object-fit: cover;
+    border: 1.5px solid #D3B474;
+    box-shadow: 0 2px 8px rgba(154, 120, 56, 0.22);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .count-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(167, 130, 59, 0.12);
+    border: 1px solid rgba(167, 130, 59, 0.28);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .top-btns {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .tbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tbtn:hover { background: #FFF; border-color: var(--gold); }
+  .tbtn.dark { background: #181715; color: #F5E5C0; border-color: #181715; }
+  .tbtn.dark:hover { background: #2A2722; }
+
+  /* 极简填表卡 */
+  .form-card {
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(24, 23, 21, 0.04);
+  }
+
+  .cat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .cat-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .cat-pill {
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .cat-pill.active {
+    background: #181715;
+    color: #F8E8C4;
+    border-color: #181715;
+  }
+
+  .char-hint {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-faint);
+  }
+
+  .input-area {
+    width: 100%;
+    min-height: 66px;
+    resize: vertical;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: #FCFBF8;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .input-area:focus {
+    border-color: var(--accent);
+    background: #FFF;
+  }
+
+  .submit-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nick-input {
+    width: 180px;
+    max-width: 48%;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: #FCFBF8;
+    outline: none;
+  }
+  .nick-input:focus { border-color: var(--accent); background: #FFF; }
+
+  .submit-btn {
+    border: none;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #FFF;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 9px 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(30, 94, 255, 0.22);
+    transition: background 0.15s, transform 0.12s;
+  }
+  .submit-btn:hover { background: #164EE0; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .form-msg {
+    margin-top: 8px;
+    font-size: 12.5px;
+    min-height: 18px;
+    color: var(--green);
+    font-weight: 600;
+  }
+  .form-msg.err { color: var(--ruby); }
+
+  /* 筛选条 + 共享表格 */
+  .sheet-bar {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .fbtn {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .fbtn.active {
+    background: #FFF;
+    color: var(--ink);
+    border-color: var(--gold);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .sheet-card {
+    margin-top: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(24, 23, 21, 0.04);
+  }
+
+  table.sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  .sheet-table th {
+    background: #F6F4EC;
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  .sheet-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #F0ECE1;
+    vertical-align: middle;
+    line-height: 1.48;
+  }
+
+  .sheet-table tr:last-child td { border-bottom: none; }
+  .sheet-table tbody tr:hover td { background: #FCFAF5; }
+
+  .col-id {
+    width: 48px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  .col-cat { width: 92px; white-space: nowrap; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .badge.song { background: rgba(167, 130, 59, 0.14); color: #7C5C1E; }
+  .badge.feat { background: rgba(30, 94, 255, 0.11); color: #1949C9; }
+  .badge.bug  { background: rgba(199, 62, 58, 0.11); color: #A62B27; }
+
+  .status-mini {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(22, 156, 107, 0.12);
+    color: #0F7B53;
+    vertical-align: middle;
+  }
+
+  .col-content {
+    word-break: break-word;
+    color: var(--ink);
+  }
+
+  .col-meta {
+    width: 145px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .meta-time {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    margin-top: 2px;
+  }
+
+  .col-vote {
+    width: 78px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .vote-btn:hover { border-color: var(--accent); color: var(--accent); background: #F4F7FF; }
+  .vote-btn.voted { background: #1E5EFF; color: #FFF; border-color: #1E5EFF; }
+
+  .empty-row {
+    text-align: center;
+    padding: 36px 16px !important;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+
+  /* 手机端自适应紧凑卡片式表格，彻底杜绝横向滚动溢出 */
+  @media (max-width: 640px) {
+    .wrap { padding: 12px 10px 36px; }
+    .sheet-table thead { display: none; }
+    .sheet-table, .sheet-table tbody, .sheet-table tr, .sheet-table td { display: block; width: 100%; }
+    .sheet-table tr {
+      padding: 11px 12px;
+      border-bottom: 1px solid #ECE7DA;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "cat vote"
+        "content content"
+        "meta meta";
+      gap: 6px 10px;
+      align-items: center;
+    }
+    .sheet-table td { padding: 0; border: none; }
+    .col-id { display: none !important; }
+    .col-cat { grid-area: cat; width: auto; }
+    .col-vote { grid-area: vote; width: auto; text-align: right; }
+    .col-content { grid-area: content; font-size: 14px; }
+    .col-meta { grid-area: meta; width: auto; display: flex; align-items: center; gap: 8px; }
+    .meta-time { display: inline; margin-top: 0; }
+    .nick-input { width: 145px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-icon" src="./assets/shiyue-icon-192.png" alt="视乐黑胶图标">
+      <div>
+        <div class="brand-title">
+          <span>视乐 · 共享建议表</span>
+          <span class="count-pill" id="total-count">加载中</span>
+        </div>
+        <div class="brand-sub">免登录 5 秒填表 · 点歌许愿、提建议、给同好点赞 +1</div>
+      </div>
+    </div>
+    <div class="top-btns">
+      <a class="tbtn" href="./index.html">← 返回视乐</a>
+      <button type="button" class="tbtn dark" data-open-community>💬 QQ 群 1140338577</button>
+      <button type="button" class="tbtn" id="btn-export-csv" title="导出完整共享建议表为 Excel 可直接打开的 CSV 文档">↓ 导出表格</button>
+    </div>
+  </header>
+
+  <section class="form-card" aria-label="提交建议">
+    <div class="cat-row">
+      <div class="cat-pills" id="cat-pills" role="radiogroup" aria-label="建议类型">
+        <button type="button" class="cat-pill active" data-cat="点歌许愿">🎵 点歌许愿</button>
+        <button type="button" class="cat-pill" data-cat="功能建议">💡 功能建议</button>
+        <button type="button" class="cat-pill" data-cat="问题反馈">🛠️ 问题反馈</button>
+      </div>
+      <span class="char-hint" id="char-count">0 / 200</span>
+    </div>
+    <textarea class="input-area" id="sug-content" maxlength="200" placeholder="写下想听的歌名/歌手，或对《视乐》的任何改进建议…"></textarea>
+    <div class="submit-row">
+      <input type="text" class="nick-input" id="sug-nick" maxlength="24" placeholder="称呼（选填）">
+      <button type="button" class="submit-btn" id="btn-submit">提交到共享表</button>
+    </div>
+    <div class="form-msg" id="form-msg" aria-live="polite"></div>
+  </section>
+
+  <div class="sheet-bar">
+    <div class="filter-group" id="filter-group">
+      <button type="button" class="fbtn active" data-filter="ALL">全部</button>
+      <button type="button" class="fbtn" data-filter="点歌许愿">点歌许愿</button>
+      <button type="button" class="fbtn" data-filter="功能建议">功能建议</button>
+      <button type="button" class="fbtn" data-filter="问题反馈">问题反馈</button>
+    </div>
+    <div class="filter-group">
+      <button type="button" class="fbtn active" id="sort-latest">最新</button>
+      <button type="button" class="fbtn" id="sort-hot">最热</button>
+      <button type="button" class="fbtn" id="btn-refresh">↻ 刷新</button>
+    </div>
+  </div>
+
+  <section class="sheet-card" aria-label="实时共享建议表格">
+    <table class="sheet-table">
+      <thead>
+        <tr>
+          <th class="col-id">#</th>
+          <th class="col-cat">类型</th>
+          <th>建议 / 点歌内容</th>
+          <th class="col-meta">乐友 · 时间</th>
+          <th class="col-vote">附议</th>
+        </tr>
+      </thead>
+      <tbody id="sheet-tbody">
+        <tr><td colspan="5" class="empty-row">正在连接云端共享建议表…</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script src="./core/community-feedback.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const ENV_ID = 'square-skunk-d0gab3zbhc73fea03';
+  const PUBLISHABLE_KEY = 'eyJhbGciOiJSUzI1NiIsImtpZCI6ImQyNGQ5MTU0LTViNTUtNDgwYy1hM2ZhLTdkY2M2MzZkMDEwMiJ9.eyJpc3MiOiJodHRwczovL3NxdWFyZS1za3Vuay1kMGdhYjN6YmhjNzNmZWEwMy5hcC1zaGFuZ2hhaS50Y2ItYXBpLnRlbmNlbnRjbG91ZGFwaS5jb20iLCJzdWIiOiJhbm9uIiwiYXVkIjoic3F1YXJlLXNrdW5rLWQwZ2FiM3piaGM3M2ZlYTAzIiwiZXhwIjo0MTAwODQ1NzcyLCJpYXQiOjE3OTcxNjI1NzIsIm5vbmNlIjoiTjdpdGlPUVpUaEtCZVRSc1VCVEhtZyIsImF0X2hhc2giOiJON2l0aU9RWlRoS0JlVFJzVUJUSG1nIiwibmFtZSI6IkFub255bW91cyIsInNjb3BlIjoiYW5vbnltb3VzIiwicHJvamVjdF9pZCI6InNxdWFyZS1za3Vuay1kMGdhYjN6YmhjNzNmZWEwMyIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.YDrlzJEbl-BKRZiCtjShczeKSX_PBekx2gr9KD4rO0pae0zKXEhkRHbV5xwt131c4Aw6tpEkvjXZZf7STOPfWvajOK4AzsduCIqf0Omh-XnFtQM48HTHufQWURiocpFPgJ9hvAxVXjdzNJTdtcASYevl5LBDkpWTvxwocfEDpaSx_pYfLd2Tngti3bI8JwmxemBCNUe2u4pwuoVkDKl3uoE-M5_509U17H8--Klu6p5bbCc0YNw5JT0mJcO3CMPXnkEAGv1wCVAfdYzFeW70vunuCXgzTu7dt0Rmypgjh8XxTO2XawjcdR5YJBkKzJEZMJRzZAWPGeOLrKnEGdAU5A';
+  const API_BASE = `https://${ENV_ID}.api.tcloudbasegateway.com/v1/rdb/rest`;
+  const HEADERS = {
+    'Authorization': 'Bearer ' + PUBLISHABLE_KEY,
+    'Content-Type': 'application/json'
+  };
+  const VOTED_KEY = 'shiyue_sug_voted_ids_v1';
+  const LAST_POST_KEY = 'shiyue_sug_last_post_v1';
+
+  let rows = [];
+  let selectedCat = '点歌许愿';
+  let activeFilter = 'ALL';
+  let sortMode = 'latest';
+  let votedSet = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(VOTED_KEY) || '[]');
+    if (Array.isArray(saved)) saved.forEach((id) => votedSet.add(Number(id)));
+  } catch (_) {}
+
+  const elCount = document.getElementById('total-count');
+  const elContent = document.getElementById('sug-content');
+  const elNick = document.getElementById('sug-nick');
+  const elChar = document.getElementById('char-count');
+  const elSubmit = document.getElementById('btn-submit');
+  const elMsg = document.getElementById('form-msg');
+  const elTbody = document.getElementById('sheet-tbody');
+  const elSortLatest = document.getElementById('sort-latest');
+  const elSortHot = document.getElementById('sort-hot');
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function catClass(cat) {
+    if (cat === '点歌许愿') return 'song';
+    if (cat === '问题反馈') return 'bug';
+    return 'feat';
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function setMsg(text, isErr) {
+    elMsg.textContent = text || '';
+    elMsg.className = 'form-msg' + (isErr ? ' err' : '');
+  }
+
+  function renderTable() {
+    const list = rows
+      .filter((r) => activeFilter === 'ALL' || r.category === activeFilter)
+      .slice()
+      .sort((a, b) => {
+        if (sortMode === 'hot') {
+          return (b.votes - a.votes) || (new Date(b.created_at) - new Date(a.created_at));
+        }
+        return (new Date(b.created_at) - new Date(a.created_at)) || (b.id - a.id);
+      });
+
+    elCount.textContent = `${rows.length} 条`;
+
+    if (!list.length) {
+      elTbody.innerHTML = '<tr><td colspan="5" class="empty-row">当前分类还没有记录，来写第一条吧！</td></tr>';
+      return;
+    }
+
+    elTbody.innerHTML = list.map((r) => {
+      const voted = votedSet.has(Number(r.id));
+      const stTag = r.status && r.status !== '待查看'
+        ? `<span class="status-mini">${esc(r.status)}</span>`
+        : '';
+      return `<tr>
+        <td class="col-id">#${Number(r.id)}</td>
+        <td class="col-cat"><span class="badge ${catClass(r.category)}">${esc(r.category)}</span></td>
+        <td class="col-content">${esc(r.content)}${stTag}</td>
+        <td class="col-meta"><span>${esc(r.nickname || '匿名乐友')}</span><span class="meta-time">${fmtTime(r.created_at)}</span></td>
+        <td class="col-vote">
+          <button type="button" class="vote-btn${voted ? ' voted' : ''}" data-vote-id="${Number(r.id)}" ${voted ? 'disabled' : ''}>
+            👍 <span>${Number(r.votes || 1)}</span>
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function loadRows() {
+    try {
+      const url = `${API_BASE}/shiyue_suggestions?select=id,category,content,nickname,device_hint,votes,status,created_at&order=created_at.desc&limit=200`;
+      const res = await fetch(url, { headers: HEADERS });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      rows = Array.isArray(data) ? data : [];
+      renderTable();
+    } catch (err) {
+      elCount.textContent = '离线';
+      elTbody.innerHTML = '<tr><td colspan="5" class="empty-row">暂时无法连接云端共享表，请稍后刷新或直接加入 QQ 群 1140338577 留言。</td></tr>';
+    }
+  }
+
+  async function submitSuggestion() {
+    const content = elContent.value.trim();
+    if (content.length < 2) {
+      setMsg('请至少写 2 个字再提交哦。', true);
+      elContent.focus();
+      return;
+    }
+    const lastTs = Number(localStorage.getItem(LAST_POST_KEY) || 0);
+    if (Date.now() - lastTs < 8000) {
+      setMsg('提交太快啦，请稍等几秒再发下一条。', true);
+      return;
+    }
+
+    const nickname = (elNick.value.trim() || '匿名乐友').slice(0, 24);
+    const deviceHint = /Android|iPhone|iPod|Mobile|HarmonyOS|MicroMessenger/i.test(navigator.userAgent || '') ? '手机' : '电脑';
+
+    elSubmit.disabled = true;
+    elSubmit.textContent = '提交中…';
+    setMsg('');
+
+    try {
+      const res = await fetch(`${API_BASE}/shiyue_suggestions`, {
+        method: 'POST',
+        headers: { ...HEADERS, 'Prefer': 'return=representation' },
+        body: JSON.stringify({
+          category: selectedCat,
+          content,
+          nickname,
+          device_hint: deviceHint
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const created = await res.json();
+      if (Array.isArray(created) && created[0]) {
+        rows.unshift(created[0]);
+      } else {
+        await loadRows();
+      }
+      localStorage.setItem(LAST_POST_KEY, String(Date.now()));
+      elContent.value = '';
+      elChar.textContent = '0 / 200';
+      activeFilter = 'ALL';
+      document.querySelectorAll('#filter-group .fbtn').forEach((b) => b.classList.toggle('active', b.dataset.filter === 'ALL'));
+      renderTable();
+      setMsg('✓ 已写入共享建议表！感谢你的好点子。');
+    } catch (err) {
+      setMsg('提交失败，请检查网络或直接进 QQ 群 1140338577 告诉作者。', true);
+    } finally {
+      elSubmit.disabled = false;
+      elSubmit.textContent = '提交到共享表';
+    }
+  }
+
+  async function upvote(id, btn) {
+    if (votedSet.has(id)) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${API_BASE}/rpc/shiyue_upvote_suggestion`, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({ p_id: id })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const nextVotes = Number(await res.json());
+      votedSet.add(id);
+      try { localStorage.setItem(VOTED_KEY, JSON.stringify(Array.from(votedSet))); } catch (_) {}
+      const item = rows.find((r) => Number(r.id) === id);
+      if (item && nextVotes > 0) item.votes = nextVotes;
+      renderTable();
+    } catch (_) {
+      btn.disabled = false;
+    }
+  }
+
+  function exportCsv() {
+    if (!rows.length) {
+      setMsg('当前还没有可导出的建议记录。', true);
+      return;
+    }
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [['编号', '类型', '建议/点歌内容', '乐友', '端', '附议数', '状态', '提交时间'].map(q).join(',')];
+    rows.forEach((r) => {
+      lines.push([r.id, r.category, r.content, r.nickname, r.device_hint, r.votes, r.status, fmtTime(r.created_at)].map(q).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `视乐共享建议表_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    setMsg('✓ 已导出 CSV 表格（可用 Excel / WPS 直接打开）。');
+  }
+
+  document.getElementById('cat-pills').addEventListener('click', (e) => {
+    const b = e.target.closest('.cat-pill');
+    if (!b) return;
+    selectedCat = b.dataset.cat;
+    document.querySelectorAll('#cat-pills .cat-pill').forEach((x) => x.classList.toggle('active', x === b));
+  });
+
+  elContent.addEventListener('input', () => {
+    elChar.textContent = `${elContent.value.length} / 200`;
+  });
+
+  elSubmit.addEventListener('click', submitSuggestion);
+  document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+  document.getElementById('btn-refresh').addEventListener('click', loadRows);
+
+  document.getElementById('filter-group').addEventListener('click', (e) => {
+    const b = e.target.closest('.fbtn');
+    if (!b) return;
+    activeFilter = b.dataset.filter;
+    document.querySelectorAll('#filter-group .fbtn').forEach((x) => x.classList.toggle('active', x === b));
+    renderTable();
+  });
+
+  elSortLatest.addEventListener('click', () => {
+    sortMode = 'latest';
+    elSortLatest.classList.add('active');
+    elSortHot.classList.remove('active');
+    renderTable();
+  });
+
+  elSortHot.addEventListener('click', () => {
+    sortMode = 'hot';
+    elSortHot.classList.add('active');
+    elSortLatest.classList.remove('active');
+    renderTable();
+  });
+
+  elTbody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-vote-id]');
+    if (!btn) return;
+    upvote(Number(btn.dataset.voteId), btn);
+  });
+
+  // 在建议表页面自身不再弹出右下角重复提醒条
+  if (window.ShiyueCommunity && window.ShiyueCommunity.hideNudge) {
+    window.ShiyueCommunity.hideNudge(false);
+  }
+  loadRows();
+})();
+</script>
+</body>
+</html>

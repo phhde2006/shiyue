@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视乐 ShiYue · A2 4K 路演海报（3:4）</title>
+  <style>
+    /* 默认直接匹配本机已安装字体（零 404）；?export=1 导出 4K 时由脚本额外注入 /__local_fonts__/ 直挂保证 */
+    @font-face {
+      font-family: "PosterSerifHeavy";
+      src: local("Source Han Serif SC Heavy"),
+           local("SourceHanSerifSC-Heavy"),
+           local("Noto Serif SC Black"),
+           local("STSong");
+      font-weight: 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "PosterSansBold";
+      src: local("HarmonyOS Sans SC Bold"),
+           local("HarmonyOS_Sans_SC_Bold"),
+           local("Noto Sans SC Bold"),
+           local("Microsoft YaHei Bold");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "PosterSansMedium";
+      src: local("Noto Sans SC Medium"),
+           local("PingFang SC Medium"),
+           local("Microsoft YaHei");
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "PosterSansRegular";
+      src: local("MiSans Regular"),
+           local("MiSans"),
+           local("Noto Sans SC"),
+           local("Microsoft YaHei");
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    :root {
+      --paper: #F1EEE3;
+      --ink: #171614;
+      --ink-sub: #3A3630;
+      --ink-muted: #706758;
+      --gold: #A7823B;
+      --gold-bright: #CFA95C;
+      --gold-line: rgba(154, 120, 56, 0.30);
+      --gold-soft: rgba(167, 130, 59, 0.12);
+      --vinyl-dark: #181715;
+      --accent-blue: #2F5EDB;
+      --accent-ruby: #C73E3A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: #E5E1D4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    /* 导出模式：无外灰边，画布严格占满 1800x2400（配合 2x DPR = 3600x4800 真 4K） */
+    body.export-mode {
+      width: 1800px;
+      height: 2400px;
+      background: var(--paper);
+      overflow: hidden;
+      display: block;
+    }
+
+    /* 预览模式自动等比 3:4 缩放居中适配屏幕 */
+    body:not(.export-mode) {
+      height: 100vh;
+      overflow: hidden;
+      padding: 20px;
+    }
+    .preview-shell {
+      position: relative;
+      flex-shrink: 0;
+    }
+    body:not(.export-mode) .poster {
+      box-shadow: 0 28px 80px rgba(23, 22, 20, 0.22), 0 4px 18px rgba(23, 22, 20, 0.08);
+      transform-origin: top left;
+    }
+
+    .poster {
+      position: relative;
+      width: 1800px;
+      height: 2400px;
+      min-width: 1800px;
+      min-height: 2400px;
+      flex-shrink: 0;
+      background: var(--paper);
+      overflow: hidden;
+      font-family: "PosterSansMedium", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+    }
+
+    /* 1. 4K Banana 3 主视觉底层（无缝平铺） */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 1800px;
+      height: 2400px;
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 极细腻的顶部/底部纸面融合渐变，确保刊头与底部区域纯净平滑 */
+    .paper-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg,
+          rgba(241, 238, 227, 0.72) 0%,
+          rgba(241, 238, 227, 0.0) 18%,
+          rgba(241, 238, 227, 0.0) 79%,
+          rgba(241, 238, 227, 0.78) 92%,
+          rgba(241, 238, 227, 0.94) 100%);
+    }
+
+    /* 工业画报四边呼吸细框 + 四个精密角标 */
+    .drafting-frame {
+      position: absolute;
+      inset: 44px;
+      border: 1.5px solid rgba(154, 120, 56, 0.22);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .frame-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: rgba(154, 120, 56, 0.68);
+      border-style: solid;
+    }
+    .frame-corner.tl { top: -1.5px; left: -1.5px; border-width: 3px 0 0 3px; }
+    .frame-corner.tr { top: -1.5px; right: -1.5px; border-width: 3px 3px 0 0; }
+    .frame-corner.bl { bottom: -1.5px; left: -1.5px; border-width: 0 0 3px 3px; }
+    .frame-corner.br { bottom: -1.5px; right: -1.5px; border-width: 0 3px 3px 0; }
+
+    /* 2. 顶部博物馆级刊头 */
+    .masthead {
+      position: absolute;
+      top: 72px;
+      left: 84px;
+      right: 84px;
+      z-index: 10;
+    }
+
+    .eyebrow-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1.5px solid var(--gold-line);
+    }
+
+    .eyebrow-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: "PosterSansRegular", "Consolas", monospace;
+      font-size: 20px;
+      letter-spacing: 0.22em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+    .eyebrow-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 4px rgba(167, 130, 59, 0.18);
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: var(--vinyl-dark);
+      color: #F4EFE4;
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 19px;
+      letter-spacing: 0.14em;
+    }
+    .eyebrow-pill .pill-gold {
+      color: var(--gold-bright);
+    }
+
+    .title-lockup {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 28px;
+      gap: 44px;
+    }
+
+    .brand-main {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-cn {
+      font-family: "PosterSerifHeavy", "Source Han Serif SC Heavy", serif;
+      font-size: 252px;
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-shadow: 0 4px 0 rgba(167, 130, 59, 0.12);
+    }
+
+    .brand-mark-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 20px;
+    }
+    .brand-en {
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 32px;
+      letter-spacing: 0.34em;
+      color: var(--gold);
+    }
+    .brand-sub-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 5px 14px;
+      border: 1.5px solid rgba(167, 130, 59, 0.55);
+      border-radius: 6px;
+      background: rgba(255, 253, 248, 0.72);
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 17px;
+      letter-spacing: 0.16em;
+      color: var(--ink-sub);
+    }
+
+    .headline-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      padding-bottom: 14px;
+    }
+
+    .hook-title {
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+    .hook-title .gold-accent {
+      color: var(--gold);
+    }
+
+    .hook-sub {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "PosterSansMedium", sans-serif;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      color: var(--ink-sub);
+    }
+    .hook-sub::before {
+      content: "";
+      display: inline-block;
+      width: 44px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    /* 3. 中央右侧：星空 Gemini 主形象（严格收于内画框内、无缝落地融合） */
+    .gemini-stage {
+      position: absolute;
+      right: 74px;
+      top: 846px;
+      width: 576px;
+      height: 940px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    /* 地面自然双层投影，呼应左侧黑胶唱盘的博物馆暖光阴影 */
+    .gemini-shadow-wide {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-52%);
+      width: 320px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center,
+        rgba(56, 46, 32, 0.23) 0%,
+        rgba(56, 46, 32, 0.10) 48%,
+        rgba(56, 46, 32, 0) 76%);
+      filter: blur(5px);
+    }
+    .gemini-shadow-l,
+    .gemini-shadow-r {
+      position: absolute;
+      bottom: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center,
+        rgba(42, 34, 24, 0.32) 0%,
+        rgba(42, 34, 24, 0.0) 75%);
+      filter: blur(2.5px);
+    }
+    .gemini-shadow-l { left: 158px; width: 98px; }
+    .gemini-shadow-r { left: 254px; width: 98px; }
+
+    .gemini-img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      /* 柔和向右下方的环境轻投影，与黑胶同光源方向，纸面保持 100% 纯净无光斑 */
+      filter: drop-shadow(10px 16px 18px rgba(68, 56, 38, 0.15));
+    }
+
+    /* Gemini 精致俏皮导览气泡（悬浮于右侧留白正上方，绝不挡脸或唱臂） */
+    .gemini-callout {
+      position: absolute;
+      right: 100px;
+      top: 648px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .callout-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .star-icon {
+      width: 22px;
+      height: 22px;
+      display: inline-block;
+    }
+
+    .callout-bubble {
+      position: relative;
+      padding: 18px 30px;
+      border-radius: 22px 22px 4px 22px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 1.8px solid rgba(167, 130, 59, 0.48);
+      box-shadow: 0 14px 36px rgba(62, 50, 30, 0.10);
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 30px;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .callout-bubble::after {
+      content: "";
+      position: absolute;
+      right: 26px;
+      bottom: -14px;
+      width: 22px;
+      height: 22px;
+      background: rgba(255, 253, 248, 0.94);
+      border-right: 1.8px solid rgba(167, 130, 59, 0.48);
+      border-bottom: 1.8px solid rgba(167, 130, 59, 0.48);
+      transform: rotate(45deg);
+    }
+
+    /* 右侧精微装饰轨道音符弧线（SVG 矢量） */
+    .deco-arcs {
+      position: absolute;
+      inset: 0;
+      width: 1800px;
+      height: 2400px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* 4. 底部 4 枚极简卖点数据铭牌 */
+    .highlights-row {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      top: 1852px;
+      z-index: 12;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .metric-card {
+      position: relative;
+      padding: 18px 24px 20px;
+      border-radius: 16px;
+      background: rgba(255, 253, 248, 0.86);
+      border: 1.5px solid rgba(154, 120, 56, 0.34);
+      box-shadow: 0 8px 24px rgba(56, 46, 30, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .metric-idx {
+      font-family: "PosterSansRegular", monospace;
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+    }
+    .metric-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .metric-value {
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .metric-label {
+      font-family: "PosterSansMedium", sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    /* 5. 底部黑胶鎏金扫码收口台 */
+    .footer-dock {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      bottom: 66px;
+      height: 294px;
+      z-index: 12;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #1D1B18 0%, #141311 65%, #1E1B16 100%);
+      border: 1.8px solid rgba(207, 169, 92, 0.45);
+      box-shadow: 0 22px 48px rgba(23, 22, 20, 0.24);
+      padding: 0 42px 0 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* 黑胶底座暗纹装饰圆弧 */
+    .dock-grooves {
+      position: absolute;
+      left: -140px;
+      top: -180px;
+      width: 640px;
+      height: 640px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(
+        circle at center,
+        rgba(207, 169, 92, 0.0) 0px,
+        rgba(207, 169, 92, 0.0) 8px,
+        rgba(207, 169, 92, 0.055) 9px,
+        rgba(207, 169, 92, 0.0) 10px
+      );
+      pointer-events: none;
+    }
+
+    .dock-left {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 1120px;
+    }
+
+    .dock-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.22em;
+      color: var(--gold-bright);
+    }
+    .live-pulse {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.85);
+    }
+
+    .dock-cta {
+      font-family: "PosterSerifHeavy", "PosterSansBold", serif;
+      font-size: 68px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.04em;
+      color: #F7F4EC;
+    }
+    .dock-cta .cta-gold {
+      color: var(--gold-bright);
+    }
+
+    .dock-sub {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: "PosterSansMedium", sans-serif;
+      font-size: 25px;
+      letter-spacing: 0.05em;
+      color: rgba(244, 239, 228, 0.78);
+    }
+    .dock-sep {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      opacity: 0.7;
+    }
+
+    /* 右侧超大真实可扫二维码模块 */
+    .qr-housing {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      flex-shrink: 0;
+    }
+
+    .qr-side-hint {
+      writing-mode: vertical-rl;
+      font-family: "PosterSansBold", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.34em;
+      color: rgba(207, 169, 92, 0.86);
+      padding-top: 6px;
+    }
+
+    .qr-frame {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      padding: 10px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2.5px rgba(207, 169, 92, 0.72), 0 14px 32px rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 四角香槟金光学取景角标 */
+    .qr-corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--gold-bright);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .qr-corner.tl { top: -8px; left: -8px; border-width: 3.5px 0 0 3.5px; border-top-left-radius: 6px; }
+    .qr-corner.tr { top: -8px; right: -8px; border-width: 3.5px 3.5px 0 0; border-top-right-radius: 6px; }
+    .qr-corner.bl { bottom: -8px; left: -8px; border-width: 0 0 3.5px 3.5px; border-bottom-left-radius: 6px; }
+    .qr-corner.br { bottom: -8px; right: -8px; border-width: 0 3.5px 3.5px 0; border-bottom-right-radius: 6px; }
+
+    .qr-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-shell" id="preview-shell">
+  <main class="poster" id="poster">
+    <!-- 4K Banana 3 主视觉原图 -->
+    <img class="hero-bg" src="./assets/hero_vinyl_4k.png" alt="视乐 物理黑胶与原生表单交响主视觉" />
+    <div class="paper-veil"></div>
+    <div class="drafting-frame">
+      <span class="frame-corner tl"></span>
+      <span class="frame-corner tr"></span>
+      <span class="frame-corner bl"></span>
+      <span class="frame-corner br"></span>
+    </div>
+
+    <!-- 细金工业装饰星轨（串联黑胶与右侧 Gemini） -->
+    <svg class="deco-arcs" viewBox="0 0 1800 2400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- 衔接黑胶外圈指向 Gemini 的优雅香槟金细弧 -->
+      <path d="M 1030 740 A 560 560 0 0 1 1400 895" stroke="#B69148" stroke-width="1.8" stroke-dasharray="6 9" opacity="0.52"/>
+      <path d="M 1185 1738 Q 1335 1786 1500 1784" stroke="#B69148" stroke-width="1.6" opacity="0.42"/>
+      <!-- 几颗克制的香槟金四芒微星点缀 -->
+      <path d="M 1178 808 L 1183 822 L 1197 827 L 1183 832 L 1178 846 L 1173 832 L 1159 827 L 1173 822 Z" fill="#C49C4D" opacity="0.82"/>
+      <path d="M 1672 868 L 1675 877 L 1684 880 L 1675 883 L 1672 892 L 1669 883 L 1660 880 L 1669 877 Z" fill="#C49C4D" opacity="0.72"/>
+      <circle cx="1142" cy="872" r="4" fill="#2F5EDB" opacity="0.55"/>
+      <circle cx="1635" cy="942" r="3.5" fill="#C73E3A" opacity="0.55"/>
+    </svg>
+
+    <!-- 顶部极简刊头 -->
+    <header class="masthead">
+      <div class="eyebrow-bar">
+        <div class="eyebrow-left">
+          <span class="eyebrow-dot"></span>
+          <span>SHIYUE · WEB FORM SYMPHONY &amp; VINYL LAB</span>
+        </div>
+        <div class="eyebrow-pill">
+          <span class="pill-gold">★</span>
+          <span>ROADSHOW LIVE · 免费体验</span>
+        </div>
+      </div>
+
+      <div class="title-lockup">
+        <div class="brand-main">
+          <h1 class="brand-cn">视乐</h1>
+          <div class="brand-mark-stack">
+            <span class="brand-en">SHIYUE</span>
+            <span class="brand-sub-tag">0 CANVAS · 原生交响</span>
+          </div>
+        </div>
+
+        <div class="headline-right">
+          <div class="hook-title">
+            万物皆表单，<span class="gold-accent">控件奏交响</span>
+          </div>
+          <div class="hook-sub">
+            选首喜欢的歌 · 现场压张黑胶带回家
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Gemini 元气导览气泡 -->
+    <aside class="gemini-callout">
+      <div class="callout-badge">
+        <svg class="star-icon" viewBox="0 0 24 24" fill="none">
+          <defs>
+            <linearGradient id="gStar" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF7A59"/>
+              <stop offset="48%" stop-color="#F6C945"/>
+              <stop offset="100%" stop-color="#4B9CFF"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 1.5L14.7 9.3L22.5 12L14.7 14.7L12 22.5L9.3 14.7L1.5 12L9.3 9.3L12 1.5Z" fill="url(#gStar)" stroke="#70542A" stroke-width="0.9"/>
+        </svg>
+        <span>GEMINI · AI 策展官</span>
+      </div>
+      <div class="callout-bubble">扫码点首歌，压张黑胶带走！</div>
+    </aside>
+
+    <!-- 星空版 Gemini 透明精抠高清立绘 -->
+    <section class="gemini-stage" aria-label="Gemini 形象">
+      <div class="gemini-shadow-wide"></div>
+      <div class="gemini-shadow-l"></div>
+      <div class="gemini-shadow-r"></div>
+      <img class="gemini-img" src="./assets/gemini_chibi_cutout.png" alt="Gemini 星空导览形象" />
+    </section>
+
+    <!-- 4 枚核心卖点精工铭牌 -->
+    <section class="highlights-row" aria-label="核心卖点">
+      <article class="metric-card">
+        <div class="metric-top">
+          <span class="metric-idx">01 / ENGINE</span>
+          <span class="metric-dot" style="background:#2F5EDB;"></span>
+        </div>
+        <div class="metric-value">0 CANVAS</div>
+        <div class="metric-label">纯原生 HTML 表单合奏</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-top">
+          <span class="metric-idx">02 / CLOUD</span>
+          <span class="metric-dot" style="background:#C7933B;"></span>
+        </div>
+        <div class="metric-value">10,000+</div>
+        <div class="metric-label">大众免费云曲库秒搜</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-top">
+          <span class="metric-idx">03 / STUDIO</span>
+          <span class="metric-dot" style="background:#2B8A57;"></span>
+        </div>
+        <div class="metric-value">18 套乐器</div>
+        <div class="metric-label">真实录音室自由换奏</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-top">
+          <span class="metric-idx">04 / VINYL</span>
+          <span class="metric-dot" style="background:#C73E3A;"></span>
+        </div>
+        <div class="metric-value">WAV 黑胶</div>
+        <div class="metric-label">物理压盘一键存手机</div>
+      </article>
+    </section>
+
+    <!-- 底部深黑胶鎏金扫码收口台 -->
+    <footer class="footer-dock">
+      <div class="dock-grooves"></div>
+      <div class="dock-left">
+        <div class="dock-kicker">
+          <span class="live-pulse"></span>
+          <span>SCAN TO PLAY · 免下载 · 7×24 云端直连</span>
+        </div>
+        <div class="dock-cta">
+          手机扫码，<span class="cta-gold">现场奏一曲</span>
+        </div>
+        <div class="dock-sub">
+          <span>微信 / 相机直扫即玩</span>
+          <span class="dock-sep"></span>
+          <span>手机电脑双端自适应</span>
+          <span class="dock-sep"></span>
+          <span>支持黑胶导出分享</span>
+        </div>
+      </div>
+
+      <div class="qr-housing">
+        <div class="qr-side-hint">立即扫码体验</div>
+        <div class="qr-frame" id="qr-box">
+          <span class="qr-corner tl"></span>
+          <span class="qr-corner tr"></span>
+          <span class="qr-corner bl"></span>
+          <span class="qr-corner br"></span>
+          <img class="qr-img" src="./assets/shiyue_qr.svg" alt="视乐线上体验二维码" />
+        </div>
+      </div>
+    </footer>
+  </main>
+  </div>
+
+  <script>
+    // 日常在普通浏览器窗口打开时严格等比 3:4 自适应居中；?export=1 时启用 4K 导出直挂字体
+    (function () {
+      const params = new URLSearchParams(location.search);
+      if (params.get("export") === "1") {
+        document.body.classList.add("export-mode");
+        const st = document.createElement("style");
+        st.textContent = `
+          @font-face { font-family: "PosterSerifHeavy"; src: url("/__local_fonts__/SourceHanSerifHeavy.ttf") format("truetype"); font-weight: 900; font-display: block; }
+          @font-face { font-family: "PosterSansBold"; src: url("/__local_fonts__/HarmonyOS_Sans_SC_Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+          @font-face { font-family: "PosterSansMedium"; src: url("/__local_fonts__/NotoSansSC-Medium.otf") format("opentype"); font-weight: 500; font-display: block; }
+          @font-face { font-family: "PosterSansRegular"; src: url("/__local_fonts__/MiSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+        `;
+        document.head.appendChild(st);
+        return;
+      }
+      function fit() {
+        const p = document.getElementById("poster");
+        const shell = document.getElementById("preview-shell");
+        const pad = 40;
+        const scale = Math.min((window.innerWidth - pad) / 1800, (window.innerHeight - pad) / 2400, 1);
+        shell.style.width = (1800 * scale) + "px";
+        shell.style.height = (2400 * scale) + "px";
+        p.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener("resize", fit);
+      fit();
+    })();
+  </script>
+</body>
+</html>
