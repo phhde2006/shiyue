@@ -150,6 +150,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-15 | 手机端仅为顶部播放器保留新版样式，恢复原版四声部外观、待机动画和标签切换，保留精简文案。已在四种手机宽度下比对 102 个控件并验证播放和搜歌。 | `mobile.html`、`assets/studio.css` | 保留原版交互，避免播放器样式影响其他区域。 |
 | 2026-12-15 | 桌面端保留原版舞台，顶部整合播放、搜歌与压制黑胶。手机端更新四声部配色，支持轻触放大。精简指南、实况、黑胶、导出与反馈文案。已验证双端播放和搜歌、手机声部切换、WAV 导出及离线曲库测试。 | `index.html`、`mobile.html`、`assets/studio.css`、`vinyl/index.html`、`feedback.html`、`core/` | 减少操作与阅读负担，保留桌面原有布局。 |
 | 2026-12-14 | 双端异步预载采样，统一云曲库搜索与翻页。输入时忽略过期响应，关键词支持按时长或音符数排序。增加超时、失败重试、分片长度校验和离线测试。 | `index.html`、`mobile.html`、`core/symphony-audio-engine.js`、`core/midi-cloud-catalog.js`、`tests/catalog.test.cjs` | 减少首屏等待，避免弱网或连续搜索时显示旧结果。 |
 | 2026-12-14 | **品牌黑胶唱片图标全端换新 + 提建议/QQ 交流群（`1140338577`）+ 精简云端共享建议表格上线**：基于暖白鎏金黑胶主视觉精制全套项目图标（`1024×1024` QQ 群头像 `assets/shiyue-qq-avatar.png`、`512/192/64` PNG 与 `64px` 矢量 SVG Favicon）并替换桌面/手机/黑胶三端品牌标与页签图标；通过 CloudBase PG 版本化迁移新建 `public.shiyue_suggestions` 表（配置防删改 RLS + 原子 `+1` 附议 RPC）并上线精简实时共享建议表页 `feedback.html`（免登录直填、分类筛选、点赞附议与一键导出 Excel CSV）；新增双端共享组件 `core/community-feedback.js`（集成共享建议表入口、洁净 QQ 群二维码、一键复制群号 `1140338577` 及 42s 温和可关闭轻提醒），同时在桌面顶栏/底栏、手机顶栏/指南与黑胶导出交付中心底栏全链路贯通并增量部署腾讯云上海站。 | `assets/*`, `core/community-feedback.js`, `core/vinyl-export-sheet.js`, `feedback.html`, `cloudbase/migrations/20261214152200_create_shiyue_suggestions.sql`, `index.html`, `mobile.html`, `vinyl/index.html`, `PROJECT_REPORT.md` | 满足用户“统一采用黑胶唱片作为项目图标与 QQ 群头像、在网页中温和提醒使用者提建议/加入 QQ 群 `1140338577` 并内置一个精简共享建议收集表格”的需求。 |

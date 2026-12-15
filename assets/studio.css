@@ -1,55 +1,27 @@
-/* 视乐 · 唱机、原生乐器和移动工作台 */
-:root {
-  --bg:#efede4;
-  --bg-panel:#f9f8f1;
-  --bg-card:#fffef9;
-  --ink:#202f2e;
-  --ink-soft:#50615c;
-  --ink-faint:#64726d;
-  --line:#deddd2;
-  --line-strong:#c6c6b9;
-  --accent:#006f68;
-  --accent-soft:#dcece6;
-  --accent-warm:#c34d21;
-  --accent-green:#087964;
-  --accent-violet:#1a6965;
+/* 移动端播放器 */
+.player-card {
   --deck:#173735;
   --amber:#ffba68;
   --font-ui:Consolas,SimSun,"Songti SC","Noto Serif CJK SC",serif;
   --font-mono:Consolas,SimSun,monospace;
-  --shadow-sm:0 1px 2px #142a2310;
-  --shadow-md:0 12px 40px #132a241f;
+  font-family:var(--font-ui);
 }
-:focus-visible { outline:3px solid #d97b30;outline-offset:2px }
-button,select { touch-action:manipulation }
-.m-header,.m-tabbar { background:#fbf9f2 }
-.brand .brand-title { font-size:21px;letter-spacing:.05em;font-weight:900 }
-.brand .brand-mark { border:0;background:none;box-shadow:none;border-radius:9px }
-.m-header .brand-tag {
-  display:block;font:600 10px var(--font-mono);letter-spacing:.16em;color:var(--accent);
-  border:none;background:none;padding:0;
-}
-.m-header .hdr-btn.raw-on {
-  background:var(--deck);border-color:var(--deck);color:#fffdf6;box-shadow:none;
-}
-.m-header .hdr-btn:not(.raw-on) {
-  color:var(--ink-soft);border-color:transparent;background:none;box-shadow:none;
-}
-.m-header .hdr-btn:active { background:var(--accent-soft);color:var(--accent) }
+.player-card :focus-visible { outline:3px solid #ffba68;outline-offset:2px }
+.player-card button { touch-action:manipulation }
 /* 唱片随播放状态转动 */
-body:not(.raw-mode) :is(.player-card) {
+body:not(.raw-mode) .player-card {
   background:radial-gradient(ellipse at 0% 0%,#335753,transparent 53%),
     repeating-linear-gradient(100deg,#ffffff03 0 1px,transparent 1px 4px),var(--deck);
   color:#fffcf4;border:none;
 }
-.record {
-  width:72px;aspect-ratio:1;border-radius:50%;position:relative;flex:none;
+.player-card .record {
+  width:46px;margin:1px 4px 1px 2px;aspect-ratio:1;border-radius:50%;position:relative;flex:none;
   background:repeating-radial-gradient(circle,#ffffff12 0 1px,transparent 1px 3px),
     conic-gradient(from 20deg,#111615,#3c4745 9%,#101212 18% 28%,#262a28 39%,#101313 48%,#444c46 60%,#111414 69% 84%,#323932 91%,#111615);
   box-shadow:0 0 0 1px #000,0 0 0 3px #abc0a83b,0 5px 12px #0005;
   animation:spin-disc 4s linear infinite paused;
 }
-.record i {
+.player-card .record i {
   position:absolute;inset:30%;border-radius:50%;
   background:radial-gradient(circle,#161a18 0 9%,#ffe9be 10% 14%,transparent 15%),
     linear-gradient(155deg,#ffbd68 0 32%,#fef1c2 33% 39%,#eb642e 40% 74%,#f9ac49 75%);
@@ -59,234 +31,67 @@ body:not(.raw-mode) :is(.player-card) {
 @media (prefers-reduced-motion:no-preference) {
   .player-card:has(.playing) .record { animation-play-state:running }
 }
-.raw-mode .record { display:none }
-body:not(.raw-mode) :is(.track-title,.time-txt) { color:#fffdf3 }
-body:not(.raw-mode) :is(.bpm-chip,.orch-mode-pill.is-cloud) {
+.raw-mode .player-card .record { display:none }
+body:not(.raw-mode) .player-card :is(.track-title,.time-txt) { color:#fffdf3 }
+body:not(.raw-mode) .player-card .bpm-chip {
   color:#f9c884;font:600 11px var(--font-mono);padding:3px 6px;
   border:1px solid #e6c69844;border-radius:5px;background:#f7bc600c;
 }
-body:not(.raw-mode) :is(.ens-chip,#m-sec-label) {
+body:not(.raw-mode) .player-card :is(.ens-chip,#m-sec-label) {
   background:transparent;border:0;padding:0;color:#b9d5cd;
   font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-body:not(.raw-mode) :is(.m-share-btn) { background:#e6f5ea;color:#184d43;border:0;flex:none }
-body:not(.raw-mode) :is(.transport-row button) {
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+body:not(.raw-mode) .player-card .m-share-btn { background:#e6f5ea;color:#184d43;border:0;flex:none }
+body:not(.raw-mode) .player-card .transport-row button {
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;
   background:#ffffff0d;border:1px solid #b7dbcb54;border-radius:9px;
-  color:#fffdf3;height:40px;font:700 14px var(--font-ui);
-  box-shadow:none;padding:0 16px;
+  color:#fffdf3;min-width:0;width:100%;height:38px;font:700 13px var(--font-ui);
+  box-shadow:none;padding:0 3px;
 }
-body:not(.raw-mode) :is(.transport-row .btn-play-main) {
-  background:var(--amber);color:#2b2418;border:none;min-width:94px;
+body:not(.raw-mode) .player-card .transport-row .btn-play-main {
+  background:var(--amber);color:#2b2418;border:none;
 }
-body:not(.raw-mode) :is(.transport-row #m-btn-loop) {
-  width:36px;height:36px;padding:0;flex:none;font:20px system-ui;
+body:not(.raw-mode) .player-card .transport-row #m-btn-loop {
+  padding:0;flex:none;font:18px system-ui;
   background:transparent;border-color:transparent;color:#b2bfb9;
 }
-body:not(.raw-mode) :is(.transport-row #m-btn-loop.active) {
+body:not(.raw-mode) .player-card .transport-row #m-btn-loop.active {
   color:#a8efcd;background:#559a812e;border-color:#b1dfcb3d;
 }
-body:not(.raw-mode) :is(.transport-row .btn-press-vinyl) {
+body:not(.raw-mode) .player-card .transport-row .btn-press-vinyl {
   background:#fff4dd;color:#352918;border:0;
 }
-:is(.transport-row) :is(.v-dot) {
+.player-card .transport-row .v-dot {
   width:15px;height:15px;background:radial-gradient(#fff 0 8%,#db6839 10% 30%,#222 32%);box-shadow:none;
 }
-body:not(.raw-mode) :is(.player-card) button:hover { filter:brightness(1.13);transform:translateY(-1px) }
-body:not(.raw-mode) :is(.m-progress) {
+body:not(.raw-mode) .player-card button:hover { filter:brightness(1.13);transform:translateY(-1px) }
+body:not(.raw-mode) .player-card .m-progress {
   min-width:0;appearance:none;background:transparent;border:0;height:20px;
   padding:7px 0;box-sizing:border-box;accent-color:var(--amber);
 }
-body:not(.raw-mode) :is(.m-progress)::-webkit-progress-bar { background:#ffffff38;border-radius:8px }
-body:not(.raw-mode) :is(.m-progress)::-webkit-progress-value { background:var(--amber);border-radius:8px }
-.nav-tab.active,.view-tabs .view-pill.active,.solo-mode-btn.active {
-  background:var(--accent-soft);color:#075e56;border-color:transparent;box-shadow:none;
-}
-/* 四声部共用色标。素颜模式继续使用浏览器原生外观。 */
-:is(#mq-lead,#m-gate-lead) { --stem:#107b75;--channel:"01" }
-:is(#mq-chord,#m-gate-chord) { --stem:#bd642d;--channel:"02" }
-:is(#mq-bass,#m-gate-bass) { --stem:#486889;--channel:"03" }
-:is(#mq-drums,#m-gate-drums) { --stem:#638046;--channel:"04" }
-body:not(.raw-mode) .stem-meter::-webkit-meter-bar { background:#e4e6dd;border:0 }
-body:not(.raw-mode) .stem-meter::-webkit-meter-optimum-value { background:var(--stem) }
-.mini-quad-hd::before {
-  content:var(--channel);font:700 11px var(--font-mono);color:var(--stem);
-  border-right:2px solid var(--stem);padding-right:7px;margin-right:3px;
-}
-/* 四象限的信号层。同一个原生控件负责交互和显示，素颜模式不加载表面效果。 */
-body:not(.raw-mode) :is(.mini-quad) {
-  --panel:#101d23;
-  --light:#5ee7df;
-  --ink-faint:#a1b7bd;
-  background:radial-gradient(ellipse at 40% 130%,#20404c66,transparent 80%),var(--panel);
-  border:1px solid #24373c;color:#edf9f8;
-  box-shadow:inset 0 1px #ffffff12,0 2px 3px #1226221a;
-}
-body:not(.raw-mode) :is(#mq-chord) { --light:#ffb46b;--panel:#191e29 }
-body:not(.raw-mode) :is(#mq-bass) { --light:#8ebdff;--panel:#101c2c }
-body:not(.raw-mode) :is(#mq-drums) { --light:#b6ef74;--panel:#0e2223 }
-body:not(.raw-mode) :is(.mini-quad-hd) { color:#f5f9f7 }
-body:not(.raw-mode) :is(.mini-quad-hd)::before {
-  color:var(--light);border-color:var(--light);
-}
-.ov-radio-grid :nth-child(10n+1),.ov-radio-grid :nth-child(10n+2) { --ac:#519fff }
-.ov-radio-grid :nth-child(10n+3),.ov-radio-grid :nth-child(10n+4) { --ac:#41d7ff }
-.ov-radio-grid :nth-child(10n+7),.ov-radio-grid :nth-child(10n+8) { --ac:#ffca49 }
-.ov-radio-grid :nth-child(10n+9),.ov-radio-grid :nth-child(10n) { --ac:#ff7373 }
-body:not(.raw-mode) :is(.ov-radio-grid input[type=radio]) {
-  appearance:none;border:1px solid #496067;border-radius:50%;background:#233941;
-  width:clamp(8px,.84vw,14px);height:auto;aspect-ratio:1;
-}
-body:not(.raw-mode) :is(.ov-radio-grid input[type=radio]):checked {
-  --lit:var(--ac,#36f0bc);
-  background:var(--lit);border-color:var(--lit);
-  box-shadow:inset 0 0 0 1px #fff9,0 0 6px var(--lit),0 0 16px color-mix(in srgb,var(--lit) 50%,transparent);
-}
-body:not(.raw-mode) :is(.ov-check-grid input[type=checkbox]) {
-  appearance:none;border:1px solid #475365;border-radius:22%;background:linear-gradient(#354050,#273342);
-  box-shadow:inset 0 1px #ffffff0d,0 2px 2px #0005;
-  width:clamp(14px,min(1.95vw,3.1vh),31px);height:auto;aspect-ratio:1;
-}
-body:not(.raw-mode) :is(.ov-check-grid input[type=checkbox]):checked {
-  background:linear-gradient(#ffffff47,transparent 58%),var(--ac,#ff9753);
-  border-color:#fff7;box-shadow:0 0 12px color-mix(in srgb,var(--ac,#ff9753) 42%,transparent);
-}
-body:not(.raw-mode) :is(.ov-check-grid input[type=checkbox]):indeterminate {
-  background:linear-gradient(#fff,#fff) center/53% 2px no-repeat,
-    color-mix(in srgb,var(--ac,#d586ff) 60%,#201642);
-  border-color:var(--ac,#de87ff);opacity:1;
-}
-.ov-check-grid input:nth-child(3n+2) { --ac:#43dab4 }
-.ov-check-grid input:nth-child(3n) { --ac:#42bfff }
-body:not(.raw-mode) :is(.ov-range-grid input[type=range]) {
-  appearance:none;height:7px;border:0;border-radius:6px;--lit:var(--ac,#4bc5ff);
-  background:linear-gradient(to right,var(--lit),var(--lit) 46%,#506786 55%,#415772);
-  box-shadow:0 1px 3px #02040c88;accent-color:var(--lit);
-}
-.ov-range-grid :nth-child(4n+1) { --ac:#7f8eff }
-.ov-range-grid :nth-child(4n+3) { --ac:#35dbec }
-.ov-range-grid :nth-child(4n) { --ac:#4cedc1 }
-body:not(.raw-mode) :is(.ov-range-grid input[type=range])::-webkit-slider-thumb {
-  appearance:none;width:clamp(11px,1.18vw,18px);height:clamp(11px,1.18vw,18px);
-  border:2px solid var(--lit);border-radius:50%;background:#f7fdff;
-  box-shadow:0 0 9px var(--lit);
-}
-body:not(.raw-mode) :is(.m-meter-slot meter) {
-  appearance:none;height:clamp(14px,2.02vw,30px);border:0;
-  --led:repeating-linear-gradient(to right,transparent 0 5px,#102325 5px 7px);
-  --spectrum:linear-gradient(90deg,#11cfb0,#77ec85 33%,#f1ea58 56%,#ff9c34 73%,#ff4b46 94%);
-}
-body:not(.raw-mode) .m-meter-slot { container-type:size }
-body:not(.raw-mode) .m-meter-slot meter { width:94cqh;height:16px;--meter-len:94cqh }
-body:not(.raw-mode) :is(.m-meter-slot meter)::-webkit-meter-bar {
-  background:var(--led),#274042;border:0;border-radius:2px;
-}
-body:not(.raw-mode) :is(.m-meter-slot meter)::-webkit-meter-optimum-value,
-body:not(.raw-mode) :is(.m-meter-slot meter)::-webkit-meter-suboptimum-value,
-body:not(.raw-mode) :is(.m-meter-slot meter)::-webkit-meter-even-less-good-value {
-  background:var(--led),var(--spectrum) left/var(--meter-len,140px) 100% no-repeat;
-}
-body:not(.raw-mode) :is(.m-meter-slot meter)::-moz-meter-bar {
-  background:var(--led),var(--spectrum) left/var(--meter-len,140px) 100% no-repeat;
-}
-/* 手机工作台 */
-.m-header .hdr-btn { padding:0 6px;font-size:13px }
-.m-header .brand-title { font-size:19px }
-.m-header .brand-tag { font-size:9px }
-.m-header .hdr-actions { gap:2px }
-.player-card .record { width:46px;margin:1px 4px 1px 2px }
+body:not(.raw-mode) .player-card .m-progress::-webkit-progress-bar { background:#ffffff38;border-radius:8px }
+body:not(.raw-mode) .player-card .m-progress::-webkit-progress-value { background:var(--amber);border-radius:8px }
 .player-card .track-title { font-size:15px }
 .player-card .track-sub { margin-top:5px;gap:6px;white-space:nowrap;overflow:hidden }
 .player-card .track-sub #m-sec-label { font-size:11px;color:#b4c6bf }
 .player-card .track-sub .ens-chip { font-size:11px;min-width:0 }
 .player-card .track-sub .m-share-btn { margin-left:auto }
-.player-card .transport-row {
+body:not(.raw-mode) .player-card .transport-row {
   display:grid;grid-template-columns:minmax(64px,1.5fr) 36px 1fr 1fr 1.45fr;gap:5px;
 }
-body:not(.raw-mode) .player-card .transport-row button {
-  font-size:13px;padding:0 3px;min-width:0;width:100%;height:38px;gap:4px;
-}
-body:not(.raw-mode) .player-card .transport-row #m-btn-loop { font-size:18px }
 .player-card .v-dot { flex:none }
 .player-card .time-txt { font-size:11px }
 .player-card .prog-row { margin:-2px 0 }
-.score-strip .score-chip { border-radius:7px;padding:0 10px;color:var(--ink-soft);background:var(--bg-card);border-color:var(--line) }
-.score-strip .score-chip.active,.solo-tabs .solo-tab.active { background:var(--deck);color:#fff;border-color:var(--deck) }
-.score-strip .rand-chip { color:var(--accent);background:var(--accent-soft);border-color:#c6dcd2 }
-.score-strip .cloud-chip { display:none }
-.stage-card .stage-bar { background:var(--bg-card) }
-.stage-card .stage-hint { font:11px var(--font-mono) }
-.mini-quad .mini-quad-hd { font-size:12px;justify-content:flex-start;color:var(--ink);margin:3px 0 6px }
-.mini-quad-hd code { display:none }
-.mini-quad-hd::before { font-size:10px;padding-right:4px;margin-right:5px }
-body:not(.raw-mode) .ov-radio-grid input[type=radio] { width:10px }
-body:not(.raw-mode) .ov-check-grid input[type=checkbox] { width:clamp(15px,4.9vw,22px) }
-
-#panel-mixer .stem-card { background:var(--bg-card) }
-#panel-mixer .stem-card summary { color:var(--stem) }
-#panel-mixer .stem-body { gap:6px }
-#mx-ens-reason { overflow-wrap:anywhere }
-.m-tabbar .nav-tab.active { background:var(--accent-soft);color:var(--accent) }
-#panel-solo .solo-tab { flex:1;white-space:nowrap;font-size:12px;padding:0 4px;border-radius:7px }
-#panel-solo .solo-tabs { gap:4px }
 @media (max-width:389px) {
-  .m-header .brand-tag { display:none }
-  .m-header .hdr-btn { font-size:12px }
   .player-card .track-title { font-size:14px }
   .player-card .record { width:39px }
   .player-card .v-dot { display:none }
-  .stage-card .stage-hint { font-size:10px }
 }
 @media (max-width:350px) {
-  .player-card .bpm-chip,.stage-card .stage-hint { display:none }
-  .player-card .transport-row { grid-template-columns:1.4fr 30px 1fr 1fr 1.2fr;gap:3px }
-  .m-header .hdr-btn { padding:0 4px }
-  body:not(.raw-mode) .ov-radio-grid input[type=radio] { width:8px }
+  .player-card .bpm-chip { display:none }
+  body:not(.raw-mode) .player-card .transport-row { grid-template-columns:1.4fr 30px 1fr 1fr 1.2fr;gap:3px }
 }
 @media (max-height:690px) {
-  #panel-orchestra { padding:5px 7px;gap:4px;overflow-y:auto }
   .player-card { gap:3px;padding:6px 8px }
   .player-card .record { width:34px }
-  .mini-quad .mini-quad-hd { margin:0 0 3px;font-size:11px }
-  .stage-card .stage-bar { padding-block:3px }
-  #panel-orchestra .stage-card { min-height:240px }
-  #panel-orchestra .score-strip { flex-shrink:0 }
-}
-/* 搜歌 */
-.sheet-panel { background:var(--bg-card) }
-.sheet-panel .sheet-title { font-size:19px }
-.m-cloud-search-row .m-cloud-input { font-size:16px;border-radius:9px }
-.cloud-search-input:focus,.m-cloud-input:focus,.input-area:focus,.nick-input:focus {
-  border-color:var(--accent);box-shadow:0 0 0 3px #11736d1c;
-}
-.sheet-panel .m-cloud-pill { font-size:13px;border-radius:7px;padding:6px 10px }
-.sheet-panel .m-cloud-pill.active,
-.m-cloud-play {
-  background:var(--deck);color:#fff;border-color:var(--deck);box-shadow:none;
-}
-.m-cloud-row { background:#fffefa }
-.m-cloud-row:active { background:#eff6ef }
-.cloud-track-row .cloud-track-name { font-size:15px }
-.m-cloud-art { color:var(--accent);background:var(--accent-soft) }
-.m-cloud-row button { min-height:34px }
-.m-cloud-row button:focus-visible { outline-offset:0 }
-.mini-quad { position:relative }
-.mini-quad .quad-expand {
-  position:absolute;inset:0;width:100%;height:100%;background:transparent;
-  border:0;border-radius:9px;cursor:zoom-in;outline-offset:-3px;
-}
-.mini-quad .quad-expand:active { background:#166d6015 }
-.mini-quad-hd::after { content:"↗";margin-left:auto;color:var(--ink-faint);font:13px var(--font-mono) }
-#panel-orchestra .score-strip { gap:4px }
-#panel-orchestra .score-chip { flex:1 0 auto;padding:0 6px;font-size:12px }
-@media(max-width:374px) {
-  #panel-orchestra .score-chip { padding-inline:4px }
-}
-.m-cloud-row .m-cloud-art { color:var(--accent);background:var(--accent-soft) }
-.m-cloud-foot .m-cloud-ext-btn { color:var(--accent) }
-.m-cloud-search-row .m-cloud-input:focus {
-  outline:2px solid #14756366;outline-offset:1px;box-shadow:none;
-}
-@media (forced-colors:active) {
-  body:not(.raw-mode) :is(.mini-quad) :is(input,meter) { appearance:auto }
 }
