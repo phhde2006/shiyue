@@ -950,20 +950,211 @@
     text-align: right;
   }
 
-  /* 声部 <details> 物理静音卡 */
-  details.stem-card {
-    background: var(--bg-card);
-    border: 1px solid var(--line);
+  /* 声部 <details> 强化冰霜压花卡（S3 四色同步桌面端 + 独立 0–150% 音量推子） */
+  .m-stem-frost-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     border-radius: var(--radius);
-    padding: 10px 12px;
-    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--sf-border, rgba(140, 158, 178, 0.42));
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.84),
+      inset 0 -1px 0 rgba(36, 52, 72, 0.14),
+      0 3px 10px rgba(24, 34, 48, 0.07);
     transition: opacity 0.16s ease, border-color 0.16s ease;
   }
 
+  .m-stem-frost-card .sf-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .m-stem-frost-card .sf-base { z-index: 0; background: var(--sf-bg); }
+  .m-stem-frost-card .sf-bump {
+    z-index: 1;
+    background-image: url('./assets/frosted-bump.webp');
+    background-size: 260px auto;
+    background-position: var(--sf-pos, 18% 24%);
+    mix-blend-mode: overlay;
+    opacity: 0.90;
+  }
+  .m-stem-frost-card .sf-valley {
+    z-index: 2;
+    background-image: url('./assets/frosted-valley.webp');
+    background-size: 260px auto;
+    background-position: var(--sf-pos, 18% 24%);
+    mix-blend-mode: multiply;
+    opacity: 0.28;
+  }
+  .m-stem-frost-card .sf-spec {
+    z-index: 3;
+    background-image: url('./assets/frosted-spec.webp');
+    background-size: 260px auto;
+    background-position: var(--sf-pos, 18% 24%);
+    mix-blend-mode: screen;
+    opacity: 0.76;
+  }
+  .m-stem-frost-card .sf-sheen {
+    z-index: 4;
+    background:
+      radial-gradient(ellipse 92% 72% at 14% 0%, rgba(255, 255, 255, 0.56) 0%, transparent 58%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, transparent 40%, rgba(28, 42, 60, 0.07) 100%);
+  }
+
+  .m-stem-frost-card.sf-tone-lead {
+    --sf-bg: linear-gradient(132deg, #DFEEFA 0%, #BBD8F1 52%, #9EC4E6 100%);
+    --sf-border: rgba(84, 134, 188, 0.48);
+    --sf-accent: #1864BD;
+    --sf-track: rgba(24, 100, 189, 0.22);
+    --sf-pos: 12% 20%;
+  }
+  .m-stem-frost-card.sf-tone-chord {
+    --sf-bg: linear-gradient(132deg, #DDF2E8 0%, #B7E0CE 52%, #98CDB7 100%);
+    --sf-border: rgba(70, 148, 120, 0.48);
+    --sf-accent: #14795A;
+    --sf-track: rgba(20, 121, 90, 0.22);
+    --sf-pos: 58% 36%;
+  }
+  .m-stem-frost-card.sf-tone-bass {
+    --sf-bg: linear-gradient(132deg, #EBE4FA 0%, #D3C5F2 52%, #BCAAE7 100%);
+    --sf-border: rgba(124, 96, 188, 0.48);
+    --sf-accent: #603DB8;
+    --sf-track: rgba(96, 61, 184, 0.22);
+    --sf-pos: 32% 72%;
+  }
+  .m-stem-frost-card.sf-tone-drums {
+    --sf-bg: linear-gradient(132deg, #FAE2EA 0%, #F0C2D2 52%, #E3A7BC 100%);
+    --sf-border: rgba(188, 92, 126, 0.48);
+    --sf-accent: #AD355F;
+    --sf-track: rgba(173, 53, 95, 0.22);
+    --sf-pos: 78% 18%;
+  }
+
+  details.stem-card {
+    position: relative;
+    z-index: 5;
+    background: transparent;
+    border: none;
+    border-radius: inherit;
+    padding: 10px 12px;
+    box-shadow: none;
+    transition: opacity 0.16s ease;
+  }
+
   details.stem-card:not([open]) {
-    background: var(--bg-panel);
+    background: rgba(255, 255, 255, 0.22);
+    opacity: 0.78;
+  }
+
+  .m-stem-vol-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .m-stem-vol-mute {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 7px;
+    border: 1px solid rgba(28, 36, 48, 0.14);
+    background: rgba(255, 255, 255, 0.68);
+    color: var(--sf-accent, var(--ink));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .m-stem-vol-mute svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .m-stem-vol-row.is-zero .m-stem-vol-mute {
+    color: #9A4038;
     opacity: 0.72;
   }
+
+  .m-stem-vol-slider {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .m-stem-vol-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 99px;
+    background: linear-gradient(
+      90deg,
+      var(--sf-accent, #1E5EFF) 0%,
+      var(--sf-accent, #1E5EFF) var(--vol-pct, 66.67%),
+      var(--sf-track, rgba(24, 34, 48, 0.18)) var(--vol-pct, 66.67%),
+      var(--sf-track, rgba(24, 34, 48, 0.18)) 100%
+    );
+    box-shadow: inset 0 1px 1.5px rgba(24, 36, 52, 0.16);
+  }
+
+  .m-stem-vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2.5px solid var(--sf-accent, #1E5EFF);
+    box-shadow: 0 1px 4px rgba(18, 28, 42, 0.24);
+  }
+
+  .m-stem-vol-val {
+    min-width: 38px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  /* 手机端四声部碎沙冰动态粒子层（严格 0 Canvas · 纯 DOM 多面体碎冰晶） */
+  #m-ice-shave-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 95;
+  }
+  .m-ice-chip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .m-ice-mist {
+    position: fixed;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  body.raw-mode #m-ice-shave-layer { display: none !important; }
 
   details.stem-card summary {
     list-style: none;
@@ -1035,11 +1226,11 @@
 
   .m-select {
     flex: 1;
-    height: 40px;
+    height: 38px;
     padding: 0 10px;
     border-radius: 10px;
-    border: 1px solid var(--line-strong);
-    background: var(--bg-panel);
+    border: 1px solid rgba(36, 48, 66, 0.16);
+    background: rgba(255, 255, 255, 0.78);
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 13px;
@@ -1048,11 +1239,11 @@
   }
 
   .btn-audition {
-    height: 40px;
+    height: 38px;
     padding: 0 12px;
     border-radius: 10px;
-    border: 1px solid var(--line-strong);
-    background: var(--bg-card);
+    border: 1px solid rgba(36, 48, 66, 0.16);
+    background: rgba(255, 255, 255, 0.84);
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 12.5px;
@@ -1396,49 +1587,137 @@
 
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ==================== 底部导航栏 ==================== */
-  .m-tabbar {
+  /* ==================== 底部 D3 浅滩泳池 × 奶油白浮圈滑动导航栏（严格 0 Canvas） ==================== */
+  .m-tabbar-shell {
     flex: 0 0 auto;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 5px 6px calc(6px + var(--safe-bottom));
-    background: rgba(251, 250, 247, 0.96);
+    padding: 6px 10px calc(7px + var(--safe-bottom));
+    background: rgba(246, 244, 238, 0.94);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--line);
     z-index: 25;
   }
 
+  .m-tabbar.m-pool-nav {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    height: 48px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    isolation: isolate;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    background:
+      radial-gradient(120% 100% at 50% 0%, rgba(255, 253, 246, 0.36) 0%, transparent 56%),
+      linear-gradient(180deg, #98C6CB 0%, #6FA7B0 52%, #528C97 100%);
+    border: 1px solid rgba(198, 224, 225, 0.72);
+    box-shadow:
+      inset 0 2px 5px rgba(24, 62, 72, 0.28),
+      inset 0 -2px 4px rgba(244, 250, 248, 0.32),
+      0 3px 10px rgba(34, 76, 86, 0.16);
+  }
+
+  .m-pool-caustics {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.42;
+    background:
+      radial-gradient(ellipse 36% 72% at 22% 45%, rgba(255, 253, 246, 0.42) 0%, transparent 65%),
+      radial-gradient(ellipse 30% 66% at 68% 58%, rgba(232, 248, 246, 0.36) 0%, transparent 62%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 28px);
+  }
+
+  .m-pool-wake-svg,
+  .m-pool-drops-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .m-pool-ring-carrier {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    height: 40px;
+    width: 84px;
+    z-index: 3;
+    pointer-events: none;
+    will-change: transform, width;
+  }
+
+  .m-pool-ring-bob {
+    width: 100%;
+    height: 100%;
+    animation: mPoolBob 3.2s ease-in-out infinite;
+  }
+
+  .m-tabbar.is-dragging .m-pool-ring-bob {
+    animation-play-state: paused;
+    transform: scale(1.03, 0.97);
+  }
+
+  @keyframes mPoolBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-1.2px); }
+  }
+
+  .m-pool-ring-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+
   .nav-tab {
+    position: relative;
+    z-index: 4;
     border: none;
     background: transparent;
-    color: var(--ink-soft);
+    color: rgba(248, 252, 250, 0.92);
+    text-shadow: 0 1px 2px rgba(24, 62, 72, 0.35);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 4px 0;
-    border-radius: 10px;
+    gap: 4px;
+    height: 40px;
+    padding: 0 4px;
+    border-radius: 999px;
     font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 700;
     cursor: pointer;
-    transition: color 0.14s ease, background 0.14s ease;
+    transition: color 0.14s ease, text-shadow 0.14s ease;
   }
 
   .nav-tab svg {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     stroke: currentColor;
     fill: none;
-    stroke-width: 1.9;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    flex-shrink: 0;
   }
 
-  .nav-tab.active {
-    color: var(--accent);
-    background: var(--accent-soft);
+  .nav-tab.active,
+  .m-tabbar.is-free-gliding .nav-tab.is-ring-over {
+    color: #214550;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  .m-tabbar.is-free-gliding .nav-tab.active:not(.is-ring-over) {
+    color: rgba(248, 252, 250, 0.88);
+    text-shadow: 0 1px 2px rgba(24, 62, 72, 0.35);
   }
 
   /* ==================== 指南与设置底部抽屉 ==================== */
@@ -1927,11 +2206,37 @@
   body.raw-mode .stage-card,
   body.raw-mode .mini-quad,
   body.raw-mode .m-card,
-  body.raw-mode .solo-stage-card {
+  body.raw-mode .solo-stage-card,
+  body.raw-mode .m-stem-frost-card {
     background: #FFFFFF !important;
     box-shadow: none !important;
     border-color: #999 !important;
     border-radius: 2px !important;
+  }
+
+  body.raw-mode .m-stem-frost-card .sf-layer,
+  body.raw-mode .m-pool-caustics,
+  body.raw-mode .m-pool-wake-svg,
+  body.raw-mode .m-pool-drops-svg,
+  body.raw-mode .m-pool-ring-carrier {
+    display: none !important;
+  }
+
+  body.raw-mode .m-tabbar.m-pool-nav {
+    background: #FFFFFF !important;
+    border: 1px solid #999 !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+  }
+
+  body.raw-mode .nav-tab {
+    color: #222 !important;
+    text-shadow: none !important;
+  }
+
+  body.raw-mode .nav-tab.active {
+    background: #E8E8E8 !important;
+    color: #000 !important;
   }
 
   body.raw-mode input,
@@ -1968,7 +2273,7 @@
     transform: translateX(-50%) translateY(0);
   }
 </style>
-<link rel="stylesheet" href="./assets/studio.css?v=3">
+<link rel="stylesheet" href="./assets/studio.css?v=4">
 </head>
 <body>
 <div class="app-shell">
@@ -2002,6 +2307,11 @@
     <!-- ==================== Tab 1: 表单交响 ==================== -->
     <section class="tab-panel active" id="panel-orchestra" aria-label="表单交响">
       <div class="player-card">
+        <span class="m-frost-layer m-frost-base" aria-hidden="true"></span>
+        <span class="m-frost-layer m-frost-bump" aria-hidden="true"></span>
+        <span class="m-frost-layer m-frost-valley" aria-hidden="true"></span>
+        <span class="m-frost-layer m-frost-spec" aria-hidden="true"></span>
+        <span class="m-frost-layer m-frost-sheen" aria-hidden="true"></span>
         <div class="player-head">
           <div class="record" aria-hidden="true"><i></i></div>
           <div class="track-meta">
@@ -2023,7 +2333,7 @@
         <div class="transport-row">
           <button type="button" class="btn-play-main" id="m-btn-play">▶ 播放</button>
           <button type="button" class="btn-icon active" id="m-btn-loop" title="循环播放">↻</button>
-          <button type="button" class="btn-icon cloud-lib" id="m-btn-cloud-lib" title="搜索云端 15,892 首全风格曲库立即自动播放"><svg class="search-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.7" cy="8.7" r="5.6" stroke="currentColor" stroke-width="2.1"></circle><path d="M13 13l4.1 4.1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path></svg><span>搜歌</span></button>
+          <button type="button" class="btn-icon cloud-lib" id="m-btn-cloud-lib" title="搜索云端 16,795 首全风格曲库立即自动播放"><svg class="search-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.7" cy="8.7" r="5.6" stroke="currentColor" stroke-width="2.1"></circle><path d="M13 13l4.1 4.1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path></svg><span>搜歌</span></button>
           <button type="button" class="btn-icon" id="m-btn-upload" title="仅支持上传 .mid / .midi 乐谱">MIDI</button>
           <button type="button" class="btn-press-vinyl" id="m-btn-press">
             <span class="v-dot"></span>压黑胶
@@ -2039,7 +2349,7 @@
 
       <!-- 云曲库速达 + 5 首内置曲速切 -->
       <div class="score-strip" id="m-score-strip">
-        <button type="button" class="score-chip cloud-chip" id="m-chip-cloud">云曲库 · 1.5万+</button>
+        <button type="button" class="score-chip cloud-chip" id="m-chip-cloud">云曲库 · 1.6万+</button>
         <button type="button" class="score-chip rand-chip" id="m-chip-rand">随机</button>
         <button type="button" class="score-chip active" data-score="never_gonna">Never</button>
         <button type="button" class="score-chip" data-score="cancel_57">第57次</button>
@@ -2145,62 +2455,110 @@
         </div>
       </div>
 
-      <!-- 4 声部物理 <details> 静音与 18 套真实乐器切换 -->
-      <details class="stem-card" id="m-gate-lead" open>
-        <summary>
-          <span class="stem-sum-left"><span class="stem-tri">▶</span><span id="m-sname-lead">主旋律 · 大三角钢琴</span></span>
-          <span class="stem-badge" id="m-sstat-lead">演奏中</span>
-        </summary>
-        <div class="stem-body">
-          <meter class="stem-meter" id="m-smeter-lead" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
-          <div class="stem-select-row">
-            <select class="m-select" id="m-timbre-lead" aria-label="主旋律乐器"></select>
-            <button type="button" class="btn-audition" data-preview-stem="lead">试听</button>
+      <!-- 4 声部强化冰霜 <details> 物理静音、独立音量（0–150% + 四色碎沙冰）与 18 套真实乐器切换 -->
+      <div class="m-stem-frost-card sf-tone-lead">
+        <span class="sf-layer sf-base" aria-hidden="true"></span>
+        <span class="sf-layer sf-bump" aria-hidden="true"></span>
+        <span class="sf-layer sf-valley" aria-hidden="true"></span>
+        <span class="sf-layer sf-spec" aria-hidden="true"></span>
+        <span class="sf-layer sf-sheen" aria-hidden="true"></span>
+        <details class="stem-card" id="m-gate-lead" open>
+          <summary>
+            <span class="stem-sum-left"><span class="stem-tri">▶</span><span id="m-sname-lead">主旋律 · 大三角钢琴</span></span>
+            <span class="stem-badge" id="m-sstat-lead">演奏中</span>
+          </summary>
+          <div class="stem-body">
+            <meter class="stem-meter" id="m-smeter-lead" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
+            <div class="m-stem-vol-row" id="m-svol-row-lead">
+              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-lead" aria-label="主旋律静音开关" title="一键静音 / 恢复"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+              <input type="range" class="m-stem-vol-slider" id="m-svol-lead" min="0" max="150" step="1" value="100" aria-label="主旋律音量">
+              <span class="m-stem-vol-val" id="m-svol-val-lead" title="双击恢复 100%">100%</span>
+            </div>
+            <div class="stem-select-row">
+              <select class="m-select" id="m-timbre-lead" aria-label="主旋律乐器"></select>
+              <button type="button" class="btn-audition" data-preview-stem="lead">试听</button>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
+      </div>
 
-      <details class="stem-card" id="m-gate-chord" open>
-        <summary>
-          <span class="stem-sum-left"><span class="stem-tri">▶</span><span id="m-sname-chord">和弦 · Rhodes 电钢</span></span>
-          <span class="stem-badge" id="m-sstat-chord">演奏中</span>
-        </summary>
-        <div class="stem-body">
-          <meter class="stem-meter" id="m-smeter-chord" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
-          <div class="stem-select-row">
-            <select class="m-select" id="m-timbre-chord" aria-label="和弦乐器"></select>
-            <button type="button" class="btn-audition" data-preview-stem="chord">试听</button>
+      <div class="m-stem-frost-card sf-tone-chord">
+        <span class="sf-layer sf-base" aria-hidden="true"></span>
+        <span class="sf-layer sf-bump" aria-hidden="true"></span>
+        <span class="sf-layer sf-valley" aria-hidden="true"></span>
+        <span class="sf-layer sf-spec" aria-hidden="true"></span>
+        <span class="sf-layer sf-sheen" aria-hidden="true"></span>
+        <details class="stem-card" id="m-gate-chord" open>
+          <summary>
+            <span class="stem-sum-left"><span class="stem-tri">▶</span><span id="m-sname-chord">和弦 · Rhodes 电钢</span></span>
+            <span class="stem-badge" id="m-sstat-chord">演奏中</span>
+          </summary>
+          <div class="stem-body">
+            <meter class="stem-meter" id="m-smeter-chord" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
+            <div class="m-stem-vol-row" id="m-svol-row-chord">
+              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-chord" aria-label="和弦静音开关" title="一键静音 / 恢复"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+              <input type="range" class="m-stem-vol-slider" id="m-svol-chord" min="0" max="150" step="1" value="100" aria-label="和弦音量">
+              <span class="m-stem-vol-val" id="m-svol-val-chord" title="双击恢复 100%">100%</span>
+            </div>
+            <div class="stem-select-row">
+              <select class="m-select" id="m-timbre-chord" aria-label="和弦乐器"></select>
+              <button type="button" class="btn-audition" data-preview-stem="chord">试听</button>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
+      </div>
 
-      <details class="stem-card" id="m-gate-bass" open>
-        <summary>
-          <span class="stem-sum-left"><span class="stem-tri">▶</span><span id="m-sname-bass">贝斯 · 指弹电贝斯</span></span>
-          <span class="stem-badge" id="m-sstat-bass">演奏中</span>
-        </summary>
-        <div class="stem-body">
-          <meter class="stem-meter" id="m-smeter-bass" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
-          <div class="stem-select-row">
-            <select class="m-select" id="m-timbre-bass" aria-label="贝斯乐器"></select>
-            <button type="button" class="btn-audition" data-preview-stem="bass">试听</button>
+      <div class="m-stem-frost-card sf-tone-bass">
+        <span class="sf-layer sf-base" aria-hidden="true"></span>
+        <span class="sf-layer sf-bump" aria-hidden="true"></span>
+        <span class="sf-layer sf-valley" aria-hidden="true"></span>
+        <span class="sf-layer sf-spec" aria-hidden="true"></span>
+        <span class="sf-layer sf-sheen" aria-hidden="true"></span>
+        <details class="stem-card" id="m-gate-bass" open>
+          <summary>
+            <span class="stem-sum-left"><span class="stem-tri">▶</span><span id="m-sname-bass">贝斯 · 指弹电贝斯</span></span>
+            <span class="stem-badge" id="m-sstat-bass">演奏中</span>
+          </summary>
+          <div class="stem-body">
+            <meter class="stem-meter" id="m-smeter-bass" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
+            <div class="m-stem-vol-row" id="m-svol-row-bass">
+              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-bass" aria-label="贝斯静音开关" title="一键静音 / 恢复"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+              <input type="range" class="m-stem-vol-slider" id="m-svol-bass" min="0" max="150" step="1" value="100" aria-label="贝斯音量">
+              <span class="m-stem-vol-val" id="m-svol-val-bass" title="双击恢复 100%">100%</span>
+            </div>
+            <div class="stem-select-row">
+              <select class="m-select" id="m-timbre-bass" aria-label="贝斯乐器"></select>
+              <button type="button" class="btn-audition" data-preview-stem="bass">试听</button>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
+      </div>
 
-      <details class="stem-card" id="m-gate-drums" open>
-        <summary>
-          <span class="stem-sum-left"><span class="stem-tri">▶</span><span id="m-sname-drums">鼓组 · 录音室真鼓</span></span>
-          <span class="stem-badge" id="m-sstat-drums">演奏中</span>
-        </summary>
-        <div class="stem-body">
-          <meter class="stem-meter" id="m-smeter-drums" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
-          <div class="stem-select-row">
-            <select class="m-select" id="m-timbre-drums" aria-label="鼓组乐器"></select>
-            <button type="button" class="btn-audition" data-preview-stem="drums">试听</button>
+      <div class="m-stem-frost-card sf-tone-drums">
+        <span class="sf-layer sf-base" aria-hidden="true"></span>
+        <span class="sf-layer sf-bump" aria-hidden="true"></span>
+        <span class="sf-layer sf-valley" aria-hidden="true"></span>
+        <span class="sf-layer sf-spec" aria-hidden="true"></span>
+        <span class="sf-layer sf-sheen" aria-hidden="true"></span>
+        <details class="stem-card" id="m-gate-drums" open>
+          <summary>
+            <span class="stem-sum-left"><span class="stem-tri">▶</span><span id="m-sname-drums">鼓组 · 录音室真鼓</span></span>
+            <span class="stem-badge" id="m-sstat-drums">演奏中</span>
+          </summary>
+          <div class="stem-body">
+            <meter class="stem-meter" id="m-smeter-drums" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
+            <div class="m-stem-vol-row" id="m-svol-row-drums">
+              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-drums" aria-label="鼓组静音开关" title="一键静音 / 恢复"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+              <input type="range" class="m-stem-vol-slider" id="m-svol-drums" min="0" max="150" step="1" value="100" aria-label="鼓组音量">
+              <span class="m-stem-vol-val" id="m-svol-val-drums" title="双击恢复 100%">100%</span>
+            </div>
+            <div class="stem-select-row">
+              <select class="m-select" id="m-timbre-drums" aria-label="鼓组乐器"></select>
+              <button type="button" class="btn-audition" data-preview-stem="drums">试听</button>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
+      </div>
 
       <!-- 交叉推子、音量与上传 -->
       <div class="m-card">
@@ -2272,25 +2630,35 @@
     </section>
   </main>
 
-  <!-- 底部 4 大功能导航栏 -->
-  <nav class="m-tabbar" id="m-tabbar" aria-label="主导航">
-    <button type="button" class="nav-tab active" data-tab="orchestra">
-      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-      <span>交响</span>
-    </button>
-    <button type="button" class="nav-tab" data-tab="mixer">
-      <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
-      <span>乐团</span>
-    </button>
-    <button type="button" class="nav-tab" data-tab="solo">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="13"/><line x1="12" y1="4" x2="12" y2="13"/><line x1="17" y1="4" x2="17" y2="13"/></svg>
-      <span>独奏</span>
-    </button>
-    <button type="button" class="nav-tab" data-tab="vinyl">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5"/></svg>
-      <span>黑胶</span>
-    </button>
-  </nav>
+  <!-- 底部 4 大功能导航栏（D3 浅滩泳池 × 奶油白浮圈 · 支持点切与触屏无阻尼滑动划水） -->
+  <div class="m-tabbar-shell">
+    <nav class="m-tabbar m-pool-nav" id="m-tabbar" aria-label="主导航">
+      <span class="m-pool-caustics" aria-hidden="true"></span>
+      <svg class="m-pool-wake-svg" data-m-wake aria-hidden="true"></svg>
+      <svg class="m-pool-drops-svg" data-m-drops aria-hidden="true"></svg>
+      <div class="m-pool-ring-carrier" data-m-ring-carrier aria-hidden="true">
+        <div class="m-pool-ring-bob">
+          <svg class="m-pool-ring-svg" data-m-ring-svg></svg>
+        </div>
+      </div>
+      <button type="button" class="nav-tab active" data-tab="orchestra">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>交响</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="mixer">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+        <span>乐团</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="solo">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="13"/><line x1="12" y1="4" x2="12" y2="13"/><line x1="17" y1="4" x2="17" y2="13"/></svg>
+        <span>独奏</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="vinyl">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5"/></svg>
+        <span>黑胶</span>
+      </button>
+    </nav>
+  </div>
 </div>
 
 <!-- 指南与切换桌面版底部抽屉 -->
@@ -2363,12 +2731,13 @@
 </div>
 
 <div class="m-toast" id="m-toast"></div>
+<div id="m-ice-shave-layer" aria-hidden="true"></div>
 
 <!-- 共享音频/曲谱内核（立即可交互） + 云端静态分片曲库 + 离线真采样包异步后台流式加载（秒开首屏零阻塞） -->
-<script src="./core/symphony-audio-engine.js?v=20261214.1"></script>
+<script src="./core/symphony-audio-engine.js?v=20261215.2"></script>
 <script>SymphonyAudioEngine.preloadLocalBanks();</script>
 <script src="./core/symphony-director-pack.js"></script>
-<script src="./core/midi-cloud-catalog.js?v=20261214.1"></script>
+<script src="./core/midi-cloud-catalog.js?v=20261215.2"></script>
 <script src="./core/vinyl-export-sheet.js"></script>
 <script src="./core/community-feedback.js"></script>
 
@@ -2473,8 +2842,330 @@
     postToVinyl({ type: 'shiyue:sync_mute', muted: !appState.soundEnabled });
   });
 
-  function switchTab(tabName) {
-    if (appState.tab === tabName) return;
+  // ==================== D3 浅滩泳池 × 奶油白浮圈触屏无阻尼滑动导航（严格 0 Canvas） ====================
+  const MobilePoolNav = (() => {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const navEl = document.getElementById('m-tabbar');
+    if (!navEl) return { moveToTab() {}, shouldSuppressClick() { return false; } };
+    const tabs = Array.from(navEl.querySelectorAll('.nav-tab'));
+    const carrier = navEl.querySelector('[data-m-ring-carrier]');
+    const ringSvg = navEl.querySelector('[data-m-ring-svg]');
+    const wakeSvg = navEl.querySelector('[data-m-wake]');
+    const dropsSvg = navEl.querySelector('[data-m-drops]');
+
+    let activeIdx = 0;
+    let previewIdx = 0;
+    let mode = 'idle'; // idle | drag | glide | settle
+    let x = 6;
+    let w = 84;
+    let vx = 0;
+    let targetX = 6;
+    let targetW = 84;
+    let dir = 1;
+    let wakeAlpha = 0;
+    let rafId = null;
+    let lastTs = 0;
+    let lastDropTs = 0;
+    let ptrId = null;
+    let downX = 0;
+    let grabOffset = 0;
+    let draggingMoved = false;
+    let suppressClickUntil = 0;
+    let geoms = [];
+    let samples = [];
+    const droplets = [];
+
+    function sEl(tag, attrs, parent) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+      if (parent) parent.appendChild(el);
+      return el;
+    }
+
+    function measure() {
+      const nr = navEl.getBoundingClientRect();
+      geoms = tabs.map((btn, i) => {
+        const br = btn.getBoundingClientRect();
+        const gx = br.left - nr.left;
+        const gw = br.width;
+        return { idx: i, tab: btn.dataset.tab, x: gx, w: gw, cx: gx + gw / 2, poolW: nr.width, poolH: nr.height };
+      });
+      return geoms;
+    }
+
+    function drawRing(W, H) {
+      if (!ringSvg) return;
+      const rw = Math.max(40, Math.round(W));
+      const rh = Math.max(30, Math.round(H));
+      const tube = 7.4;
+      const pad = tube * 0.56;
+      const bw = rw - pad * 2;
+      const bh = rh - pad * 2;
+      const rx = bh / 2;
+      ringSvg.setAttribute('viewBox', `0 0 ${rw} ${rh}`);
+      ringSvg.innerHTML = '';
+      const defs = sEl('defs', {}, ringSvg);
+      const mask = sEl('mask', { id: 'm-d3-mask' }, defs);
+      sEl('rect', { x: pad, y: pad, width: bw, height: bh, rx, fill: 'none', stroke: '#fff', 'stroke-width': tube }, mask);
+      const g = sEl('linearGradient', { id: 'm-d3-grad', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      sEl('stop', { offset: '0%', 'stop-color': '#FFFDF8' }, g);
+      sEl('stop', { offset: '60%', 'stop-color': '#F3EFE4' }, g);
+      sEl('stop', { offset: '100%', 'stop-color': '#D9D1BF' }, g);
+      sEl('rect', { x: pad + 1, y: pad + 3.2, width: bw, height: bh, rx, fill: 'none', stroke: 'rgba(20,56,66,0.30)', 'stroke-width': tube + 0.6 }, ringSvg);
+      sEl('rect', { x: pad, y: pad, width: bw, height: bh, rx, fill: 'none', stroke: 'rgba(255,253,246,0.52)', 'stroke-width': tube + 2 }, ringSvg);
+      const ip = pad + tube / 2 - 0.5;
+      const iw = Math.max(12, rw - ip * 2);
+      const ih = Math.max(12, rh - ip * 2);
+      sEl('rect', { x: ip, y: ip, width: iw, height: ih, rx: ih / 2, fill: 'rgba(252,250,244,0.88)' }, ringSvg);
+      const grp = sEl('g', { mask: 'url(#m-d3-mask)' }, ringSvg);
+      sEl('rect', { x: 0, y: 0, width: rw, height: rh, fill: 'url(#m-d3-grad)' }, grp);
+      sEl('rect', { x: 14, y: 0, width: 3.2, height: rh, fill: '#C59B57', transform: 'skewX(-16)' }, grp);
+      sEl('rect', { x: 19, y: 0, width: 1.8, height: rh, fill: '#4A8394', transform: 'skewX(-16)' }, grp);
+      sEl('rect', { x: rw - 17, y: 0, width: 3.2, height: rh, fill: '#C59B57', transform: 'skewX(-16)' }, grp);
+      sEl('rect', { x: rw - 12, y: 0, width: 1.8, height: rh, fill: '#4A8394', transform: 'skewX(-16)' }, grp);
+      sEl('line', { x1: pad + rx + 2, y1: pad - 1.6, x2: rw - pad - rx - 2, y2: pad - 1.6, stroke: 'rgba(255,255,255,0.92)', 'stroke-width': '1.3', 'stroke-linecap': 'round' }, ringSvg);
+    }
+
+    function applyGeom() {
+      if (!carrier) return;
+      carrier.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      carrier.style.width = `${w.toFixed(2)}px`;
+    }
+
+    function spawnDrops(cx, cy, moveDir, speed) {
+      const now = performance.now();
+      if (now - lastDropTs < 45 || droplets.length > 16) return;
+      lastDropTs = now;
+      for (let i = 0; i < 2; i++) {
+        droplets.push({
+          x: cx - moveDir * (w * 0.36) + (Math.random() - 0.5) * 6,
+          y: cy + (Math.random() - 0.5) * 14,
+          vx: -moveDir * (28 + Math.random() * 44) * Math.min(1.8, speed / 260),
+          vy: (Math.random() - 0.5) * 32,
+          r: 1.8 + Math.random() * 1.6,
+          life: 0,
+          maxLife: 0.36 + Math.random() * 0.16
+        });
+      }
+    }
+
+    function renderFX(dt, poolW, poolH) {
+      if (wakeSvg) {
+        wakeSvg.setAttribute('viewBox', `0 0 ${poolW} ${poolH}`);
+        wakeSvg.innerHTML = '';
+        if (wakeAlpha > 0.03) {
+          const cy = poolH / 2;
+          const tailStart = dir > 0 ? x + 8 : x + w - 8;
+          const tailEnd = tailStart - dir * (44 + wakeAlpha * 56);
+          sEl('path', {
+            d: `M ${tailStart} ${cy - 9} Q ${(tailStart + tailEnd) * 0.5} ${cy - 5} ${tailEnd} ${cy} Q ${(tailStart + tailEnd) * 0.5} ${cy + 5} ${tailStart} ${cy + 9} Z`,
+            fill: 'rgba(255,253,246,0.45)',
+            opacity: (wakeAlpha * 0.72).toFixed(2)
+          }, wakeSvg);
+        }
+      }
+      if (dropsSvg) {
+        dropsSvg.setAttribute('viewBox', `0 0 ${poolW} ${poolH}`);
+        dropsSvg.innerHTML = '';
+        for (let i = droplets.length - 1; i >= 0; i--) {
+          const d = droplets[i];
+          d.life += dt;
+          if (d.life >= d.maxLife) { droplets.splice(i, 1); continue; }
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          d.vx *= 0.92;
+          d.vy *= 0.92;
+          const op = Math.max(0, 1 - d.life / d.maxLife);
+          sEl('circle', {
+            cx: d.x.toFixed(1), cy: d.y.toFixed(1), r: d.r.toFixed(1),
+            fill: '#F2FBFA', stroke: 'rgba(66,120,132,0.4)', 'stroke-width': '0.6',
+            opacity: op.toFixed(2)
+          }, dropsSvg);
+        }
+      }
+    }
+
+    function nearestIdx(cx) {
+      let best = 0, dist = Infinity;
+      for (let i = 0; i < geoms.length; i++) {
+        const d = Math.abs(geoms[i].cx - cx);
+        if (d < dist) { dist = d; best = i; }
+      }
+      return best;
+    }
+
+    function setOver(idx) {
+      previewIdx = idx;
+      tabs.forEach((b, i) => b.classList.toggle('is-ring-over', idx >= 0 && i === idx));
+    }
+
+    function startLoop() {
+      if (rafId) return;
+      lastTs = performance.now();
+      const tick = (now) => {
+        const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) / 1000));
+        lastTs = now;
+        const poolW = (geoms[0] && geoms[0].poolW) || navEl.clientWidth || 340;
+        const poolH = (geoms[0] && geoms[0].poolH) || 48;
+        const minX = geoms[0] ? geoms[0].x : 6;
+        const maxX = geoms.length ? geoms[geoms.length - 1].x : poolW - w - 6;
+
+        if (mode === 'glide') {
+          x += vx * dt;
+          vx *= Math.exp(-3.1 * dt);
+          if (x < minX) { x = minX; vx = -vx * 0.35; }
+          else if (x > maxX) { x = maxX; vx = -vx * 0.35; }
+          if (Math.abs(vx) > 20) {
+            dir = vx >= 0 ? 1 : -1;
+            wakeAlpha = Math.min(1, Math.abs(vx) / 360);
+            spawnDrops(x + w / 2, poolH / 2, dir, Math.abs(vx));
+          }
+          const near = nearestIdx(x + w / 2);
+          setOver(near);
+          applyGeom();
+          if (Math.abs(vx) < 28) {
+            activeIdx = near;
+            targetX = geoms[near].x;
+            targetW = geoms[near].w;
+            mode = 'settle';
+            if (tabs[near] && tabs[near].dataset.tab) switchTab(tabs[near].dataset.tab, true);
+          }
+        } else if (mode === 'settle') {
+          const dx = targetX - x;
+          const dw = targetW - w;
+          vx = (vx + dx * 180 * dt) * Math.exp(-15 * dt);
+          x += vx * dt;
+          w += dw * Math.min(1, 14 * dt);
+          wakeAlpha = Math.max(0, wakeAlpha - 3.6 * dt);
+          applyGeom();
+          if (Math.abs(dx) < 0.45 && Math.abs(vx) < 8) {
+            x = targetX;
+            w = targetW;
+            vx = 0;
+            mode = 'idle';
+            navEl.classList.remove('is-free-gliding');
+            tabs.forEach((b) => b.classList.remove('is-ring-over'));
+            applyGeom();
+          }
+        } else if (mode === 'drag') {
+          wakeAlpha = Math.max(0, wakeAlpha - 2.2 * dt);
+        } else {
+          wakeAlpha = Math.max(0, wakeAlpha - 4.0 * dt);
+        }
+
+        renderFX(dt, poolW, poolH);
+        if (mode !== 'idle' || wakeAlpha > 0.02 || droplets.length > 0) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          rafId = null;
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function moveToTab(tabName, instant) {
+      measure();
+      const idx = tabs.findIndex((b) => b.dataset.tab === tabName);
+      if (idx < 0 || !geoms[idx]) return;
+      const prevX = x;
+      activeIdx = idx;
+      targetX = geoms[idx].x;
+      targetW = geoms[idx].w;
+      drawRing(targetW, 40);
+      if (instant) {
+        x = targetX;
+        w = targetW;
+        vx = 0;
+        mode = 'idle';
+        applyGeom();
+      } else {
+        dir = targetX >= prevX ? 1 : -1;
+        wakeAlpha = Math.max(wakeAlpha, 0.72);
+        spawnDrops(x + w / 2, 24, dir, 300);
+        mode = 'settle';
+        startLoop();
+      }
+    }
+
+    navEl.addEventListener('pointerdown', (e) => {
+      if (appState.rawMode) return;
+      measure();
+      const nr = navEl.getBoundingClientRect();
+      const px = e.clientX - nr.left;
+      ptrId = e.pointerId;
+      downX = e.clientX;
+      draggingMoved = false;
+      const onRing = px >= x - 8 && px <= x + w + 8;
+      grabOffset = onRing ? (px - x) : (w * 0.5);
+      samples = [{ t: performance.now(), x }];
+    });
+
+    navEl.addEventListener('pointermove', (e) => {
+      if (ptrId === null || e.pointerId !== ptrId) return;
+      const dxTotal = e.clientX - downX;
+      if (!draggingMoved && Math.abs(dxTotal) > 4) {
+        draggingMoved = true;
+        mode = 'drag';
+        navEl.classList.add('is-dragging', 'is-free-gliding');
+        try { navEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (!draggingMoved) return;
+      const nr = navEl.getBoundingClientRect();
+      const minX = geoms[0] ? geoms[0].x : 6;
+      const maxX = geoms.length ? geoms[geoms.length - 1].x : nr.width - w - 6;
+      const nextX = Math.max(minX, Math.min(maxX, (e.clientX - nr.left) - grabOffset));
+      const delta = nextX - x;
+      if (Math.abs(delta) > 0.4) {
+        dir = delta >= 0 ? 1 : -1;
+        wakeAlpha = Math.min(1, Math.abs(delta) / 14);
+        spawnDrops(nextX + w / 2, 24, dir, Math.abs(delta) * 45);
+      }
+      x = nextX;
+      const near = nearestIdx(x + w / 2);
+      setOver(near);
+      applyGeom();
+      const now = performance.now();
+      samples.push({ t: now, x });
+      while (samples.length > 5 && now - samples[0].t > 120) samples.shift();
+      startLoop();
+    });
+
+    function finishDrag(e) {
+      if (ptrId === null || (e && e.pointerId !== ptrId)) return;
+      const pid = ptrId;
+      ptrId = null;
+      navEl.classList.remove('is-dragging');
+      try { navEl.releasePointerCapture(pid); } catch (_) {}
+      if (!draggingMoved) return;
+      suppressClickUntil = performance.now() + 260;
+      let releaseVx = 0;
+      if (samples.length >= 2) {
+        const a = samples[0];
+        const b = samples[samples.length - 1];
+        const dtS = Math.max(0.016, (b.t - a.t) / 1000);
+        releaseVx = Math.max(-950, Math.min(950, (b.x - a.x) / dtS));
+      }
+      vx = releaseVx;
+      mode = 'glide';
+      startLoop();
+    }
+
+    navEl.addEventListener('pointerup', finishDrag);
+    navEl.addEventListener('pointercancel', finishDrag);
+    window.addEventListener('resize', () => moveToTab(appState.tab, true));
+    requestAnimationFrame(() => moveToTab(appState.tab, true));
+
+    return {
+      moveToTab,
+      shouldSuppressClick: () => performance.now() < suppressClickUntil
+    };
+  })();
+
+  function switchTab(tabName, fromPool) {
+    if (appState.tab === tabName) {
+      if (!fromPool) MobilePoolNav.moveToTab(tabName, false);
+      return;
+    }
     const prev = appState.tab;
     appState.tab = tabName;
 
@@ -2484,6 +3175,7 @@
     document.querySelectorAll('.tab-panel').forEach((p) => {
       p.classList.toggle('active', p.id === `panel-${tabName}`);
     });
+    if (!fromPool) MobilePoolNav.moveToTab(tabName, false);
 
     if (prev === 'vinyl' && tabName !== 'vinyl') {
       postToVinyl({ type: 'shiyue:pause' });
@@ -2500,8 +3192,9 @@
   }
 
   document.getElementById('m-tabbar').addEventListener('click', (e) => {
+    if (MobilePoolNav.shouldSuppressClick()) return;
     const btn = e.target.closest('.nav-tab');
-    if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+    if (btn && btn.dataset.tab) switchTab(btn.dataset.tab, false);
   });
 
   // ==================== 交响厅 DOM 构建（严格 0 Canvas） ====================
@@ -2828,9 +3521,16 @@
   const stemMeters = {};
   const stemStatusEls = {};
   const stemNameEls = {};
+  const stemVolRows = {};
+  const stemVolSliders = {};
+  const stemVolVals = {};
+  const stemVolMutes = {};
   const mqEls = {};
   const mqNameEls = {};
   const progGatePending = { lead: 0, chord: 0, bass: 0, drums: 0 };
+  const localStemVol01 = { lead: 1.0, chord: 1.0, bass: 1.0, drums: 1.0 };
+  const lastNonZeroVolPct = { lead: 100, chord: 100, bass: 100, drums: 100 };
+  const prevVolPct = { lead: 100, chord: 100, bass: 100, drums: 100 };
 
   for (const s of STEMS) {
     stemGates[s] = document.getElementById(`m-gate-${s}`);
@@ -2838,8 +3538,109 @@
     stemMeters[s] = document.getElementById(`m-smeter-${s}`);
     stemStatusEls[s] = document.getElementById(`m-sstat-${s}`);
     stemNameEls[s] = document.getElementById(`m-sname-${s}`);
+    stemVolRows[s] = document.getElementById(`m-svol-row-${s}`);
+    stemVolSliders[s] = document.getElementById(`m-svol-${s}`);
+    stemVolVals[s] = document.getElementById(`m-svol-val-${s}`);
+    stemVolMutes[s] = document.getElementById(`m-svol-mute-${s}`);
     mqEls[s] = document.getElementById(`mq-${s}`);
     mqNameEls[s] = document.getElementById(`mq-name-${s}`);
+  }
+
+  // 移动端四声部增强碎沙冰粒子引擎（严格 0 Canvas · 纯 DOM 多面体碎冰晶）
+  const mIceLayer = document.getElementById('m-ice-shave-layer');
+  const M_ICE_PALETTES = {
+    lead:  { hi: '#D6ECFF', mid: '#58B0FA', deep: '#1762B8', glow: 'rgba(26, 108, 204, 0.62)' },
+    chord: { hi: '#D4F5E5', mid: '#4EC797', deep: '#127054', glow: 'rgba(18, 120, 88, 0.60)' },
+    bass:  { hi: '#EAE0FF', mid: '#A384F2', deep: '#5839AE', glow: 'rgba(94, 62, 184, 0.60)' },
+    drums: { hi: '#FFDAE7', mid: '#EB7EA3', deep: '#A63059', glow: 'rgba(176, 52, 94, 0.60)' }
+  };
+  const M_ICE_SHARDS = [
+    'polygon(50% 0%, 100% 34%, 78% 100%, 14% 88%, 0% 26%)',
+    'polygon(32% 0%, 96% 18%, 84% 100%, 6% 74%)',
+    'polygon(54% 0%, 100% 56%, 44% 100%, 0% 42%)',
+    'polygon(16% 6%, 94% 0%, 100% 72%, 48% 100%, 0% 62%)'
+  ];
+  let mIceLastMs = 0;
+
+  function spawnMobileShavedIce(stem, sliderEl, pct, deltaPct, isBurst) {
+    if (!mIceLayer || appState.rawMode || !sliderEl) return;
+    const now = performance.now();
+    if (!isBurst && now - mIceLastMs < 24) return;
+    mIceLastMs = now;
+    if (mIceLayer.childElementCount > 72) return;
+
+    const pal = M_ICE_PALETTES[stem] || M_ICE_PALETTES.lead;
+    const rect = sliderEl.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.max(0, Math.min(1, pct / 150));
+    const ox = rect.left + 9 + (rect.width - 18) * ratio;
+    const oy = rect.top + rect.height * 0.5;
+    const count = isBurst ? 13 : Math.min(9, 4 + Math.round(Math.abs(deltaPct) * 0.45));
+    const dir = deltaPct >= 0 ? 1 : -1;
+
+    for (let i = 0; i < count; i++) {
+      const isMist = i % 3 === 2;
+      const el = document.createElement('span');
+      el.className = isMist ? 'm-ice-mist' : 'm-ice-chip';
+      const sz = isMist ? (3.4 + Math.random() * 3.0) : (4.8 + Math.random() * 4.6);
+      el.style.width = `${sz.toFixed(1)}px`;
+      el.style.height = `${sz.toFixed(1)}px`;
+      el.style.left = `${(ox + (Math.random() - 0.5) * 6).toFixed(1)}px`;
+      el.style.top = `${(oy + (Math.random() - 0.5) * 5).toFixed(1)}px`;
+      if (isMist) {
+        el.style.background = `radial-gradient(circle, ${pal.hi} 0%, ${pal.mid} 62%, transparent 100%)`;
+      } else {
+        el.style.clipPath = M_ICE_SHARDS[i % M_ICE_SHARDS.length];
+        el.style.background = `linear-gradient(135deg, ${pal.hi} 0%, ${pal.mid} 54%, ${pal.deep} 100%)`;
+        el.style.filter = `drop-shadow(0 0 3px ${pal.glow})`;
+      }
+      mIceLayer.appendChild(el);
+
+      const spread = isBurst ? (Math.random() * Math.PI * 2) : (-Math.PI * 0.5 + dir * (0.25 + Math.random() * 0.95) + (Math.random() - 0.5) * 0.8);
+      const dist = (isBurst ? 26 : 20) + Math.random() * (isBurst ? 40 : 34);
+      const dx = Math.cos(spread) * dist;
+      const dy = Math.sin(spread) * dist - (deltaPct >= 0 ? 10 : -8);
+      const rot = (Math.random() - 0.5) * 320;
+      const dur = 480 + Math.random() * 240;
+
+      if (typeof el.animate === 'function') {
+        const anim = el.animate([
+          { transform: 'translate(-50%,-50%) scale(0.55) rotate(0deg)', opacity: 0.98 },
+          { transform: `translate(calc(-50% + ${(dx * 0.58).toFixed(1)}px), calc(-50% + ${(dy * 0.58).toFixed(1)}px)) scale(1.12) rotate(${(rot * 0.5).toFixed(0)}deg)`, opacity: 0.92, offset: 0.44 },
+          { transform: `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${(dy + 16).toFixed(1)}px)) scale(0.24) rotate(${rot.toFixed(0)}deg)`, opacity: 0 }
+        ], { duration: dur, easing: 'cubic-bezier(0.18, 0.78, 0.28, 1)', fill: 'forwards' });
+        anim.onfinish = () => el.remove();
+        anim.oncancel = () => el.remove();
+      } else {
+        setTimeout(() => el.remove(), dur);
+      }
+    }
+  }
+
+  function readMobileStemVol(stem, infoVol) {
+    if (typeof infoVol === 'number' && Number.isFinite(infoVol)) {
+      localStemVol01[stem] = infoVol;
+      return infoVol;
+    }
+    if (typeof audio.getStemVolume === 'function') {
+      const v = audio.getStemVolume(stem);
+      localStemVol01[stem] = v;
+      return v;
+    }
+    return localStemVol01[stem];
+  }
+
+  function syncMobileStemVolUI(stem, vol01) {
+    const clamped = Math.max(0, Math.min(1.5, Number(vol01) || 0));
+    const pct = Math.round(clamped * 100);
+    prevVolPct[stem] = pct;
+    const slider = stemVolSliders[stem];
+    if (slider) {
+      slider.value = String(pct);
+      slider.style.setProperty('--vol-pct', `${((pct / 150) * 100).toFixed(2)}%`);
+    }
+    if (stemVolVals[stem]) stemVolVals[stem].textContent = `${pct}%`;
+    if (stemVolRows[stem]) stemVolRows[stem].classList.toggle('is-zero', pct <= 0);
   }
 
   function populateSelectOptions(sel, idList, includeOrig) {
@@ -2912,13 +3713,18 @@
       if (syncGates) setGateProgrammatic(s, !st.muted);
       stemNameEls[s].textContent = STEM_ROLE_CN[s];
       mqNameEls[s].textContent = st.shortName;
-      mqEls[s].classList.toggle('muted', Boolean(st.muted));
+      const curVol = readMobileStemVol(s, st.volume);
+      syncMobileStemVolUI(s, curVol);
+      mqEls[s].classList.toggle('muted', Boolean(st.muted) || curVol <= 0.001);
 
       const badge = stemStatusEls[s];
       badge.classList.remove('muted', 'resting');
       if (st.muted) {
         badge.textContent = st.active ? '已静音' : '休止';
         badge.classList.add(st.active ? 'muted' : 'resting');
+      } else if (curVol <= 0.001) {
+        badge.textContent = '0%';
+        badge.classList.add('muted');
       } else {
         badge.textContent = '开启';
       }
@@ -3435,7 +4241,7 @@
   progressEl.addEventListener('pointerup', () => { seeking = false; });
   progressEl.addEventListener('pointercancel', () => { seeking = false; });
 
-  // 声部静音与换乐器绑定
+  // 声部静音、独立音量（防弹回 + 四色碎沙冰）与换乐器绑定
   for (const s of STEMS) {
     stemGates[s].addEventListener('toggle', () => {
       if (progGatePending[s] > 0) return;
@@ -3453,6 +4259,53 @@
       syncEnsembleUI(false);
       audio.previewStemTimbre(s);
     });
+
+    const applyMobileStemVol = (pct, syncFull, emitIce, burst) => {
+      const prev = prevVolPct[s];
+      const nextPct = Math.max(0, Math.min(150, Math.round(Number(pct) || 0)));
+      const vol01 = nextPct / 100;
+      localStemVol01[s] = vol01;
+      audio.ensureContext();
+      audio.setMuted(!appState.soundEnabled);
+      let applied = vol01;
+      if (typeof audio.setStemVolume === 'function') {
+        applied = audio.setStemVolume(s, vol01);
+      } else if (audio.ctx && audio._synthStemGains && audio._synthStemGains[s]) {
+        audio._synthStemGains[s].gain.setTargetAtTime(audio.stemMuted[s] ? 0 : vol01, audio.ctx.currentTime, 0.016);
+      }
+      if (nextPct > 0 && audio.stemMuted && audio.stemMuted[s]) {
+        audio.stemActive[s] = true;
+        audio.setStemMute(s, false);
+        setGateProgrammatic(s, true);
+      }
+      syncMobileStemVolUI(s, applied);
+      if (emitIce && stemVolSliders[s]) {
+        spawnMobileShavedIce(s, stemVolSliders[s], nextPct, nextPct - prev, Boolean(burst));
+      }
+      if (syncFull) syncEnsembleUI(false);
+    };
+
+    const sl = stemVolSliders[s];
+    if (sl) {
+      syncMobileStemVolUI(s, readMobileStemVol(s));
+      sl.addEventListener('input', () => applyMobileStemVol(sl.value, false, true, false));
+      sl.addEventListener('change', () => applyMobileStemVol(sl.value, true, false, false));
+      sl.addEventListener('dblclick', () => applyMobileStemVol(100, true, true, true));
+    }
+    if (stemVolVals[s]) {
+      stemVolVals[s].addEventListener('dblclick', () => applyMobileStemVol(100, true, true, true));
+    }
+    if (stemVolMutes[s]) {
+      stemVolMutes[s].addEventListener('click', () => {
+        const cur = Math.round(readMobileStemVol(s) * 100);
+        if (cur > 0) {
+          lastNonZeroVolPct[s] = cur;
+          applyMobileStemVol(0, true, true, true);
+        } else {
+          applyMobileStemVol(lastNonZeroVolPct[s] > 0 ? lastNonZeroVolPct[s] : 100, true, true, true);
+        }
+      });
+    }
   }
 
   document.querySelectorAll('[data-preview-stem]').forEach((btn) => {
@@ -3463,9 +4316,13 @@
   });
 
   btnDefaultInst.addEventListener('click', () => {
+    for (const s of STEMS) {
+      localStemVol01[s] = 1.0;
+      if (typeof audio.setStemVolume === 'function') audio.setStemVolume(s, 1.0);
+    }
     audio.resetToTrackEnsemble();
     syncEnsembleUI(true);
-    showToast('已恢复默认配器');
+    showToast('已恢复默认配器与音量');
   });
 
   document.querySelectorAll('[data-arr]').forEach((btn) => {

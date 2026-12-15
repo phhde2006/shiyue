@@ -2656,6 +2656,14 @@
         drums: false
       };
 
+      // 四声部独立音量倍率（0.0 ~ 1.5，默认 1.0 = 100%）
+      this.stemVolumes = {
+        lead: 1.0,
+        chord: 1.0,
+        bass: 1.0,
+        drums: 1.0
+      };
+
       // 音源与调度状态
       this._audioBuffer = null;
       this._currentSource = null;
@@ -2787,6 +2795,7 @@
         waveform24: this._waveform24,
         stemEnergy: this._stemEnergyOut,
         stemMuted: { lead: false, chord: false, bass: false, drums: false },
+        stemVolumes: { lead: 1.0, chord: 1.0, bass: 1.0, drums: 1.0 },
         mixRatio: 0,
         sectionLabel: '待命 · 准备就绪',
         sectionMood: 'calm',
@@ -2899,8 +2908,9 @@
         filter.frequency.value = cfg.freq;
         filter.Q.value = cfg.q;
 
+        const vol = clamp(Number.isFinite(this.stemVolumes[stem]) ? this.stemVolumes[stem] : 1.0, 0, 1.5);
         const gain = ctx.createGain();
-        gain.gain.value = this.stemMuted[stem] ? 0 : cfg.polarity;
+        gain.gain.value = this.stemMuted[stem] ? 0 : cfg.polarity * vol;
 
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 256;
@@ -2916,7 +2926,7 @@
 
         // 合成器独立 4 声部总线
         const sGain = ctx.createGain();
-        sGain.gain.value = this.stemMuted[stem] ? 0 : 1.0;
+        sGain.gain.value = this.stemMuted[stem] ? 0 : vol;
         sGain.connect(this._synthWetGain);
         this._synthStemGains[stem] = sGain;
       }
@@ -3401,22 +3411,47 @@
     // 音频分轨静音、DJ 滤波、聚焦频段、原曲<->表单混音、单选框自定义波表
     // ------------------------------------------------------------------------
 
-    setStemMute(stem, muted) {
+    _applyStemGain(stem, smoothSec = 0.022) {
       if (!STEM_KEYS.includes(stem)) return;
-      const isMuted = !!muted;
-      this.stemMuted[stem] = isMuted;
-
       if (this.ctx && this._graphReady) {
         const now = this.ctx.currentTime;
         const cfg = CROSSOVER_CONFIG[stem];
+        const vol = clamp(Number.isFinite(this.stemVolumes[stem]) ? this.stemVolumes[stem] : 1.0, 0, 1.5);
+        const effective = this.stemMuted[stem] ? 0 : vol;
         const aGain = this._audioStemGains[stem];
         const sGain = this._synthStemGains[stem];
         if (aGain) {
-          aGain.gain.setTargetAtTime(isMuted ? 0 : cfg.polarity, now, 0.022);
+          aGain.gain.setTargetAtTime(cfg.polarity * effective, now, smoothSec);
         }
         if (sGain) {
-          sGain.gain.setTargetAtTime(isMuted ? 0 : 1.0, now, 0.022);
+          sGain.gain.setTargetAtTime(effective, now, smoothSec);
         }
+      }
+    }
+
+    setStemMute(stem, muted) {
+      if (!STEM_KEYS.includes(stem)) return;
+      this.stemMuted[stem] = !!muted;
+      this._applyStemGain(stem, 0.022);
+    }
+
+    setStemVolume(stem, vol) {
+      if (!STEM_KEYS.includes(stem)) return 1.0;
+      const clamped = clamp(Number.isFinite(Number(vol)) ? Number(vol) : 1.0, 0, 1.5);
+      this.stemVolumes[stem] = clamped;
+      this._applyStemGain(stem, 0.016);
+      return clamped;
+    }
+
+    getStemVolume(stem) {
+      if (!STEM_KEYS.includes(stem)) return 1.0;
+      return clamp(Number.isFinite(this.stemVolumes[stem]) ? this.stemVolumes[stem] : 1.0, 0, 1.5);
+    }
+
+    resetStemVolumes() {
+      for (const s of STEM_KEYS) {
+        this.stemVolumes[s] = 1.0;
+        this._applyStemGain(s, 0.02);
       }
     }
 
@@ -3766,7 +3801,8 @@
         const recInst = orig ? orig.instrument : instId;
         const recActive = orig ? (orig.active !== false) : this.stemActive[s];
         const recMeta = INSTRUMENT_CATALOG[recInst] || null;
-        if (instId !== recInst || this.stemMuted[s] !== !recActive) {
+        const vol = clamp(Number.isFinite(this.stemVolumes[s]) ? this.stemVolumes[s] : 1.0, 0, 1.5);
+        if (instId !== recInst || this.stemMuted[s] !== !recActive || Math.abs(vol - 1.0) > 0.01) {
           isCustomized = true;
         }
         stems[s] = {
@@ -3775,6 +3811,7 @@
           fullName: meta ? meta.name : instId,
           active: this.stemActive[s],
           muted: this.stemMuted[s],
+          volume: vol,
           recommended: recInst,
           recommendedActive: recActive,
           recommendedShortName: recMeta ? recMeta.shortName : recInst,
@@ -3793,6 +3830,7 @@
     applyEnsemble(ensembleObj, options = {}) {
       if (!ensembleObj || !ensembleObj.stems) return this.getEnsembleState();
       const respectRest = options.respectRest !== false;
+      const resetVolumes = options.resetVolumes !== false;
 
       // 深拷贝固化当前曲目的权威默认乐器组合快照，防止后续交互修改污染默认配置
       const clonedStems = {};
@@ -3820,8 +3858,13 @@
         const cfg = this.ensemble.stems[s];
         this.stemTimbre[s] = cfg.instrument;
         this.stemActive[s] = cfg.active;
+        if (resetVolumes) {
+          this.stemVolumes[s] = 1.0;
+        }
         if (respectRest) {
           this.setStemMute(s, !cfg.active);
+        } else if (resetVolumes) {
+          this._applyStemGain(s, 0.02);
         }
       }
 
@@ -3834,7 +3877,7 @@
 
     resetToTrackEnsemble() {
       if (!this.ensemble) return this.getEnsembleState();
-      return this.applyEnsemble(this.ensemble, { respectRest: true });
+      return this.applyEnsemble(this.ensemble, { respectRest: true, resetVolumes: true });
     }
 
     _getLocalBanksRoot() {
@@ -4749,8 +4792,8 @@
         return;
       }
 
-      // 即使该声部静音，也跳过发声不浪费复音配额
-      if (this.stemMuted[stem]) return;
+      // 即使该声部静音或音量为 0，也跳过发声不浪费复音配额
+      if (this.stemMuted[stem] || (this.stemVolumes[stem] != null && this.stemVolumes[stem] <= 0.001)) return;
 
       if (stem === 'lead') {
         this._playLeadNote(midi, velocity, duration, when, targetBus);
@@ -5543,22 +5586,25 @@
           }
         }
 
-        // 4) 四声部实时独立能量 stemEnergy
+        // 4) 四声部实时独立能量 stemEnergy（按当前分轨音量缩放，静音或 0% 归零）
         for (const stem of STEM_KEYS) {
           let e = 0;
+          const sVol = clamp(Number.isFinite(this.stemVolumes[stem]) ? this.stemVolumes[stem] : 1.0, 0, 1.5);
+          const visVol = clamp(sVol, 0, 1.35);
+          const off = this.stemMuted[stem] || sVol <= 0.001;
           if (this.mode === 'audio') {
             const dryW = Math.cos(this.mixRatio * Math.PI * 0.5);
             const wetW = Math.sin(this.mixRatio * Math.PI * 0.5);
             const scale = stem === 'drums' ? 3.8 : (stem === 'lead' ? 3.2 : 2.8);
-            const audioE = this.stemMuted[stem] ? 0 : this._readAnalyserRMS(this._audioStemAnalysers[stem], scale);
-            const synthE = this.stemMuted[stem] ? 0 : this._synthEnvEnergy[stem];
+            const audioE = off ? 0 : this._readAnalyserRMS(this._audioStemAnalysers[stem], scale);
+            const synthE = off ? 0 : this._synthEnvEnergy[stem] * visVol;
             e = clamp(audioE * dryW + synthE * wetW, 0, 1);
             // 即兴加花在干声模式或暂停状态下也同步点亮对应声部能量
-            if ((!this.playing || this.mixRatio <= 0.02) && this._synthEnvEnergy[stem] > e) {
-              e = clamp(this._synthEnvEnergy[stem], 0, 1);
+            if ((!this.playing || this.mixRatio <= 0.02) && !off && this._synthEnvEnergy[stem] * visVol > e) {
+              e = clamp(this._synthEnvEnergy[stem] * visVol, 0, 1);
             }
           } else {
-            e = this.stemMuted[stem] ? 0 : clamp(this._synthEnvEnergy[stem], 0, 1);
+            e = off ? 0 : clamp(this._synthEnvEnergy[stem] * visVol, 0, 1);
           }
           const prev = this._stemEnergyOut[stem];
           this._stemEnergyOut[stem] = clamp(lerp(prev, e, e > prev ? 0.58 : 0.25), 0, 1);
@@ -5621,6 +5667,10 @@
       out.stemMuted.chord = this.stemMuted.chord;
       out.stemMuted.bass = this.stemMuted.bass;
       out.stemMuted.drums = this.stemMuted.drums;
+      out.stemVolumes.lead = this.stemVolumes.lead;
+      out.stemVolumes.chord = this.stemVolumes.chord;
+      out.stemVolumes.bass = this.stemVolumes.bass;
+      out.stemVolumes.drums = this.stemVolumes.drums;
       out.mixRatio = clamp(this.mixRatio, 0, 1);
       out.sectionLabel = secInfo.label;
       out.sectionMood = secInfo.mood;
@@ -5785,6 +5835,9 @@
 
       const scheduleOfflineNote = (n, when, weightScale) => {
         const stem = n.stem;
+        const stemVol = clamp(Number.isFinite(this.stemVolumes[stem]) ? this.stemVolumes[stem] : 1.0, 0, 1.5);
+        if (stemVol <= 0.001) return;
+        const finalWeight = weightScale * stemVol;
         const midi = n.midi;
         const vel = clamp(n.velocity, 0.08, 1.0);
         const dur = clamp(n.duration || 0.35, 0.06, 4.5);
@@ -5813,12 +5866,12 @@
               const dbuf = resolved.bank.buffers.get(piece) || resolved.bank.buffers.get('closedhat');
               if (dbuf) {
                 const maxDur = piece === 'closedhat' ? 0.18 : (piece === 'openhat' ? 0.45 : dbuf.duration);
-                mixSampleBuffer(dbuf, 1.0, when, maxDur, Math.pow(vel, 1.1) * gScale * weightScale, 0.001, 0.12, 14500, revAmt);
+                mixSampleBuffer(dbuf, 1.0, when, maxDur, Math.pow(vel, 1.1) * gScale * finalWeight, 0.001, 0.12, 14500, revAmt);
                 return;
               }
             }
           }
-          mixSynthDrum(midi, vel * weightScale, when);
+          mixSynthDrum(midi, clamp(vel * finalWeight, 0.02, 1.35), when);
           return;
         }
 
@@ -5834,7 +5887,7 @@
               const isBass = stem === 'bass';
               const rate = clamp(Math.pow(2, (targetMidi - match.sampleMidi) / 12), 0.25, 4.0);
               const baseGain = isBass ? (meta.gainBass || 0.78) : (isChord ? (meta.gainChord || 0.44) : (meta.gainLead || 0.82));
-              const peakG = clamp(Math.pow(vel, isChord ? 1.24 : 1.12) * baseGain * weightScale, 0.02, 0.92);
+              const peakG = clamp(Math.pow(vel, isChord ? 1.24 : 1.12) * baseGain * finalWeight, 0.02, 1.18);
               const att = meta.attack || 0.004;
               const pitchFactor = clamp((84 - targetMidi) / 42, 0, 1);
               const rel = lerp(meta.relHigh || 0.24, meta.relLow || 0.48, pitchFactor);
@@ -5847,7 +5900,7 @@
             }
           }
         }
-        mixSynthNote(stem, midi, vel * weightScale, dur, when, chip >= 0.60);
+        mixSynthNote(stem, midi, clamp(vel * finalWeight, 0.02, 1.35), dur, when, chip >= 0.60);
       };
 
       if (this.mode === 'audio' && this._audioBuffer) {
