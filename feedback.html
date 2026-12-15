@@ -326,6 +326,7 @@
   .badge.song { background: rgba(167, 130, 59, 0.14); color: #7C5C1E; }
   .badge.feat { background: rgba(30, 94, 255, 0.11); color: #1949C9; }
   .badge.bug  { background: rgba(199, 62, 58, 0.11); color: #A62B27; }
+  .badge.chat { background: rgba(22, 156, 107, 0.12); color: #0F7B53; }
 
   .status-mini {
     display: inline-block;
@@ -439,14 +440,15 @@
 
   <section class="form-card" aria-label="提交建议">
     <div class="cat-row">
-      <div class="cat-pills" id="cat-pills" role="radiogroup" aria-label="建议类型">
+      <div class="cat-pills" id="cat-pills" role="radiogroup" aria-label="栏目类型">
         <button type="button" class="cat-pill active" data-cat="点歌许愿">点歌许愿</button>
         <button type="button" class="cat-pill" data-cat="功能建议">功能建议</button>
         <button type="button" class="cat-pill" data-cat="问题反馈">问题反馈</button>
+        <button type="button" class="cat-pill" data-cat="乐友闲聊">乐友闲聊</button>
       </div>
       <span class="char-hint" id="char-count">0 / 200</span>
     </div>
-    <textarea class="input-area" id="sug-content" maxlength="200" placeholder="想听哪首歌，或有什么建议？"></textarea>
+    <textarea class="input-area" id="sug-content" maxlength="200" placeholder="想听哪首歌或哪位歌手？写下来，热门曲目优先补进云曲库~"></textarea>
     <div class="submit-row">
       <input type="text" class="nick-input" id="sug-nick" maxlength="24" placeholder="称呼（选填）">
       <button type="button" class="submit-btn" id="btn-submit">提交</button>
@@ -460,6 +462,7 @@
       <button type="button" class="fbtn" data-filter="点歌许愿">点歌许愿</button>
       <button type="button" class="fbtn" data-filter="功能建议">功能建议</button>
       <button type="button" class="fbtn" data-filter="问题反馈">问题反馈</button>
+      <button type="button" class="fbtn" data-filter="乐友闲聊">乐友闲聊</button>
     </div>
     <div class="filter-group">
       <button type="button" class="fbtn active" id="sort-latest">最新</button>
@@ -474,7 +477,7 @@
         <tr>
           <th class="col-id">#</th>
           <th class="col-cat">类型</th>
-          <th>建议 / 点歌内容</th>
+          <th>留言内容</th>
           <th class="col-meta">乐友 · 时间</th>
           <th class="col-vote">附议</th>
         </tr>
@@ -529,9 +532,17 @@
       .replace(/"/g, '&quot;');
   }
 
+  const CAT_PLACEHOLDERS = {
+    '点歌许愿': '想听哪首歌或哪位歌手？写下来，热门曲目优先补进云曲库~',
+    '功能建议': '有什么新乐器、黑胶玩法脑洞，或体验建议？',
+    '问题反馈': '遇到了什么问题？可以顺手写下机型或浏览器方便排查~',
+    '乐友闲聊': '聊聊发现的宝藏曲子、好玩的乐器组合，或随便打个招呼吧~'
+  };
+
   function catClass(cat) {
     if (cat === '点歌许愿') return 'song';
     if (cat === '问题反馈') return 'bug';
+    if (cat === '乐友闲聊') return 'chat';
     return 'feat';
   }
 
@@ -562,7 +573,10 @@
     elCount.textContent = `${rows.length} 条`;
 
     if (!list.length) {
-      elTbody.innerHTML = '<tr><td colspan="5" class="empty-row">当前分类还没有记录，来写第一条吧！</td></tr>';
+      const emptyTip = activeFilter === '乐友闲聊'
+        ? '乐友闲聊区还没有消息，来打个招呼或分享一首宝藏曲子吧！'
+        : '当前分类还没有记录，来写第一条吧！';
+      elTbody.innerHTML = `<tr><td colspan="5" class="empty-row">${emptyTip}</td></tr>`;
       return;
     }
 
@@ -640,10 +654,12 @@
       localStorage.setItem(LAST_POST_KEY, String(Date.now()));
       elContent.value = '';
       elChar.textContent = '0 / 200';
-      activeFilter = 'ALL';
-      document.querySelectorAll('#filter-group .fbtn').forEach((b) => b.classList.toggle('active', b.dataset.filter === 'ALL'));
+      if (activeFilter !== 'ALL' && activeFilter !== selectedCat) {
+        activeFilter = 'ALL';
+        document.querySelectorAll('#filter-group .fbtn').forEach((b) => b.classList.toggle('active', b.dataset.filter === 'ALL'));
+      }
       renderTable();
-      setMsg('✓ 已写入共享建议表！感谢你的好点子。');
+      setMsg(selectedCat === '乐友闲聊' ? '✓ 已发送到「乐友闲聊」啦！' : '✓ 已写入共享建议表！感谢你的好点子。');
     } catch (err) {
       setMsg('提交失败，请检查网络后重试。', true);
     } finally {
@@ -679,7 +695,7 @@
       return;
     }
     const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const lines = [['编号', '类型', '建议/点歌内容', '乐友', '端', '附议数', '状态', '提交时间'].map(q).join(',')];
+    const lines = [['编号', '类型', '留言内容', '乐友', '端', '附议数', '状态', '提交时间'].map(q).join(',')];
     rows.forEach((r) => {
       lines.push([r.id, r.category, r.content, r.nickname, r.device_hint, r.votes, r.status, fmtTime(r.created_at)].map(q).join(','));
     });
@@ -699,6 +715,9 @@
     if (!b) return;
     selectedCat = b.dataset.cat;
     document.querySelectorAll('#cat-pills .cat-pill').forEach((x) => x.classList.toggle('active', x === b));
+    if (CAT_PLACEHOLDERS[selectedCat]) {
+      elContent.placeholder = CAT_PLACEHOLDERS[selectedCat];
+    }
   });
 
   elContent.addEventListener('input', () => {

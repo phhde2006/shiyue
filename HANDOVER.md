@@ -119,7 +119,7 @@
   - 腾讯云开发 Env ID：`square-skunk-d0gab3zbhc73fea03`（区域 `ap-shanghai`）
   - 网关 REST 根路径：`https://square-skunk-d0gab3zbhc73fea03.api.tcloudbasegateway.com/v1/rdb/rest`
   - 前端凭据：`feedback.html` 内置 `Publishable Key`（`anon` 角色，有效至 2099 年，受数据库 RLS 强制限制，**无法修改或删除任何记录**）。
-- **表结构 (`public.shiyue_suggestions`)**：`id`、`category`（`点歌许愿`/`功能建议`/`问题反馈`）、`content`（2–200 字）、`nickname`（≤24 字）、`device_hint`、`votes`（默认 1）、`status`（`待查看`/`已采纳`/`已上线`）、`created_at`。
+- **表结构 (`public.shiyue_suggestions`)**：`id`、`category`（`点歌许愿`/`功能建议`/`问题反馈`/`乐友闲聊`）、`content`（2–200 字）、`nickname`（≤24 字）、`device_hint`、`votes`（默认 1）、`status`（`待查看`/`已采纳`/`已上线`）、`created_at`。
 - **安全边界**：
   - 公开允许：`SELECT`、`INSERT`（强制 `votes=1` 且 `status='待查看'`）、执行 `RPC shiyue_upvote_suggestion(p_id bigint)`（`SECURITY DEFINER` 仅原子 `+1`）。
   - 公开拒绝：匿名 `UPDATE` / `DELETE` 直接返回 `401 DATABASE_42501`。

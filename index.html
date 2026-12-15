@@ -3333,6 +3333,7 @@
   body.raw-mode .solo-preview-btn,
   body.raw-mode .orch-ensemble-pill,
   body.raw-mode .orch-default-btn,
+  body.raw-mode .orch-cloud-btn,
   body.raw-mode .orch-press-btn,
   body.raw-mode .orch-mode-pill,
   body.raw-mode .orch-bpm-pill,
@@ -3524,6 +3525,47 @@
   .deck .orch-icon-btn { width:36px;height:36px;padding:0;flex:none;font:20px system-ui;color:#c1ccc5 }
   .deck .orch-icon-btn.active { color:#a8efcd;background:#559a812e;border-color:#b1dfcb3d }
   .deck .orch-press-btn { background:#fff4dd;color:#352918;border:0 }
+  .deck .orch-cloud-btn {
+    position:relative;overflow:hidden;
+    gap:6px;padding:0 14px 0 13px;
+    background:linear-gradient(180deg,#399f86 0%,#267f6a 56%,#1e6958 100%);
+    border:1px solid rgba(169,240,214,0.66);
+    color:#fffef7;letter-spacing:0.04em;
+    text-shadow:0 1px 1px rgba(9,38,32,0.34);
+    box-shadow:inset 0 1px 0 rgba(235,255,247,0.48),inset 0 -1.5px 0 rgba(8,36,31,0.42),
+      0 3px 10px rgba(4,19,17,0.38),0 1px 2px rgba(4,19,17,0.45);
+    transition:transform 0.16s ease,box-shadow 0.18s ease,border-color 0.18s ease,background 0.18s ease;
+  }
+  .deck .orch-cloud-btn::before {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,253,244,0.16) 0%,rgba(255,253,244,0) 58%);
+  }
+  .deck .orch-cloud-btn .search-ico {
+    width:14px;height:14px;flex:none;color:#fff3d1;
+    filter:drop-shadow(0 1px 1px rgba(8,36,31,0.34));
+    transition:transform 0.18s ease;
+  }
+  .deck .orch-cloud-btn .search-kbd {
+    display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;margin-left:1px;
+    border-radius:5px;font:700 11px/1 Consolas,monospace;color:#e8fbf3;
+    background:rgba(10,42,36,0.42);border:1px solid rgba(200,245,227,0.34);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .deck .orch-cloud-btn:hover {
+    filter:none;transform:translateY(-1px);
+    background:linear-gradient(180deg,#43b096 0%,#2c8e77 56%,#227663 100%);
+    border-color:rgba(198,248,229,0.85);
+    box-shadow:inset 0 1px 0 rgba(244,255,250,0.58),inset 0 -1.5px 0 rgba(8,36,31,0.38),
+      0 6px 16px rgba(4,22,19,0.45),0 0 0 1px rgba(176,243,218,0.24);
+  }
+  .deck .orch-cloud-btn:hover .search-ico { transform:scale(1.07) rotate(-6deg) }
+  .deck .orch-cloud-btn:active {
+    transform:translateY(0.5px) scale(0.985);
+    box-shadow:inset 0 2px 4px rgba(7,32,28,0.42),0 1px 2px rgba(4,19,17,0.32);
+  }
+  body.raw-mode .deck .orch-cloud-btn::before,
+  body.raw-mode .deck .orch-cloud-btn .search-kbd { display:none }
+  body.raw-mode .deck .orch-cloud-btn .search-ico { color:#000;filter:none }
   .deck .vinyl-dot { width:15px;height:15px;background:radial-gradient(#fff 0 8%,#db6839 10% 30%,#222 32%);box-shadow:none }
   .deck button:hover { filter:brightness(1.13);transform:translateY(-1px) }
   .deck .orch-time { color:inherit;font:600 12px Consolas,monospace }
@@ -3536,6 +3578,8 @@
     .deck { grid-template-columns:minmax(0,1fr) minmax(200px,1fr) auto;gap:8px;padding:13px }
     .deck .orch-timeline-row,.deck-tools { gap:6px }
     .deck-tools button,.deck .orch-play-btn { padding:0 9px;min-width:0;font-size:13px }
+    .deck .orch-cloud-btn { padding:0 11px }
+    .deck .orch-cloud-btn .search-kbd { display:none }
     .deck .orch-time { font-size:10px }
   }
   @media (max-height:760px) {
@@ -3629,7 +3673,7 @@
                 <span class="orch-time" id="orch-time">00:00 / 03:30</span>
               </div>
               <div class="deck-tools">
-                <button type="button" class="orch-cloud-btn" id="orch-btn-cloud-lib" title="搜歌（/）">搜歌</button>
+                <button type="button" class="orch-cloud-btn" id="orch-btn-cloud-lib" title="搜歌（快捷键 /）"><svg class="search-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.7" cy="8.7" r="5.6" stroke="currentColor" stroke-width="2"></circle><path d="M13 13l4.1 4.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><span>搜歌</span><kbd class="search-kbd">/</kbd></button>
                 <button type="button" class="orch-press-btn" id="orch-btn-press-vinyl" title="压制当前编排，最长 10 分钟" data-orch-role="离线压制实体黑胶母盘 <button>"><span class="vinyl-dot"></span>压制黑胶</button>
               </div>
             </div>

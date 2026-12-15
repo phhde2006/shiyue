@@ -58,6 +58,37 @@ body:not(.raw-mode) .player-card .transport-row #m-btn-loop {
 body:not(.raw-mode) .player-card .transport-row #m-btn-loop.active {
   color:#a8efcd;background:#559a812e;border-color:#b1dfcb3d;
 }
+body:not(.raw-mode) .player-card .transport-row .cloud-lib {
+  position:relative;overflow:hidden;gap:4px;padding:0 6px;
+  background:linear-gradient(180deg,#399f86 0%,#267f6a 56%,#1e6958 100%);
+  border:1px solid rgba(169,240,214,0.66);
+  color:#fffef7;letter-spacing:0.03em;
+  text-shadow:0 1px 1px rgba(9,38,32,0.34);
+  box-shadow:inset 0 1px 0 rgba(235,255,247,0.48),inset 0 -1.5px 0 rgba(8,36,31,0.42),
+    0 3px 9px rgba(4,19,17,0.36),0 1px 2px rgba(4,19,17,0.42);
+  transition:transform 0.14s ease,box-shadow 0.16s ease,border-color 0.16s ease,background 0.16s ease;
+}
+body:not(.raw-mode) .player-card .transport-row .cloud-lib::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,253,244,0.16) 0%,rgba(255,253,244,0) 58%);
+}
+.player-card .transport-row .cloud-lib .search-ico {
+  width:13px;height:13px;flex:none;color:#fff3d1;
+  filter:drop-shadow(0 1px 1px rgba(8,36,31,0.32));
+  transition:transform 0.16s ease;
+}
+.raw-mode .player-card .transport-row .cloud-lib .search-ico { color:currentColor;filter:none }
+body:not(.raw-mode) .player-card .transport-row .cloud-lib:hover {
+  filter:none;transform:translateY(-1px);
+  background:linear-gradient(180deg,#43b096 0%,#2c8e77 56%,#227663 100%);
+  border-color:rgba(198,248,229,0.85);
+  box-shadow:inset 0 1px 0 rgba(244,255,250,0.58),inset 0 -1.5px 0 rgba(8,36,31,0.38),
+    0 5px 14px rgba(4,22,19,0.44);
+}
+body:not(.raw-mode) .player-card .transport-row .cloud-lib:active {
+  transform:translateY(0.5px) scale(0.975);
+  box-shadow:inset 0 2px 4px rgba(7,32,28,0.42),0 1px 2px rgba(4,19,17,0.32);
+}
 body:not(.raw-mode) .player-card .transport-row .btn-press-vinyl {
   background:#fff4dd;color:#352918;border:0;
 }
@@ -77,7 +108,7 @@ body:not(.raw-mode) .player-card .m-progress::-webkit-progress-value { backgroun
 .player-card .track-sub .ens-chip { font-size:11px;min-width:0 }
 .player-card .track-sub .m-share-btn { margin-left:auto }
 body:not(.raw-mode) .player-card .transport-row {
-  display:grid;grid-template-columns:minmax(64px,1.5fr) 36px 1fr 1fr 1.45fr;gap:5px;
+  display:grid;grid-template-columns:minmax(64px,1.38fr) 34px minmax(64px,1.18fr) minmax(48px,0.88fr) 1.38fr;gap:5px;
 }
 .player-card .v-dot { flex:none }
 .player-card .time-txt { font-size:11px }
@@ -89,7 +120,9 @@ body:not(.raw-mode) .player-card .transport-row {
 }
 @media (max-width:350px) {
   .player-card .bpm-chip { display:none }
-  body:not(.raw-mode) .player-card .transport-row { grid-template-columns:1.4fr 30px 1fr 1fr 1.2fr;gap:3px }
+  body:not(.raw-mode) .player-card .transport-row { grid-template-columns:1.32fr 30px 1.15fr 0.88fr 1.18fr;gap:3px }
+  body:not(.raw-mode) .player-card .transport-row .cloud-lib { padding:0 4px;gap:3px;font-size:12px }
+  .player-card .transport-row .cloud-lib .search-ico { width:11.5px;height:11.5px }
 }
 @media (max-height:690px) {
   .player-card { gap:3px;padding:6px 8px }
