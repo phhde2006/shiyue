@@ -15,7 +15,7 @@ flowchart TB
   subgraph SharedCore["双端共享核心层 (core/ + samples/ + catalog/)"]
     AudioDSP["core/symphony-audio-engine.js<br/>SMF MIDI · 离线锁调扒谱 · 18 套真乐器 · renderVinylMasterPCM()"]
     Director["core/symphony-director-pack.js<br/>5 首内置曲谱 (Never Gonna/第57次取消发送/卡农/爵士/折纸) · 外站找 MIDI 导航 · 演出导演"]
-    CloudCat["core/midi-cloud-catalog.js + catalog/<br/>1.58万首零算力静态分片云曲库（15,796 首 · 7 大分类 · 2,412 .zbin · 双通道解压 · IndexedDB）"]
+    CloudCat["core/midi-cloud-catalog.js + catalog/<br/>1.59万首零算力静态分片云曲库（15,892 首 · 7 大分类 · 2,421 .zbin · 双通道解压 · IndexedDB）"]
     VinylExp["core/vinyl-export-sheet.js<br/>黑胶导出交付中心（系统原生分享存文件/发微信 · 现场试听 · 机型精准指路 · 唱片盒）"]
     Banks["samples/piano-bank.js + ensemble-bank.js<br/>9 套本地离线采样（手机端 low-priority 异步流式加载）"]
     CloudCDN["FluidR3_GM 云端按需扩展<br/>9 套风格化真乐器（断网自动回退）"]
@@ -47,7 +47,7 @@ flowchart TB
 | `core/symphony-director-pack.js` | 共享曲谱导演 | 桌面与手机双端共用：5 首内置曲谱（含完整 4,291 音符《Never Gonna Give You Up》与 1,665 音符《第57次取消发送》精编）、免费 MIDI 搜谱导航清单（`FREE_MIDI_SOURCES`）与纯 MIDI 拖放演出导演引擎。 |
 | `core/midi-cloud-catalog.js` | 共享云曲库引擎 | 桌面与手机双端共用：读取 `catalog/manifest.json` 与 7 个按需懒加载分类块，提供中英双语别名 / 简繁 / 歌手 / 全拼 / 拼音首字母智能评分检索、跨分类自动扩展、并发限流队列（上限 3）与弱网重试、双通道 Gzip 解压（原生 `DecompressionStream` + 纯 JS RFC 1951 兜底）、O(1) 前缀分享直链定位、24 包内存 LRU 与 180 首自动淘汰 IndexedDB 缓存。 |
 | `core/vinyl-export-sheet.js` | 共享黑胶导出交付中心 | 桌面、手机与独立黑胶页三端共用：承接 `shiyue:vinyl_exported` 零拷贝 WAV 数据，提供 `<audio>` 现场试听、手机端 Web Share API Level 2 一键发微信/存到「文件」App、桌面端 `showSaveFilePicker` 自选保存目录、新页打开音频、复制文件名、按设备/浏览器（iOS Safari / 微信 / Android 各品牌 / 桌面）精准定位文件指引及本次会话「已导出唱片盒」随时回看。 |
-| `catalog/` | 1.58 万首零算力静态分片曲库 | 存放 7 大分类总清单 `manifest.json`、按需懒加载紧凑元数据索引 `chunks/*.json`（7 块合计 Gzip ~729 KB）及 2,412 个 Gzip 预压缩分片 `packs/*.zbin`（总计 116.18 MB，原有 1,549 包 + 增量 863 包），完全零数据库与后端算力开销。 |
+| `catalog/` | 1.59 万首零算力静态分片曲库 | 存放 7 大分类总清单 `manifest.json`、按需懒加载紧凑元数据索引 `chunks/*.json`（7 块合计 Gzip ~735 KB）及 2,421 个 Gzip 预压缩分片 `packs/*.zbin`（总计 116.6 MB，含本次无损追加 9 包 +432.2 KB），完全零数据库与后端算力开销。 |
 | `vinyl/index.html` | 嵌入/独立黑胶工坊 | 物理黑胶压盘与声学实验工坊：新增 `@media (max-width: 680px)` 与 `?mobile=1` 竖屏自适应排版及 `touch-action: none` 防滚动误触搓盘，兼顾桌面双栏与手机竖屏；修复 Android 字体 `33.3` 显示。 |
 | `samples/piano-bank.js` | 离线音频桥接包 | Salamander Yamaha C5 大三角钢琴 22 点小三度实录采样 Base64 桥接包，支持 `file://` 双击断网零报错秒解。 |
 | `samples/ensemble-bank.js` | 离线音频桥接包 | 其余 8 套本地核心真乐器（钢弦木吉他、Rhodes 电钢、弦乐群、小提琴、大提琴、电贝斯、录音室架子鼓、爵士真刷鼓）多点采样桥接包。 |
@@ -129,6 +129,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 | `TC-15K-1` | A+B 精品去重增量扩容（10,000 → 15,796 首）离线与公网全链路验收 | 仅白名单解压 A（`小MIDI`）+ B 精选纯 `.mid`（12,825 文件，0 `.exe`，跳过 `118389` 镜像与练习碎片/重复国歌/DOS 8.3 乱缩写），全局 SHA-256 + 曲名双重去重净增 `+5,796` 首至 `15,796` 首（原有 10,000 首 ID 与 1,549 旧分片 100% 锁定不动）；运行 `node --test tests/catalog.test.cjs` 5/5 全绿、`verify_15k_local.js` 双端全绿、`verify_online_15k.js` 公网腾讯云手机端直连新曲 `zh1769` 与搜「皇后乐队」155 首全绿 0 报错。 | 通过（全绿，0 报错） |
 | `TC-UI-SEARCH` | 双端深墨绿指挥台「搜歌」按键质感与响应验收 | 在 Antigravity 内置浏览器分别于桌面（`1440×900`）与手机（`390×844`）验收新升级的翡翠釉面「搜歌」按键：桌面 `103.5×40 px`、手机 `72.1×38 px` 与同排按钮齐平无换行/无溢出、`0 <canvas>`、0 报错；点击均可正常拉起 15,796 首云曲库弹窗/抽屉并顺利关闭；离线曲库单测 `node --test tests/catalog.test.cjs` 5/5 全绿。 | 通过（双端截图核验） |
 | `TC-CHAT-1` | 共享建议表「乐友闲聊」栏目数据库迁移与双端验收 | 执行 `tcb db pg migration up -e square-skunk-d0gab3zbhc73fea03 --yes` 推送 `20261215112000_add_chat_category_to_shiyue_suggestions.sql`（`Local: 2 / Remote: 2` 同步成功），在保留原有 RLS 安全边界前提下扩展 `category` CHECK 约束至 4 栏目；在 Antigravity 内置浏览器（桌面 `1280×860` / 手机 `390×844`）验收 4 个发帖分类胶囊与 5 个筛选按钮均单行不溢出、`0 <canvas>`、0 报错，点击「乐友闲聊」引导语与筛选态正常切换，且未污染线上正式表数据。 | 通过（迁移成功 + 双端截图核验） |
+| `TC-ZH-134` | 华语遗珠板块 1 / 3 / 4 无损追加（15,796 → 15,892 首）离线与内置浏览器验收 | 仅针对板块 1（本地零收录 `+36` 首）、板块 3（250 带歌词库/罗大佑/Big5 破译 `+10` 首）与板块 4（白名单纯 `.mid` 解压 8034 铃声中文子目录 661 首并人工精筛高质大曲 `+50` 首，跳过板块 2 短版升级与一切重复/杂项）执行 Append-Only 增量追加（净增 `+96` 首，仅新增 9 个 `.zbin` 分片 / 432.2 KB，既有 15,796 首 ID 与 2,412 旧分片零改动）；`node --test tests/catalog.test.cjs` 5/5 全绿（6.76s）；在 Antigravity 内置浏览器（`1440×900`）核验总库 `15892` 首（华语 `2152` 首）、精准命中《今天你要嫁给我》《野百合也有春天》《爱火》《一想到你呀》，实播《一想到你呀》成功加载 `zh_pop_266.zbin`（200 OK）并推进播放，严格 `0 <canvas>`、0 报错、0 404。 | 通过（单测 5/5 + 实播截图核验） |
 
 ---
 
@@ -154,6 +155,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-15 | **华语遗珠板块 1 / 3 / 4 无损增量扩容（15,796 → 15,892 首，+96 首）**：严格跳过板块 2，精选追加板块 1 本地零收录华语金曲（+36 首，含《今天你要嫁给我》《她的背影》《午夜怨曲》《爱就一个字》《过火》《白月光》《蝴蝶飞呀》《精忠报国》《光阴的故事》等）、板块 3 歌词库与 Big5/拼音破译遗珠（+10 首，含张国荣《爱火》、王杰《今生无悔》《无悔无憾》、罗大佑《闪亮的日子》《野百合也有春天》、Beyond《金属狂人（Live）》、王菲《玩具》、F.I.R.《Lydia》、S.H.E《I.O.I.O》等）及板块 4 白名单提取并人工精筛的 8034 铃声中文完整大曲（+50 首，含张惠妹《一想到你呀》、张学友《还是觉得你最好》、张信哲《从开始到现在》、陈慧琳《大日子》《不如跳舞》、蔡依林《说爱你》、莫文蔚/张洪量《广岛之恋》、陈奕迅《兄妹》、许志安《昨迟人》、林子祥《男儿当自强》、罗晓音 1996 原版《剑侠情缘》、传统民乐《百鸟朝凤》等）；采用 Append-Only 锁死既有 15,796 首 ID 与 2,412 旧 `.zbin` 分片不动，仅新增 9 个 `.zbin`（432.2 KB Gzip），同步更新 `mobile.html` 曲库总数提示并通过 5/5 离线单测与内置浏览器实播验收。 | `catalog/manifest.json`, `catalog/chunks/{zh_pop,ost_anime,game,folk_world}.json`, `catalog/packs/*.zbin` (+9), `mobile.html`, `PROJECT_REPORT.md`, `HANDOVER.md` | 响应用户补录华语板块 1、3、4 精选未上架曲目且不做其他无关改动的需求。 |
 | 2026-12-15 | **共享建议表新增「乐友闲聊」栏目（PostgreSQL 迁移 + 前端全联动）**：新增版本化迁移 `cloudbase/migrations/20261215112000_add_chat_category_to_shiyue_suggestions.sql` 并推送至腾讯云开发 PostgreSQL，幂等扩展 `public.shiyue_suggestions` 的 `category` CHECK 约束支持 `'乐友闲聊'`（完整保留原有 RLS 权限隔离）；更新 `feedback.html` 加入「乐友闲聊」发帖胶囊、专属翡翠绿标签徽标、筛选入口、按栏目自动切换的输入框引导语及提交后智能保留筛选视角，并在内置浏览器完成桌面/手机双端视觉与交互验收。 | `cloudbase/migrations/20261215112000_add_chat_category_to_shiyue_suggestions.sql`, `feedback.html`, `PROJECT_REPORT.md`, `HANDOVER.md` | 响应用户在共享建议表中新增一个供大家自由闲聊交流的栏目的需求。 |
 | 2026-12-15 | **升级桌面端与手机端墨绿控制台「搜歌」按键视觉质感**：将原本隐没在 `#173735` 深墨绿底中的半透明细框按钮升级为克制复古的「翡翠釉面实体键帽」（`#399f86 → #1e6958` 立体渐变、顶沿倒角微高光、淡玉缘亮边与底部实体落影），内置暖香槟白线性放大镜 SVG 图标（桌面端附精致 `/` 快捷键小标，窄屏自动隐藏；手机端同步微调 5 键列宽比例确保 350px/390px 宽舒不换行，并将 `studio.css` 版本号升至 `?v=3`），兼容素颜透视模式并通过内置浏览器双端截图与离线回归验收。 | `index.html`, `mobile.html`, `assets/studio.css`, `PROJECT_REPORT.md` | 响应用户让「搜歌」按键一眼醒目且具高级质感、但不过度浮夸的视觉打磨需求。 |
 | 2026-12-15 | **A+B 梯队精品去重增量扩容（10,000 → 15,796 首，+5,796 首）并两步零停机上线腾讯云**：从原始 RAR 仅白名单安全解压 A（`小MIDI` 港台/周杰伦/老歌/欧美/日韩）与 B 精选单源目录共 12,825 个纯 `.mid` 至 `D:\MIDI_Curated_Extra\`（0 `.exe`，彻底跳过 `118389` 镜像重复、吉他扫弦练习碎片、重复国歌及不可读 8.3 DOS 缩写）；经跨库 SHA-256 + 歌名双重去重后，100% 锁定原有 10,000 首 ID 与 1,549 旧 `.zbin` 分片不动，增量追加 5,796 首高质量曲目至 863 个新 `.zbin`（+52.97 MB Gzip，重点补强欧美摇滚/流行 `+4,732`、影视动漫 `+388`、华语流行 `+302`、古典 `+187`、游戏 `+97`、圣诞童谣 `+90`）；同步更新 `mobile.html` 入口提示、通过 15,796 首全库单测与腾讯云公网手机 E2E 验收并同步 GitHub。 | `catalog/manifest.json`, `catalog/chunks/*.json`, `catalog/packs/*.zbin` (+863), `mobile.html`, `PROJECT_REPORT.md`, `HANDOVER.md` | 响应用户筛选未解压 A+B 梯队精品且去除重复与可疑文件继续加歌的需求，实现零停机、旧分享链接 100% 兼容的无损扩容。 |
