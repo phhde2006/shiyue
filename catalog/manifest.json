@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-14T13:39:22+08:00",
-  "totalTracks": 10000,
-  "totalPacks": 1549,
+  "generatedAt": "2026-12-15T10:51:33+08:00",
+  "totalTracks": 15796,
+  "totalPacks": 2412,
   "packEncoding": "gzip",
   "defaultCategory": "zh_pop",
   "idPrefixMap": {
@@ -17,13 +17,13 @@
   "globalHotQueries": [
     "周杰伦",
     "卡农",
+    "皇后乐队",
     "天空之城",
     "贝多芬",
+    "星球大战",
     "最终幻想",
-    "王菲",
-    "仙剑",
     "迈克尔杰克逊",
-    "梁祝",
+    "王菲",
     "马里奥"
   ],
   "categories": [
@@ -32,10 +32,10 @@
       "prefix": "zh",
       "name": "华语流行",
       "desc": "周杰伦 · 王菲 · 张学友 · 刘德华 · Beyond · 华语经典",
-      "count": 1768,
-      "packs": 239,
+      "count": 2070,
+      "packs": 266,
       "chunk": "chunks/zh_pop.json",
-      "chunkKB": 239.5,
+      "chunkKB": 281.8,
       "hotQueries": [
         "周杰伦",
         "王菲",
@@ -43,32 +43,32 @@
         "刘德华",
         "Beyond",
         "七里香",
-        "十年",
+        "不能说的秘密",
+        "一路向北",
         "海阔天空",
-        "吻别",
-        "忘情水"
+        "吻别"
       ]
     },
     {
       "id": "ost_anime",
       "prefix": "ost",
       "name": "影视动漫",
-      "desc": "宫崎骏 · 天空之城 · 龙猫 · 柯南 · EVA · 火影 · 泰坦尼克 · 西游记",
-      "count": 1232,
-      "packs": 237,
+      "desc": "宫崎骏 · 天空之城 · 星球大战 · 柯南 · 火影 · EVA · 泰坦尼克 · 迪士尼 · 日韩金曲",
+      "count": 1620,
+      "packs": 286,
       "chunk": "chunks/ost_anime.json",
-      "chunkKB": 257.6,
+      "chunkKB": 322.6,
       "hotQueries": [
         "天空之城",
         "龙猫",
         "宫崎骏",
+        "星球大战",
         "柯南",
         "火影",
         "EVA",
         "泰坦尼克",
-        "上海滩",
-        "狮子王",
-        "西游记"
+        "迪士尼",
+        "狮子王"
       ]
     },
     {
@@ -76,10 +76,10 @@
       "prefix": "cls",
       "name": "古典钢琴",
       "desc": "卡农 · 贝多芬 · 肖邦 · 莫扎特 · 巴赫 · 柴可夫斯基 · 克莱德曼",
-      "count": 3039,
-      "packs": 426,
+      "count": 3226,
+      "packs": 440,
       "chunk": "chunks/classical.json",
-      "chunkKB": 531.1,
+      "chunkKB": 558.1,
       "hotQueries": [
         "卡农",
         "贝多芬",
@@ -98,10 +98,10 @@
       "prefix": "gam",
       "name": "经典游戏",
       "desc": "仙剑 · 轩辕剑 · 最终幻想 · 马里奥 · 塞尔达 · 宝可梦 · 魂斗罗",
-      "count": 2279,
-      "packs": 447,
+      "count": 2376,
+      "packs": 456,
       "chunk": "chunks/game.json",
-      "chunkKB": 533.1,
+      "chunkKB": 548.3,
       "hotQueries": [
         "最终幻想",
         "仙剑",
@@ -119,22 +119,22 @@
       "id": "west_pop",
       "prefix": "pop",
       "name": "欧美爵士",
-      "desc": "迈克尔·杰克逊 · 披头士 · 后街男孩 · 恩雅 · 爵士标准曲 · 蓝调",
-      "count": 443,
-      "packs": 108,
+      "desc": "迈克尔·杰克逊 · 皇后乐队 · 披头士 · 邦乔维 · 枪花 · Pink Floyd · 爵士蓝调",
+      "count": 5175,
+      "packs": 865,
       "chunk": "chunks/west_pop.json",
-      "chunkKB": 87.9,
+      "chunkKB": 851.2,
       "hotQueries": [
         "迈克尔杰克逊",
+        "皇后乐队",
         "披头士",
+        "邦乔维",
+        "枪花",
         "后街男孩",
         "恩雅",
         "Jazz",
-        "Blues",
         "Beat It",
-        "Hey Jude",
-        "Yesterday",
-        "Autumn Leaves"
+        "Bohemian"
       ]
     },
     {
@@ -163,20 +163,20 @@
       "id": "folk_world",
       "prefix": "flk",
       "name": "民乐童谣",
-      "desc": "梁祝 · 二泉映月 · 花好月圆 · 两只老虎 · 世界各国国歌",
-      "count": 226,
-      "packs": 18,
+      "desc": "梁祝 · 二泉映月 · 圣诞金曲 · 经典童谣 · 世界各国国歌",
+      "count": 316,
+      "packs": 25,
       "chunk": "chunks/folk_world.json",
-      "chunkKB": 35.2,
+      "chunkKB": 53.1,
       "hotQueries": [
         "梁祝",
-        "两只老虎",
+        "平安夜",
         "铃儿响叮当",
         "中国国歌",
         "法国国歌",
         "兔子舞",
         "康定情歌",
-        "国歌"
+        "圣诞"
       ]
     }
   ]

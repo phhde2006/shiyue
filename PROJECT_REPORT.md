@@ -15,7 +15,7 @@ flowchart TB
   subgraph SharedCore["双端共享核心层 (core/ + samples/ + catalog/)"]
     AudioDSP["core/symphony-audio-engine.js<br/>SMF MIDI · 离线锁调扒谱 · 18 套真乐器 · renderVinylMasterPCM()"]
     Director["core/symphony-director-pack.js<br/>5 首内置曲谱 (Never Gonna/第57次取消发送/卡农/爵士/折纸) · 外站找 MIDI 导航 · 演出导演"]
-    CloudCat["core/midi-cloud-catalog.js + catalog/<br/>万首零算力静态分片云曲库（10,000 首 · 7 大分类 · 1,549×42KB .zbin · 双通道解压 · IndexedDB）"]
+    CloudCat["core/midi-cloud-catalog.js + catalog/<br/>1.58万首零算力静态分片云曲库（15,796 首 · 7 大分类 · 2,412 .zbin · 双通道解压 · IndexedDB）"]
     VinylExp["core/vinyl-export-sheet.js<br/>黑胶导出交付中心（系统原生分享存文件/发微信 · 现场试听 · 机型精准指路 · 唱片盒）"]
     Banks["samples/piano-bank.js + ensemble-bank.js<br/>9 套本地离线采样（手机端 low-priority 异步流式加载）"]
     CloudCDN["FluidR3_GM 云端按需扩展<br/>9 套风格化真乐器（断网自动回退）"]
@@ -47,7 +47,7 @@ flowchart TB
 | `core/symphony-director-pack.js` | 共享曲谱导演 | 桌面与手机双端共用：5 首内置曲谱（含完整 4,291 音符《Never Gonna Give You Up》与 1,665 音符《第57次取消发送》精编）、免费 MIDI 搜谱导航清单（`FREE_MIDI_SOURCES`）与纯 MIDI 拖放演出导演引擎。 |
 | `core/midi-cloud-catalog.js` | 共享云曲库引擎 | 桌面与手机双端共用：读取 `catalog/manifest.json` 与 7 个按需懒加载分类块，提供中英双语别名 / 简繁 / 歌手 / 全拼 / 拼音首字母智能评分检索、跨分类自动扩展、并发限流队列（上限 3）与弱网重试、双通道 Gzip 解压（原生 `DecompressionStream` + 纯 JS RFC 1951 兜底）、O(1) 前缀分享直链定位、24 包内存 LRU 与 180 首自动淘汰 IndexedDB 缓存。 |
 | `core/vinyl-export-sheet.js` | 共享黑胶导出交付中心 | 桌面、手机与独立黑胶页三端共用：承接 `shiyue:vinyl_exported` 零拷贝 WAV 数据，提供 `<audio>` 现场试听、手机端 Web Share API Level 2 一键发微信/存到「文件」App、桌面端 `showSaveFilePicker` 自选保存目录、新页打开音频、复制文件名、按设备/浏览器（iOS Safari / 微信 / Android 各品牌 / 桌面）精准定位文件指引及本次会话「已导出唱片盒」随时回看。 |
-| `catalog/` | 万首零算力静态分片曲库 | 存放 7 大分类总清单 `manifest.json`、按需懒加载紧凑元数据索引 `chunks/*.json`（7 块合计 Gzip 传输 ~478 KB）及 1,549 个 Gzip 预压缩分片 `packs/*.zbin`（原始 277.81 MB 压降至 63.21 MB，均包 41.8 KB），完全零数据库与后端算力开销。 |
+| `catalog/` | 1.58 万首零算力静态分片曲库 | 存放 7 大分类总清单 `manifest.json`、按需懒加载紧凑元数据索引 `chunks/*.json`（7 块合计 Gzip ~729 KB）及 2,412 个 Gzip 预压缩分片 `packs/*.zbin`（总计 116.18 MB，原有 1,549 包 + 增量 863 包），完全零数据库与后端算力开销。 |
 | `vinyl/index.html` | 嵌入/独立黑胶工坊 | 物理黑胶压盘与声学实验工坊：新增 `@media (max-width: 680px)` 与 `?mobile=1` 竖屏自适应排版及 `touch-action: none` 防滚动误触搓盘，兼顾桌面双栏与手机竖屏；修复 Android 字体 `33.3` 显示。 |
 | `samples/piano-bank.js` | 离线音频桥接包 | Salamander Yamaha C5 大三角钢琴 22 点小三度实录采样 Base64 桥接包，支持 `file://` 双击断网零报错秒解。 |
 | `samples/ensemble-bank.js` | 离线音频桥接包 | 其余 8 套本地核心真乐器（钢弦木吉他、Rhodes 电钢、弦乐群、小提琴、大提琴、电贝斯、录音室架子鼓、爵士真刷鼓）多点采样桥接包。 |
@@ -61,6 +61,7 @@ flowchart TB
 | `README.md` | 仓库首页说明 | 独立仓库简介、核心亮点、本地启动、目录结构与快捷键说明。 |
 | `GUIDE.md` | 用户操作手册 | 面向玩家的各舞台玩法、交响厅互动、黑胶工坊操作与 18 套乐器速查。 |
 | `PROJECT_REPORT.md` | 项目技术汇报 | 持续维护的架构、文件职责、调用链、测试用例、日志排查与变更历史。 |
+| `HANDOVER.md` | 项目完整交接文档 | 面向后续开发者/新会话 AI/路演负责人的全链路工程、云端运维、脚本与避坑交接手册。 |
 | `.gitignore` | Git 忽略配置 | 屏蔽 `.edgeone/`、`.env*`、系统缓存与临时日志，确保凭据与本地部署关联文件不进入公开仓库。 |
 
 ---
@@ -125,6 +126,7 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 | `TC-VE1` | 手机多机型与桌面黑胶导出交付中心全链路回归 | 运行 `verify_vinyl_export_sheet.js` 覆盖 Android Chrome（顶层弹出抽屉 + `视乐黑胶_*.wav` + `<audio>` + `🎧 已导出 (1)` 重开）、iPhone Safari（Web Share API `{ files }` 真实传出 2.85 MB `audio/wav` 文件对象 + Safari/文件 App 指路）、微信内置浏览器（自动弹出防拦截引导 + 隐藏无效下载 + 复制链接去系统浏览器 + 保留试听）、Windows 桌面端与独立 `vinyl/index.html`，全部 `0 <canvas>`、`ox=0, oy=0`、0 报错；并在内置浏览器 `390×844` 完成视觉排版截图验收。 | 通过（退出码 0，0 报错） |
 | `TC-POSTER1` | A2 3:4 4K 路演海报排版清晰度、字体加载与真实二维码解码验收 | 通过 `render_4k_poster.py` 在 2× DPR 下无损渲染 `3600×4800` PNG 与高画质 JPG；校验 `Source Han Serif SC Heavy`、`HarmonyOS Sans SC Bold`、`Noto Sans SC Medium`、`MiSans` 4 套中文字体 100% 加载成功；经全览与 3 组局部特写核验消除卡片擦边、外框擦碰与光斑边界；使用 `jsQR` 直接对 4K 成品 PNG 裁剪出的 `548×548` 二维码像素实测解码，100% 逐字命中腾讯云线上主入口 `https://square-skunk-d0gab3zbhc73fea03-1558121591.tcloudbaseapp.com/shiyue/`。 | 通过（4K 像素实测解码精确匹配） |
 | `TC-COMM1` | 全新黑胶项目图标、QQ 交流群弹窗与云端精简共享建议表全链路验收 | 运行 `verify_community_and_sheet.py` 覆盖桌面（`1440×900` / `1280×720` / `760×900`）、手机（`390×844` / `360×800`）与 `feedback.html` 双端，全部 `0 <canvas>`、`ox=0, oy=0`、0 报错、新黑胶图标 100% 正常加载；实测腾讯云 PG REST 读（200）、写（201）、原子附议 RPC（200）及匿名删除拦截（401 `42501`）；增量上线腾讯云上海站并完成公网 HTTPS 验活。 | 通过（退出码 0，公网连通） |
+| `TC-15K-1` | A+B 精品去重增量扩容（10,000 → 15,796 首）离线与公网全链路验收 | 仅白名单解压 A（`小MIDI`）+ B 精选纯 `.mid`（12,825 文件，0 `.exe`，跳过 `118389` 镜像与练习碎片/重复国歌/DOS 8.3 乱缩写），全局 SHA-256 + 曲名双重去重净增 `+5,796` 首至 `15,796` 首（原有 10,000 首 ID 与 1,549 旧分片 100% 锁定不动）；运行 `node --test tests/catalog.test.cjs` 5/5 全绿、`verify_15k_local.js` 双端全绿、`verify_online_15k.js` 公网腾讯云手机端直连新曲 `zh1769` 与搜「皇后乐队」155 首全绿 0 报错。 | 通过（全绿，0 报错） |
 
 ---
 
@@ -150,9 +152,12 @@ node "C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb
 
 | 日期 | 变更摘要 | 涉及文件 | 变更原因 |
 | --- | --- | --- | --- |
+| 2026-12-15 | **A+B 梯队精品去重增量扩容（10,000 → 15,796 首，+5,796 首）并两步零停机上线腾讯云**：从原始 RAR 仅白名单安全解压 A（`小MIDI` 港台/周杰伦/老歌/欧美/日韩）与 B 精选单源目录共 12,825 个纯 `.mid` 至 `D:\MIDI_Curated_Extra\`（0 `.exe`，彻底跳过 `118389` 镜像重复、吉他扫弦练习碎片、重复国歌及不可读 8.3 DOS 缩写）；经跨库 SHA-256 + 歌名双重去重后，100% 锁定原有 10,000 首 ID 与 1,549 旧 `.zbin` 分片不动，增量追加 5,796 首高质量曲目至 863 个新 `.zbin`（+52.97 MB Gzip，重点补强欧美摇滚/流行 `+4,732`、影视动漫 `+388`、华语流行 `+302`、古典 `+187`、游戏 `+97`、圣诞童谣 `+90`）；同步更新 `mobile.html` 入口提示、通过 15,796 首全库单测与腾讯云公网手机 E2E 验收并同步 GitHub。 | `catalog/manifest.json`, `catalog/chunks/*.json`, `catalog/packs/*.zbin` (+863), `mobile.html`, `PROJECT_REPORT.md`, `HANDOVER.md` | 响应用户筛选未解压 A+B 梯队精品且去除重复与可疑文件继续加歌的需求，实现零停机、旧分享链接 100% 兼容的无损扩容。 |
+| 2026-12-15 | **同步 GitHub 最新 3 笔提交（`ae0ebb0` → `230a51e` → `6fed87c`）至腾讯云上海站 `/shiyue/`**：完成 5 项离线曲库单测、JS 语法与子路径兼容性检查，按先样式/内核后页面的顺序增量上传 10 个生产前端文件（含新增 `assets/studio.css`）；全部 10 个公网 HTTPS URL 实测 `200 OK` 且字节数 100% 一致，并通过公网手机端万首云曲库搜歌与播放 E2E 验收（0 报错）。 | `assets/studio.css`, `index.html`, `mobile.html`, `feedback.html`, `vinyl/index.html`, `core/*`, `PROJECT_REPORT.md`, `HANDOVER.md` | 响应用户将 GitHub 上最新 UI 与性能优化改版同步发布至腾讯云国内静态站点的需求。 |
 | 2026-12-15 | 手机端仅为顶部播放器保留新版样式，恢复原版四声部外观、待机动画和标签切换，保留精简文案。已在四种手机宽度下比对 102 个控件并验证播放和搜歌。 | `mobile.html`、`assets/studio.css` | 保留原版交互，避免播放器样式影响其他区域。 |
 | 2026-12-15 | 桌面端保留原版舞台，顶部整合播放、搜歌与压制黑胶。手机端更新四声部配色，支持轻触放大。精简指南、实况、黑胶、导出与反馈文案。已验证双端播放和搜歌、手机声部切换、WAV 导出及离线曲库测试。 | `index.html`、`mobile.html`、`assets/studio.css`、`vinyl/index.html`、`feedback.html`、`core/` | 减少操作与阅读负担，保留桌面原有布局。 |
 | 2026-12-14 | 双端异步预载采样，统一云曲库搜索与翻页。输入时忽略过期响应，关键词支持按时长或音符数排序。增加超时、失败重试、分片长度校验和离线测试。 | `index.html`、`mobile.html`、`core/symphony-audio-engine.js`、`core/midi-cloud-catalog.js`、`tests/catalog.test.cjs` | 减少首屏等待，避免弱网或连续搜索时显示旧结果。 |
+| 2026-12-14 | **编写独立仓库全链路交接文档 `HANDOVER.md`**：系统梳理线上腾讯云/GitHub 双线入口、核心代码与万首云曲库/D 盘视频与 MIDI 母库映射、6 条产品与数据隔离红线、18 套乐器与万首 `.zbin` 分片运维、PG 共享建议表审核 SQL、A2 4K 海报改字重导步骤、全套回归命令、腾讯云 `/shiyue/` 增量部署 SOP 与 10 条历史避雷清单。 | `HANDOVER.md`, `PROJECT_REPORT.md` | 响应用户编写项目交接文档需求，确保后续接手开发、路演运维或新对话接力零信息损耗。 |
 | 2026-12-14 | **品牌黑胶唱片图标全端换新 + 提建议/QQ 交流群（`1140338577`）+ 精简云端共享建议表格上线**：基于暖白鎏金黑胶主视觉精制全套项目图标（`1024×1024` QQ 群头像 `assets/shiyue-qq-avatar.png`、`512/192/64` PNG 与 `64px` 矢量 SVG Favicon）并替换桌面/手机/黑胶三端品牌标与页签图标；通过 CloudBase PG 版本化迁移新建 `public.shiyue_suggestions` 表（配置防删改 RLS + 原子 `+1` 附议 RPC）并上线精简实时共享建议表页 `feedback.html`（免登录直填、分类筛选、点赞附议与一键导出 Excel CSV）；新增双端共享组件 `core/community-feedback.js`（集成共享建议表入口、洁净 QQ 群二维码、一键复制群号 `1140338577` 及 42s 温和可关闭轻提醒），同时在桌面顶栏/底栏、手机顶栏/指南与黑胶导出交付中心底栏全链路贯通并增量部署腾讯云上海站。 | `assets/*`, `core/community-feedback.js`, `core/vinyl-export-sheet.js`, `feedback.html`, `cloudbase/migrations/20261214152200_create_shiyue_suggestions.sql`, `index.html`, `mobile.html`, `vinyl/index.html`, `PROJECT_REPORT.md` | 满足用户“统一采用黑胶唱片作为项目图标与 QQ 群头像、在网页中温和提醒使用者提建议/加入 QQ 群 `1140338577` 并内置一个精简共享建议收集表格”的需求。 |
 | 2026-12-14 | **新增 A2 3:4 4K 暖白工业画报路演海报**：采用 Google Flow（Nano Banana 3）生成无人物 2K 暖白黑胶与立体原生表单控件主视觉，结合原版星空 Gemini Q 版角色高精度边缘连通去底（3× 放大零走样）、ECC-H 30% 高容错真矢量 SVG 腾讯云入口二维码及 `Source Han Serif SC Heavy` / `HarmonyOS Sans SC Bold` 博物馆级排印，在 Chromium 2× DPR 下导出精确 `3600×4800 px`（218 DPI @ A2 3:4）无损 PNG 与高画质印刷 JPG，并经局部特写视觉核验与 `jsQR` 像素级扫码真解码 100% 匹配验收。 | `poster/roadshow_poster.html`, `poster/shiyue_roadshow_poster_A2_4K.png`, `poster/shiyue_roadshow_poster_A2_4K_print.jpg`, `poster/assets/*`, `PROJECT_REPORT.md` | 响应用户为线下路演制作 4K A2 3:4 暖白工业黑胶风格宣传海报（融合 Gemini 形象、精简核心卖点与真实可扫腾讯云体验二维码）的需求。 |
 | 2026-12-14 | **路演级「黑胶唱片导出交付中心」上线**：新增共享组件 `core/vinyl-export-sheet.js` 并与 `vinyl/index.html`、`index.html`、`mobile.html` 打通零拷贝顶层导出通信（`shiyue:vinyl_exported` / `shiyue:open_export_sheet`）；导出文件名升级为易辨识中文名 `视乐黑胶_<曲名>_<HHMM>.wav`，导出后立即在顶层弹出交付中心，内置原生 `<audio>` 现场试听、手机端 Web Share API Level 2 一键发送到微信或存到「文件」App、桌面端 `showSaveFilePicker` 自选保存文件夹、新页面直开音频、一键复制文件名、按机型/浏览器（微信/iOS Safari/Android Chrome/华为/小米/OPPO/vivo/QQ/夸克/桌面）精准定位文件指引，以及顶栏「`🎧 已导出 (N)`」唱片盒随时回看入口；已增量部署腾讯云上海站并同步 GitHub。 | `core/vinyl-export-sheet.js`, `vinyl/index.html`, `index.html`, `mobile.html`, `README.md`, `GUIDE.md`, `PROJECT_REPORT.md` | 解决路演现场手机端导出黑胶 WAV 后不知道文件下载到哪里、微信内置浏览器拦截直接下载以及无法快捷转发/查看文件的痛点。 |
