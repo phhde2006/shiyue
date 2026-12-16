@@ -33,7 +33,7 @@ flowchart LR
 
   subgraph CloudBase["腾讯云开发 ap-shanghai (square-skunk-d0gab3zbhc73fea03)"]
     HOST["静态网站托管子目录 /shiyue/\n(严禁触碰根路径 /)"]
-    PG["PostgreSQL REST + RLS\n仅操作 public.shiyue_suggestions\n与 RPC shiyue_upvote_suggestion"]
+    PG["PostgreSQL REST + RLS\n仅操作 public.shiyue_suggestions /\nshiyue_suggestion_comments / shiyue_admins\n及 shiyue_* 安全 RPC"]
   end
 
   IDX & MOB --> ENG & DIR & CATJS & EXP & COMM
@@ -97,8 +97,8 @@ flowchart LR
 - **路演级黑胶导出交付中心**（路径：`core/vinyl-export-sheet.js`，859 行 / 32,401 B）
   - 职责：挂载 `window.ShiyueVinylExport`，处理 `shiyue:vinyl_exported`，提供 `<audio>` 现场试听、手机 Web Share API Level 2 分享、桌面 `showSaveFilePicker`、微信防拦截引导、各机型找文件步骤及本次会话「已导出唱片盒」。
 
-- **社区建议与 QQ 群组件 + 云端共享建议表**（路径：`core/community-feedback.js`，294 行 / 16,313 B；`feedback.html`，697 行 / 24,458 B；迁移脚本：`cloudbase/migrations/`）
-  - 职责：黑胶品牌头像、QQ 交流群 `1140338577` 二维码与一键复制、42s 温和轻提醒胶囊；`feedback.html` 直连腾讯云开发 PG REST API，支持免登录提交（`点歌许愿`/`功能建议`/`问题反馈`/`乐友闲聊` 4 栏目）、分类筛选、RPC 原子点赞 `+1` 与带 UTF-8 BOM 的 Excel CSV 导出。
+- **社区建议与 QQ 群组件 + 云端共享建议与答复表**（路径：`core/community-feedback.js`，294 行 / 16,313 B；`feedback.html`，2,037 行 / 66,053 B；迁移脚本：`cloudbase/migrations/`）
+  - 职责：黑胶品牌头像、QQ 交流群 `1140338577` 二维码与一键复制、42s 温和轻提醒胶囊；`feedback.html` 直连腾讯云开发 PG REST API，支持免登录提交（`点歌许愿`/`功能建议`/`问题反馈`/`乐友闲聊` 4 栏目）、分类筛选、RPC 原子点赞 `+1`、免登录楼中楼评论与默认置顶答复摘要、`shiyue_author` 作者登录（`/auth/v1/token` + `refresh_token` 续期 + `shiyue_admins` 白名单校验）发表金色官方答复/快捷改状态（`待查看`/`已回复`/`已采纳`/`已上线`）/行内二步确认删评论，以及带 UTF-8 BOM 的 Excel CSV 导出（含评论数与作者最新答复）。
 
 - **离线曲库单元测试**（路径：`tests/catalog.test.cjs`，88 行 / 3,967 B）
   - 职责：纯 Node 原生只读测试（无需联网/无外部依赖），全量校验 `manifest.json`、7 个 `chunks/*.json` 与全部 2,690 个 `.zbin` 分片的 ID 唯一性、切片偏移长度、MIDI `MThd` 文件头、搜索排序翻页一致性、并发复用、失败重试与截断分片防缓存污染。
@@ -111,7 +111,7 @@ flowchart LR
 c:\Users\smart\Desktop\反重力\shiyue\
 ├── index.html                    # 桌面端 7 舞台交响厅主入口（12,923 行 / 444,359 B，0 <canvas>）
 ├── mobile.html                   # 手机端 4 标签触屏工作台入口（5,984 行 / 209,049 B，0 <canvas>）
-├── feedback.html                 # 精简云端共享建议与乐友闲聊表（768 行 / 24,458 B，0 <canvas>）
+├── feedback.html                 # 精简云端共享建议、评论与作者答复表（2,037 行 / 66,053 B，0 <canvas>）
 ├── vinyl/
 │   └── index.html                # 隔离 iframe 物理黑胶压盘工坊（4,421 行 / 177,631 B，唯一含 <canvas>）
 ├── core/                         # 三端共享前端内核模块
@@ -163,7 +163,7 @@ c:\Users\smart\Desktop\反重力\shiyue\
 | 双端统一主视觉体系（A4 / B3-1 / C2 / D3 / S3 / M1 / D1） | ① 顶栏/播放卡 `A4` 暖杏香槟米（`#E6D6BC`）5 层冰霜压花；② 搜歌键 `B3-1` 柑橘汽水橙烤漆立体键帽；③ 桌面图例 `C2` 极简书名号；④ 双端导航 `D3` 浅滩泳池 × 奶油白浮圈无阻尼划水；⑤ 声部卡 `S3` 六味强化冰霜 + 双端 `M1` 磨砂白直滑舱与四色碎沙冰粒子；⑥ 桌面第 5 卡 `D1` 1:1 等高三层折纸 + 4 拍灯；⑦ 手机顶栏统一称「交流」 | 经多轮可视化缩略图选型与桌面/安卓真机精修定案，兼顾视觉辨识度、触控宽容度与严格 `0 <canvas>` | `index.html`、`mobile.html`、`assets/studio.css?v=4`、`assets/frosted-*.webp` | 双端已上线生效 |
 | 桌面端合奏厅四象限分工 | 严格保留数学第 1 象限（右上 `#quad-chord`）原版 `12×6` 和弦+红虚线鼓点复选灯阵及 `C~B` 音阶条；第 2 象限（左上单选示波）对齐单独页虚线底板与 4 法则；第 3 象限（左下 10×6 滑块磁流）保留 4 法则视觉并融合放歌态 DJ 共振扫频/声像摆动与高穿透贝斯即兴；第 4 象限（右下 `#quad-meter`）回归经典 24 根竖排原生三色 `<meter>` 频谱峡谷（悬停 `+7dB` 聚焦 + 点击敲鼓） | 结合用户对第 1 象限原版锁定要求与并排对比两天前版本后的精准反馈：24 柱竖排频谱视觉表现显著优于 10×7 横向浮雕海，放歌态 DJ 扫频+高八度贝斯挑弦大幅增强即兴听感 | `index.html`、`mobile.html`、`core/symphony-audio-engine.js` | 生效中 |
 | 移动端声部推子防误触与防弹回机制 | `.m-stem-frost-card` 强制 `flex-shrink: 0`；推子保留 `touch-action: pan-y` 并以 JS 判别横纵手势（横滑锁屏调音，纵滑放行滚屏 + `280ms` 防误调护盾）；内核升级 `?v=20261216.1` + 前端本地音量兜底防旧缓存弹回 | 根治 Android WebView Flex 压扁裁切、纵滑误改音量及浏览器缓存导致滑块弹回三大真机痛点，并确保新版 DJ/贝斯即兴绕开旧缓存立即生效 | `mobile.html`、`index.html`、`core/symphony-audio-engine.js` | 生效中 |
-| 腾讯云环境隔离与安全边界 | 静态托管仅限 `/shiyue/` 子目录（禁用 `--prune`）；PG 仅操作 `public.shiyue_suggestions` 与 `shiyue_upvote_suggestion`；前端仅用 `anon` `Publishable Key` + RLS | 同一腾讯云环境内有其他业务站点与 3 张表，必须绝对隔离防误覆盖或权限越界 | 腾讯云托管、`feedback.html`、`cloudbase/migrations/` | 生效中 |
+| 腾讯云环境隔离与安全边界 | 静态托管仅限 `/shiyue/` 子目录（禁用 `--prune`）；PG 仅操作 `public.shiyue_suggestions` / `shiyue_suggestion_comments` / `shiyue_admins` 与 `shiyue_*` RPC；前端访客仅用 `anon` `Publishable Key` + RLS，作者通过 `shiyue_author` 登录态 + `shiyue_admins` 白名单鉴权 | 同一腾讯云环境内有其他业务站点与 3 张表，必须绝对隔离防误覆盖或权限越界 | 腾讯云托管、`feedback.html`、`cloudbase/migrations/` | 生效中 |
 | 已明确否决的方案（禁止复原） | 禁用 60fps 连续长鸣滑音振荡器（蚊子音）；已移除单音 Flow Music 槽、顶栏 `0 CANVAS` 徽标与旧内置曲《花海》；禁止重绘 QQ 群原彩二维码；严禁改动桌面右上第 1 象限原版结构 | 用户在历次迭代中明确否决或锁定 | 全项目 | 永久生效 |
 
 ---

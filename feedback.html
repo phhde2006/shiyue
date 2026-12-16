@@ -19,6 +19,8 @@
     --line: #E5E0D4;
     --line-strong: #D4CCB9;
     --gold: #A7823B;
+    --gold-deep: #7C5C1E;
+    --gold-soft: #FBF6E8;
     --accent: #1E5EFF;
     --green: #169C6B;
     --ruby: #C73E3A;
@@ -37,9 +39,9 @@
   }
 
   .wrap {
-    max-width: 920px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 16px 14px 48px;
+    padding: 16px 14px 52px;
   }
 
   /* 顶部精简导航 */
@@ -77,6 +79,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   .count-pill {
@@ -112,6 +115,7 @@
     border: 1px solid var(--line-strong);
     background: var(--panel);
     color: var(--ink);
+    font-family: var(--font-ui);
     font-size: 12.5px;
     font-weight: 600;
     text-decoration: none;
@@ -121,6 +125,50 @@
   .tbtn:hover { background: #FFF; border-color: var(--gold); }
   .tbtn.dark { background: #181715; color: #F5E5C0; border-color: #181715; }
   .tbtn.dark:hover { background: #2A2722; }
+  .tbtn.author-on {
+    background: linear-gradient(135deg, #272219 0%, #3F331E 100%);
+    color: #F9E0A0;
+    border-color: #B99246;
+    box-shadow: 0 2px 8px rgba(167, 130, 59, 0.24);
+  }
+  .tbtn.author-on:hover { filter: brightness(1.08); }
+
+  /* 作者模式状态条 */
+  .author-bar {
+    display: none;
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #FCF7E8 0%, #F5ECD4 100%);
+    border: 1px solid rgba(167, 130, 59, 0.42);
+    color: #5C4314;
+    font-size: 12.5px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .author-bar.show { display: flex; }
+  .author-bar-text {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .author-logout-btn {
+    border: 1px solid rgba(167, 130, 59, 0.45);
+    background: rgba(255, 255, 255, 0.78);
+    color: #6B4D15;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .author-logout-btn:hover { background: #FFF; border-color: var(--gold-deep); }
 
   /* 极简填表卡 */
   .form-card {
@@ -151,6 +199,7 @@
     border: 1px solid var(--line-strong);
     background: var(--panel);
     color: var(--ink-soft);
+    font-family: var(--font-ui);
     font-size: 12.5px;
     font-weight: 700;
     padding: 5px 12px;
@@ -218,6 +267,7 @@
     border-radius: 9px;
     background: var(--accent);
     color: #FFF;
+    font-family: var(--font-ui);
     font-size: 13.5px;
     font-weight: 700;
     padding: 9px 18px;
@@ -258,6 +308,7 @@
     border: 1px solid var(--line);
     background: transparent;
     color: var(--ink-soft);
+    font-family: var(--font-ui);
     font-size: 12px;
     font-weight: 600;
     padding: 5px 10px;
@@ -298,23 +349,24 @@
   }
 
   .sheet-table td {
-    padding: 11px 12px;
+    padding: 12px 12px;
     border-bottom: 1px solid #F0ECE1;
-    vertical-align: middle;
-    line-height: 1.48;
+    vertical-align: top;
+    line-height: 1.5;
   }
 
   .sheet-table tr:last-child td { border-bottom: none; }
   .sheet-table tbody tr:hover td { background: #FCFAF5; }
 
   .col-id {
-    width: 48px;
+    width: 46px;
     font-family: var(--font-mono);
     font-size: 12px;
     color: var(--ink-faint);
+    padding-top: 14px !important;
   }
 
-  .col-cat { width: 92px; white-space: nowrap; }
+  .col-cat { width: 92px; white-space: nowrap; padding-top: 13px !important; }
 
   .badge {
     display: inline-block;
@@ -335,21 +387,346 @@
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 4px;
-    background: rgba(22, 156, 107, 0.12);
-    color: #0F7B53;
     vertical-align: middle;
   }
+  .status-mini.st-adopted { background: rgba(22, 156, 107, 0.12); color: #0F7B53; }
+  .status-mini.st-live    { background: rgba(30, 94, 255, 0.12); color: #1848C4; }
+  .status-mini.st-replied { background: rgba(167, 130, 59, 0.16); color: #7E5A15; }
 
   .col-content {
     word-break: break-word;
     color: var(--ink);
   }
 
+  .sug-main {
+    display: block;
+    line-height: 1.54;
+  }
+  .sug-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .author-status-select {
+    margin-left: 6px;
+    vertical-align: middle;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #5C4314;
+    background: #FBF6E8;
+    border: 1px solid rgba(167, 130, 59, 0.42);
+    border-radius: 6px;
+    padding: 1px 6px;
+    cursor: pointer;
+    outline: none;
+  }
+  .author-status-select:focus { border-color: var(--gold-deep); }
+
+  /* 默认露出的最新答复摘要（作者答复置顶鎏金高亮） */
+  .reply-preview {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: #F8F6F0;
+    border: 1px solid #EAE4D7;
+    border-left: 3px solid #CCC2AF;
+    font-size: 12.5px;
+    line-height: 1.48;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .reply-preview:hover {
+    background: #F3EFE5;
+    border-color: var(--line-strong);
+  }
+  .reply-preview.is-author {
+    background: linear-gradient(135deg, #FCF7E8 0%, #F7EFE0 100%);
+    border-color: rgba(181, 140, 62, 0.34);
+    border-left: 3px solid #B58833;
+  }
+  .reply-preview.is-author:hover {
+    background: linear-gradient(135deg, #FAF2DA 0%, #F4E8CD 100%);
+    border-color: rgba(181, 140, 62, 0.52);
+  }
+  .reply-preview-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+    flex-wrap: wrap;
+  }
+  .reply-preview-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .reply-preview.is-author .reply-preview-who { color: #745112; }
+  .official-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #272219 0%, #44361D 100%);
+    color: #FBE2A2;
+    letter-spacing: 0.01em;
+  }
+  .reply-preview-time {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+  }
+  .reply-preview-body {
+    color: #2A2722;
+    white-space: pre-wrap;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .reply-preview-more {
+    margin-top: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gold-deep);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* 展开态完整评论楼层与回复框 */
+  .thread-box {
+    margin-top: 9px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: #FAF8F2;
+    border: 1px solid #E8E2D4;
+  }
+  .thread-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #E4DDD0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .thread-collapse {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 5px;
+  }
+  .thread-collapse:hover { background: rgba(0, 0, 0, 0.05); color: var(--ink); }
+
+  .thread-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .thread-empty {
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding: 4px 2px 6px;
+  }
+
+  .comment-item {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: #FFFFFF;
+    border: 1px solid #ECE7DA;
+  }
+  .comment-item.is-author {
+    background: linear-gradient(135deg, #FCF8EC 0%, #F7EFE0 100%);
+    border-color: rgba(181, 140, 62, 0.38);
+    border-left: 3px solid #B58833;
+  }
+  .comment-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .comment-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .comment-item.is-author .comment-who { color: #6E4C10; }
+  .comment-ops {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .comment-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+  .comment-del-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-faint);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .comment-del-btn:hover { color: var(--ruby); background: rgba(199, 62, 58, 0.08); }
+  .comment-del-btn.confirming {
+    color: #FFF;
+    background: var(--ruby);
+    border-color: var(--ruby);
+  }
+  .comment-body {
+    font-size: 13px;
+    line-height: 1.52;
+    color: #24221E;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .reply-form {
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dashed #E4DDD0;
+  }
+  .reply-input {
+    width: 100%;
+    min-height: 54px;
+    resize: vertical;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--ink);
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.14s;
+  }
+  .reply-input:focus { border-color: var(--accent); }
+  .reply-form.is-author-mode .reply-input:focus { border-color: var(--gold); }
+
+  .reply-form-foot {
+    margin-top: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .reply-form-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .reply-nick {
+    width: 132px;
+    border: 1.2px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: #FFF;
+    outline: none;
+  }
+  .reply-nick:focus { border-color: var(--accent); }
+  .reply-status-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #6B4E17;
+    font-weight: 600;
+  }
+  .reply-status-select {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    color: #5C4314;
+    background: #FFF;
+    border: 1px solid rgba(167, 130, 59, 0.45);
+    border-radius: 7px;
+    padding: 4px 7px;
+    outline: none;
+    cursor: pointer;
+  }
+  .reply-form-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .reply-char {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+  .reply-send-btn {
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #FFF;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 13px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .reply-send-btn:hover { background: #164EE0; }
+  .reply-send-btn.author-send {
+    background: linear-gradient(135deg, #1E1A14 0%, #3E311B 100%);
+    color: #FBE2A2;
+    box-shadow: 0 3px 10px rgba(130, 96, 34, 0.25);
+  }
+  .reply-send-btn.author-send:hover { filter: brightness(1.08); }
+  .reply-send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .reply-msg {
+    margin-top: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    min-height: 16px;
+    color: var(--green);
+  }
+  .reply-msg.err { color: var(--ruby); }
+
   .col-meta {
-    width: 145px;
+    width: 138px;
     font-size: 12px;
     color: var(--ink-soft);
     white-space: nowrap;
+    padding-top: 13px !important;
   }
   .meta-time {
     display: block;
@@ -360,9 +737,43 @@
   }
 
   .col-vote {
-    width: 78px;
+    width: 146px;
     text-align: right;
     white-space: nowrap;
+    padding-top: 11px !important;
+  }
+
+  .act-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .reply-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .reply-btn:hover { border-color: var(--gold); color: var(--gold-deep); background: #FFFBF0; }
+  .reply-btn.has-author {
+    border-color: rgba(167, 130, 59, 0.48);
+    background: #FCF6E7;
+    color: #7C5A18;
+  }
+  .reply-btn.open {
+    background: #181715;
+    color: #F7E5BE;
+    border-color: #181715;
   }
 
   .vote-btn {
@@ -373,7 +784,7 @@
     background: var(--panel);
     color: var(--ink);
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     padding: 4px 9px;
     border-radius: 8px;
@@ -390,9 +801,126 @@
     font-size: 13px;
   }
 
+  /* 作者登录弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9980;
+    background: rgba(20, 19, 17, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 390px;
+    background: #FCFBF7;
+    border: 1px solid #DFD8C8;
+    border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(18, 17, 15, 0.28);
+    padding: 20px 20px 18px;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid #E5DFD2;
+    background: #F4F1E8;
+    color: #524C42;
+    font-size: 14px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .modal-close:hover { background: #181715; color: #FFF; border-color: #181715; }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .modal-sub {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.48;
+  }
+  .modal-field {
+    margin-top: 12px;
+  }
+  .modal-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .modal-input {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: #FFF;
+    outline: none;
+  }
+  .modal-input:focus { border-color: var(--gold); }
+  .modal-remember {
+    margin-top: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    user-select: none;
+  }
+  .modal-actions {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .modal-submit {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1E1A14 0%, #3E311B 100%);
+    color: #FBE2A2;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 10px 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(100, 72, 22, 0.22);
+  }
+  .modal-submit:hover { filter: brightness(1.06); }
+  .modal-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  .modal-msg {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 16px;
+    color: var(--ruby);
+  }
+  .modal-msg.ok { color: var(--green); }
+
   /* 手机端自适应紧凑卡片式表格，彻底杜绝横向滚动溢出 */
   @media (max-width: 640px) {
-    .wrap { padding: 12px 10px 36px; }
+    .wrap { padding: 12px 10px 40px; }
     .sheet-table thead { display: none; }
     .sheet-table, .sheet-table tbody, .sheet-table tr, .sheet-table td { display: block; width: 100%; }
     .sheet-table tr {
@@ -404,10 +932,10 @@
         "cat vote"
         "content content"
         "meta meta";
-      gap: 6px 10px;
+      gap: 6px 8px;
       align-items: center;
     }
-    .sheet-table td { padding: 0; border: none; }
+    .sheet-table td { padding: 0 !important; border: none; }
     .col-id { display: none !important; }
     .col-cat { grid-area: cat; width: auto; }
     .col-vote { grid-area: vote; width: auto; text-align: right; }
@@ -415,6 +943,9 @@
     .col-meta { grid-area: meta; width: auto; display: flex; align-items: center; gap: 8px; }
     .meta-time { display: inline; margin-top: 0; }
     .nick-input { width: 145px; }
+    .act-group { gap: 5px; }
+    .reply-btn, .vote-btn { padding: 4px 8px; font-size: 11.5px; }
+    .reply-nick { width: 122px; }
   }
 </style>
 </head>
@@ -428,15 +959,23 @@
           <span>视乐 · 共享建议表</span>
           <span class="count-pill" id="total-count">加载中</span>
         </div>
-        <div class="brand-sub">公开留言，请勿填写个人隐私。</div>
+        <div class="brand-sub">公开留言与答复，请勿填写个人隐私。</div>
       </div>
     </div>
     <div class="top-btns">
       <a class="tbtn" href="./index.html">← 返回视乐</a>
       <button type="button" class="tbtn dark" data-open-community>加入 QQ 群</button>
+      <button type="button" class="tbtn" id="btn-author-auth" title="项目作者登录以发表官方答复与管理状态">🔑 作者登录</button>
       <button type="button" class="tbtn" id="btn-export-csv" title="导出完整共享建议表为 Excel 可直接打开的 CSV 文档">↓ 导出表格</button>
     </div>
   </header>
+
+  <div class="author-bar" id="author-bar" role="status" aria-live="polite">
+    <div class="author-bar-text">
+      <span>✦ 已进入「视乐作者」模式：回复自带官方金标，可直接切换建议状态或删除不当评论。</span>
+    </div>
+    <button type="button" class="author-logout-btn" id="btn-author-logout">退出作者模式</button>
+  </div>
 
   <section class="form-card" aria-label="提交建议">
     <div class="cat-row">
@@ -477,9 +1016,9 @@
         <tr>
           <th class="col-id">#</th>
           <th class="col-cat">类型</th>
-          <th>留言内容</th>
+          <th>留言内容与答复</th>
           <th class="col-meta">乐友 · 时间</th>
-          <th class="col-vote">附议</th>
+          <th class="col-vote">互动</th>
         </tr>
       </thead>
       <tbody id="sheet-tbody">
@@ -489,6 +1028,33 @@
   </section>
 </div>
 
+<!-- 作者登录弹窗 -->
+<div class="modal-backdrop" id="author-modal" role="dialog" aria-modal="true" aria-labelledby="author-modal-title">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="btn-modal-close" aria-label="关闭">✕</button>
+    <div class="modal-title" id="author-modal-title">✦ 视乐作者身份验证</div>
+    <div class="modal-sub">登录后你的回复将自动附带金色「官方答复」徽章，并可快捷修改建议状态与清理不当评论。普通乐友无需登录即可直接评论交流。</div>
+    <form id="author-login-form" autocomplete="on">
+      <div class="modal-field">
+        <label class="modal-label" for="auth-username">作者账号</label>
+        <input class="modal-input" id="auth-username" type="text" value="shiyue_author" autocomplete="username" required>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="auth-password">密码</label>
+        <input class="modal-input" id="auth-password" type="password" placeholder="请输入作者密码" autocomplete="current-password" required>
+      </div>
+      <label class="modal-remember">
+        <input type="checkbox" id="auth-remember" checked>
+        <span>在此设备保持登录（自动续期，最多 30 天）</span>
+      </label>
+      <div class="modal-actions">
+        <button type="submit" class="modal-submit" id="btn-auth-submit">验证并进入作者模式</button>
+      </div>
+      <div class="modal-msg" id="auth-msg" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
 <script src="./core/community-feedback.js"></script>
 <script>
 (() => {
@@ -496,15 +1062,28 @@
 
   const ENV_ID = 'square-skunk-d0gab3zbhc73fea03';
   const PUBLISHABLE_KEY = 'eyJhbGciOiJSUzI1NiIsImtpZCI6ImQyNGQ5MTU0LTViNTUtNDgwYy1hM2ZhLTdkY2M2MzZkMDEwMiJ9.eyJpc3MiOiJodHRwczovL3NxdWFyZS1za3Vuay1kMGdhYjN6YmhjNzNmZWEwMy5hcC1zaGFuZ2hhaS50Y2ItYXBpLnRlbmNlbnRjbG91ZGFwaS5jb20iLCJzdWIiOiJhbm9uIiwiYXVkIjoic3F1YXJlLXNrdW5rLWQwZ2FiM3piaGM3M2ZlYTAzIiwiZXhwIjo0MTAwODQ1NzcyLCJpYXQiOjE3OTcxNjI1NzIsIm5vbmNlIjoiTjdpdGlPUVpUaEtCZVRSc1VCVEhtZyIsImF0X2hhc2giOiJON2l0aU9RWlRoS0JlVFJzVUJUSG1nIiwibmFtZSI6IkFub255bW91cyIsInNjb3BlIjoiYW5vbnltb3VzIiwicHJvamVjdF9pZCI6InNxdWFyZS1za3Vuay1kMGdhYjN6YmhjNzNmZWEwMyIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.YDrlzJEbl-BKRZiCtjShczeKSX_PBekx2gr9KD4rO0pae0zKXEhkRHbV5xwt131c4Aw6tpEkvjXZZf7STOPfWvajOK4AzsduCIqf0Omh-XnFtQM48HTHufQWURiocpFPgJ9hvAxVXjdzNJTdtcASYevl5LBDkpWTvxwocfEDpaSx_pYfLd2Tngti3bI8JwmxemBCNUe2u4pwuoVkDKl3uoE-M5_509U17H8--Klu6p5bbCc0YNw5JT0mJcO3CMPXnkEAGv1wCVAfdYzFeW70vunuCXgzTu7dt0Rmypgjh8XxTO2XawjcdR5YJBkKzJEZMJRzZAWPGeOLrKnEGdAU5A';
-  const API_BASE = `https://${ENV_ID}.api.tcloudbasegateway.com/v1/rdb/rest`;
-  const HEADERS = {
+  const GATEWAY = `https://${ENV_ID}.api.tcloudbasegateway.com`;
+  const API_BASE = `${GATEWAY}/v1/rdb/rest`;
+  const AUTH_TOKEN_URL = `${GATEWAY}/auth/v1/token`;
+  const ANON_HEADERS = {
     'Authorization': 'Bearer ' + PUBLISHABLE_KEY,
     'Content-Type': 'application/json'
   };
+
   const VOTED_KEY = 'shiyue_sug_voted_ids_v1';
   const LAST_POST_KEY = 'shiyue_sug_last_post_v1';
+  const LAST_COMMENT_KEY = 'shiyue_comment_last_post_v1';
+  const NICK_KEY = 'shiyue_sug_nickname_v1';
+  const AUTHOR_SESSION_KEY = 'shiyue_author_session_v1';
+  const STATUS_OPTIONS = ['待查看', '已回复', '已采纳', '已上线'];
 
   let rows = [];
+  let commentsBySugId = new Map();
+  let expandedSet = new Set();
+  let draftMap = new Map(); // sugId -> { text, nick, statusChoice }
+  let replyMsgMap = new Map(); // sugId -> { text, isErr }
+  let pendingDeleteTimers = new Map();
+
   let selectedCat = '点歌许愿';
   let activeFilter = 'ALL';
   let sortMode = 'latest';
@@ -513,6 +1092,15 @@
     const saved = JSON.parse(localStorage.getItem(VOTED_KEY) || '[]');
     if (Array.isArray(saved)) saved.forEach((id) => votedSet.add(Number(id)));
   } catch (_) {}
+
+  const authorState = {
+    isAuthor: false,
+    accessToken: '',
+    refreshToken: '',
+    expiresAt: 0,
+    username: 'shiyue_author',
+    remember: true
+  };
 
   const elCount = document.getElementById('total-count');
   const elContent = document.getElementById('sug-content');
@@ -523,6 +1111,22 @@
   const elTbody = document.getElementById('sheet-tbody');
   const elSortLatest = document.getElementById('sort-latest');
   const elSortHot = document.getElementById('sort-hot');
+  const elAuthorBtn = document.getElementById('btn-author-auth');
+  const elAuthorBar = document.getElementById('author-bar');
+  const elAuthorLogout = document.getElementById('btn-author-logout');
+  const elModal = document.getElementById('author-modal');
+  const elModalClose = document.getElementById('btn-modal-close');
+  const elLoginForm = document.getElementById('author-login-form');
+  const elAuthUser = document.getElementById('auth-username');
+  const elAuthPass = document.getElementById('auth-password');
+  const elAuthRemember = document.getElementById('auth-remember');
+  const elAuthSubmit = document.getElementById('btn-auth-submit');
+  const elAuthMsg = document.getElementById('auth-msg');
+
+  try {
+    const savedNick = localStorage.getItem(NICK_KEY) || '';
+    if (savedNick) elNick.value = savedNick.slice(0, 24);
+  } catch (_) {}
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -546,6 +1150,12 @@
     return 'feat';
   }
 
+  function statusClass(st) {
+    if (st === '已上线') return 'st-live';
+    if (st === '已回复') return 'st-replied';
+    return 'st-adopted';
+  }
+
   function fmtTime(iso) {
     if (!iso) return '';
     const d = new Date(iso);
@@ -557,6 +1167,338 @@
   function setMsg(text, isErr) {
     elMsg.textContent = text || '';
     elMsg.className = 'form-msg' + (isErr ? ' err' : '');
+  }
+
+  function setAuthMsg(text, isOk) {
+    elAuthMsg.textContent = text || '';
+    elAuthMsg.className = 'modal-msg' + (isOk ? ' ok' : '');
+  }
+
+  /* ==================== 作者会话与自动续期 ==================== */
+  function saveAuthorSession() {
+    const payload = JSON.stringify({
+      accessToken: authorState.accessToken,
+      refreshToken: authorState.refreshToken,
+      expiresAt: authorState.expiresAt,
+      username: authorState.username,
+      remember: authorState.remember
+    });
+    try { localStorage.removeItem(AUTHOR_SESSION_KEY); } catch (_) {}
+    try { sessionStorage.removeItem(AUTHOR_SESSION_KEY); } catch (_) {}
+    try {
+      (authorState.remember ? localStorage : sessionStorage).setItem(AUTHOR_SESSION_KEY, payload);
+    } catch (_) {}
+  }
+
+  function clearAuthorSession(silent) {
+    authorState.isAuthor = false;
+    authorState.accessToken = '';
+    authorState.refreshToken = '';
+    authorState.expiresAt = 0;
+    try { localStorage.removeItem(AUTHOR_SESSION_KEY); } catch (_) {}
+    try { sessionStorage.removeItem(AUTHOR_SESSION_KEY); } catch (_) {}
+    updateAuthorUI();
+    renderTable();
+    if (!silent) setMsg('已退出视乐作者模式。');
+  }
+
+  function loadStoredAuthorSession() {
+    let raw = null;
+    let remember = true;
+    try { raw = localStorage.getItem(AUTHOR_SESSION_KEY); } catch (_) {}
+    if (!raw) {
+      remember = false;
+      try { raw = sessionStorage.getItem(AUTHOR_SESSION_KEY); } catch (_) {}
+    }
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.accessToken) {
+        return { ...parsed, remember: parsed.remember !== undefined ? !!parsed.remember : remember };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function updateAuthorUI() {
+    if (authorState.isAuthor) {
+      elAuthorBtn.textContent = '✦ 视乐作者';
+      elAuthorBtn.classList.add('author-on');
+      elAuthorBtn.title = '当前已登录视乐作者模式，点击可切换或退出';
+      elAuthorBar.classList.add('show');
+    } else {
+      elAuthorBtn.textContent = '🔑 作者登录';
+      elAuthorBtn.classList.remove('author-on');
+      elAuthorBtn.title = '项目作者登录以发表官方答复与管理状态';
+      elAuthorBar.classList.remove('show');
+    }
+  }
+
+  async function verifyAuthorRole(token) {
+    const res = await fetch(`${API_BASE}/rpc/shiyue_is_author`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: '{}'
+    });
+    if (!res.ok) return false;
+    const val = await res.json();
+    return val === true;
+  }
+
+  async function refreshAuthorToken() {
+    if (!authorState.refreshToken) return false;
+    const res = await fetch(AUTH_TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        grant_type: 'refresh_token',
+        refresh_token: authorState.refreshToken,
+        client_id: ENV_ID
+      })
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data || !data.access_token) return false;
+    authorState.accessToken = data.access_token;
+    if (data.refresh_token) authorState.refreshToken = data.refresh_token;
+    authorState.expiresAt = Date.now() + Math.max(60, Number(data.expires_in || 7200)) * 1000;
+    saveAuthorSession();
+    return true;
+  }
+
+  async function ensureAuthorAccessToken() {
+    if (!authorState.isAuthor || !authorState.accessToken) return null;
+    if (Date.now() >= authorState.expiresAt - 90000) {
+      const ok = await refreshAuthorToken();
+      if (!ok) {
+        clearAuthorSession(true);
+        setMsg('作者登录状态已过期，请重新点击「作者登录」。', true);
+        return null;
+      }
+    }
+    return authorState.accessToken;
+  }
+
+  async function restoreAuthorSession() {
+    const stored = loadStoredAuthorSession();
+    if (!stored) return;
+    authorState.accessToken = stored.accessToken || '';
+    authorState.refreshToken = stored.refreshToken || '';
+    authorState.expiresAt = Number(stored.expiresAt || 0);
+    authorState.username = stored.username || 'shiyue_author';
+    authorState.remember = !!stored.remember;
+
+    try {
+      if (Date.now() >= authorState.expiresAt - 90000) {
+        const refreshed = await refreshAuthorToken();
+        if (!refreshed) {
+          clearAuthorSession(true);
+          return;
+        }
+      }
+      const ok = await verifyAuthorRole(authorState.accessToken);
+      if (!ok) {
+        clearAuthorSession(true);
+        return;
+      }
+      authorState.isAuthor = true;
+      updateAuthorUI();
+      renderTable();
+    } catch (_) {
+      // 网络波动时暂不清空本地会话，下次操作自动重试
+    }
+  }
+
+  function openAuthorModal() {
+    if (authorState.isAuthor) {
+      elAuthorBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    setAuthMsg('');
+    elAuthUser.value = authorState.username || 'shiyue_author';
+    elAuthPass.value = '';
+    elModal.classList.add('open');
+    setTimeout(() => elAuthPass.focus(), 40);
+  }
+
+  function closeAuthorModal() {
+    elModal.classList.remove('open');
+    setAuthMsg('');
+  }
+
+  async function handleAuthorLogin(e) {
+    e.preventDefault();
+    const username = elAuthUser.value.trim();
+    const password = elAuthPass.value;
+    if (!username || !password) {
+      setAuthMsg('请填写账号和密码。');
+      return;
+    }
+
+    elAuthSubmit.disabled = true;
+    elAuthSubmit.textContent = '验证身份中…';
+    setAuthMsg('');
+
+    try {
+      const res = await fetch(AUTH_TOKEN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          grant_type: 'password',
+          username,
+          password,
+          client_id: ENV_ID
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.access_token) {
+        const rawErr = String(data.error_description || data.message || data.error || '');
+        let friendlyErr = '账号或密码不正确，请检查后重试。';
+        if (res.status === 429) {
+          friendlyErr = '尝试次数过多，请稍后再试。';
+        } else if (res.status >= 500) {
+          friendlyErr = '登录服务暂时繁忙，请稍后再试。';
+        } else if (/[\u4e00-\u9fa5]/.test(rawErr) && !/^ErrID_/i.test(rawErr)) {
+          friendlyErr = rawErr;
+        }
+        setAuthMsg(friendlyErr);
+        return;
+      }
+
+      const isAuthorized = await verifyAuthorRole(data.access_token);
+      if (!isAuthorized) {
+        setAuthMsg('该账号不在视乐作者白名单内，无法进入作者模式。');
+        return;
+      }
+
+      authorState.isAuthor = true;
+      authorState.accessToken = data.access_token;
+      authorState.refreshToken = data.refresh_token || '';
+      authorState.expiresAt = Date.now() + Math.max(60, Number(data.expires_in || 7200)) * 1000;
+      authorState.username = username;
+      authorState.remember = !!elAuthRemember.checked;
+      saveAuthorSession();
+      updateAuthorUI();
+      renderTable();
+      closeAuthorModal();
+      setMsg('✦ 已进入视乐作者模式，现在可以直接对任意建议发表官方答复！');
+    } catch (_) {
+      setAuthMsg('网络请求失败，请检查网络后重试。');
+    } finally {
+      elAuthSubmit.disabled = false;
+      elAuthSubmit.textContent = '验证并进入作者模式';
+    }
+  }
+
+  /* ==================== 评论展示与渲染 ==================== */
+  function getComments(sugId) {
+    return commentsBySugId.get(Number(sugId)) || [];
+  }
+
+  function pickFeaturedReply(comments) {
+    if (!comments.length) return null;
+    for (let i = comments.length - 1; i >= 0; i--) {
+      if (comments[i].is_author) return comments[i];
+    }
+    return comments[comments.length - 1];
+  }
+
+  function getDraft(sugId, currentStatus) {
+    const existing = draftMap.get(sugId);
+    if (existing) return existing;
+    const defaultNick = (elNick.value || '').trim();
+    const defaultStatus = currentStatus === '待查看' ? '已回复' : 'KEEP';
+    return { text: '', nick: defaultNick, statusChoice: defaultStatus };
+  }
+
+  function renderPreviewHTML(sugId, comments) {
+    const featured = pickFeaturedReply(comments);
+    if (!featured) return '';
+    const isAuthor = !!featured.is_author;
+    const moreLabel = comments.length > 1
+      ? `查看全部 ${comments.length} 条讨论 / 去回复 ▾`
+      : '点击展开并回复 ▾';
+    return `<div class="reply-preview${isAuthor ? ' is-author' : ''}" data-toggle-thread="${sugId}" role="button" tabindex="0" aria-label="展开查看全部评论与回复">
+      <div class="reply-preview-hd">
+        <span class="reply-preview-who">
+          ${isAuthor ? '<span class="official-tag">✦ 视乐作者 · 官方答复</span>' : `<span>💬 ${esc(featured.nickname || '匿名乐友')}</span>`}
+        </span>
+        <span class="reply-preview-time">${fmtTime(featured.created_at)}</span>
+      </div>
+      <div class="reply-preview-body">${esc(featured.content)}</div>
+      <div class="reply-preview-more">${moreLabel}</div>
+    </div>`;
+  }
+
+  function renderThreadHTML(row, comments) {
+    const sugId = Number(row.id);
+    const draft = getDraft(sugId, row.status);
+    const msg = replyMsgMap.get(sugId);
+    const isAuthor = authorState.isAuthor;
+
+    const listHTML = comments.length
+      ? comments.map((c) => {
+          const authCls = c.is_author ? ' is-author' : '';
+          const delBtn = isAuthor
+            ? `<button type="button" class="comment-del-btn" data-del-comment="${Number(c.id)}" data-sug-id="${sugId}">删除</button>`
+            : '';
+          return `<div class="comment-item${authCls}">
+            <div class="comment-hd">
+              <span class="comment-who">
+                ${c.is_author
+                  ? `<span class="official-tag">✦ ${esc(c.nickname || '视乐作者')} · 官方答复</span>`
+                  : `<span>${esc(c.nickname || '匿名乐友')}</span>`}
+              </span>
+              <span class="comment-ops">
+                <span class="comment-time">${fmtTime(c.created_at)}</span>
+                ${delBtn}
+              </span>
+            </div>
+            <div class="comment-body">${esc(c.content)}</div>
+          </div>`;
+        }).join('')
+      : `<div class="thread-empty">${isAuthor ? '还没有答复，写一句官方回应给这位乐友吧~' : '还没有评论，来写第一条讨论或补充吧~'}</div>`;
+
+    const statusChoiceOpts = [
+      { v: 'KEEP', l: `保持「${row.status || '待查看'}」` },
+      { v: '已回复', l: '标记为「已回复」' },
+      { v: '已采纳', l: '标记为「已采纳」' },
+      { v: '已上线', l: '标记为「已上线」' }
+    ].map((o) => `<option value="${o.v}"${draft.statusChoice === o.v ? ' selected' : ''}>${o.l}</option>`).join('');
+
+    const formLeft = isAuthor
+      ? `<div class="reply-form-left">
+          <span class="official-tag">✦ 视乐作者 · 官方答复</span>
+          <label class="reply-status-wrap">
+            <span>同步状态</span>
+            <select class="reply-status-select" data-reply-status="${sugId}">${statusChoiceOpts}</select>
+          </label>
+        </div>`
+      : `<div class="reply-form-left">
+          <input type="text" class="reply-nick" data-reply-nick="${sugId}" maxlength="24" placeholder="称呼（选填）" value="${esc(draft.nick)}">
+        </div>`;
+
+    return `<div class="thread-box" data-thread-box="${sugId}">
+      <div class="thread-hd">
+        <span>讨论与答复（${comments.length} 条）</span>
+        <button type="button" class="thread-collapse" data-toggle-thread="${sugId}">收起 ▴</button>
+      </div>
+      <div class="thread-list">${listHTML}</div>
+      <div class="reply-form${isAuthor ? ' is-author-mode' : ''}">
+        <textarea class="reply-input" data-reply-input="${sugId}" maxlength="300" placeholder="${isAuthor ? '以「视乐作者」官方身份答复这条建议，例如：这首歌已补进云曲库啦！' : '写下你的评论、附议理由或补充想法…'}">${esc(draft.text)}</textarea>
+        <div class="reply-form-foot">
+          ${formLeft}
+          <div class="reply-form-right">
+            <span class="reply-char" data-reply-char="${sugId}">${draft.text.length} / 300</span>
+            <button type="button" class="reply-send-btn${isAuthor ? ' author-send' : ''}" data-send-reply="${sugId}">${isAuthor ? '发送官方答复' : '发送评论'}</button>
+          </div>
+        </div>
+        <div class="reply-msg${msg && msg.isErr ? ' err' : ''}" data-reply-msg="${sugId}">${msg ? esc(msg.text) : ''}</div>
+      </div>
+    </div>`;
   }
 
   function renderTable() {
@@ -581,31 +1523,89 @@
     }
 
     elTbody.innerHTML = list.map((r) => {
-      const voted = votedSet.has(Number(r.id));
+      const id = Number(r.id);
+      const voted = votedSet.has(id);
+      const comments = getComments(id);
+      const isExpanded = expandedSet.has(id);
+      const hasAuthorReply = comments.some((c) => c.is_author);
+
       const stTag = r.status && r.status !== '待查看'
-        ? `<span class="status-mini">${esc(r.status)}</span>`
+        ? `<span class="status-mini ${statusClass(r.status)}">${esc(r.status)}</span>`
         : '';
-      return `<tr>
-        <td class="col-id">#${Number(r.id)}</td>
+
+      const authorStatusCtrl = authorState.isAuthor
+        ? `<select class="author-status-select" data-set-status="${id}" aria-label="修改建议状态">
+            ${STATUS_OPTIONS.map((st) => `<option value="${st}"${(r.status || '待查看') === st ? ' selected' : ''}>${st}</option>`).join('')}
+          </select>`
+        : '';
+
+      const threadSection = isExpanded
+        ? renderThreadHTML(r, comments)
+        : renderPreviewHTML(id, comments);
+
+      const replyBtnLabel = comments.length > 0 ? `💬 ${comments.length}` : '💬 回复';
+      const replyBtnCls = 'reply-btn' + (isExpanded ? ' open' : (hasAuthorReply ? ' has-author' : ''));
+
+      return `<tr data-sug-row="${id}">
+        <td class="col-id">#${id}</td>
         <td class="col-cat"><span class="badge ${catClass(r.category)}">${esc(r.category)}</span></td>
-        <td class="col-content">${esc(r.content)}${stTag}</td>
+        <td class="col-content">
+          <div class="sug-main">
+            <span class="sug-text">${esc(r.content)}</span>${stTag}${authorStatusCtrl}
+          </div>
+          ${threadSection}
+        </td>
         <td class="col-meta"><span>${esc(r.nickname || '匿名乐友')}</span><span class="meta-time">${fmtTime(r.created_at)}</span></td>
         <td class="col-vote">
-          <button type="button" class="vote-btn${voted ? ' voted' : ''}" data-vote-id="${Number(r.id)}" ${voted ? 'disabled' : ''}>
-            👍 <span>${Number(r.votes || 1)}</span>
-          </button>
+          <div class="act-group">
+            <button type="button" class="${replyBtnCls}" data-toggle-thread="${id}" aria-expanded="${isExpanded ? 'true' : 'false'}">${replyBtnLabel}</button>
+            <button type="button" class="vote-btn${voted ? ' voted' : ''}" data-vote-id="${id}" ${voted ? 'disabled' : ''}>
+              👍 <span>${Number(r.votes || 1)}</span>
+            </button>
+          </div>
         </td>
       </tr>`;
     }).join('');
   }
 
+  /* ==================== 数据加载与批量拉取评论（零 N+1） ==================== */
+  async function loadCommentsForRows(list) {
+    const nextMap = new Map();
+    if (!list.length) {
+      commentsBySugId = nextMap;
+      return;
+    }
+    const ids = list.map((r) => Number(r.id)).filter((n) => Number.isFinite(n) && n > 0);
+    if (!ids.length) {
+      commentsBySugId = nextMap;
+      return;
+    }
+    const url = `${API_BASE}/shiyue_suggestion_comments?select=id,suggestion_id,content,nickname,is_author,created_at&suggestion_id=in.(${ids.join(',')})&order=created_at.asc,id.asc&limit=1000`;
+    const res = await fetch(url, { headers: ANON_HEADERS });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      data.forEach((c) => {
+        const sid = Number(c.suggestion_id);
+        if (!nextMap.has(sid)) nextMap.set(sid, []);
+        nextMap.get(sid).push(c);
+      });
+    }
+    commentsBySugId = nextMap;
+  }
+
   async function loadRows() {
     try {
       const url = `${API_BASE}/shiyue_suggestions?select=id,category,content,nickname,device_hint,votes,status,created_at&order=created_at.desc&limit=200`;
-      const res = await fetch(url, { headers: HEADERS });
+      const res = await fetch(url, { headers: ANON_HEADERS });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       rows = Array.isArray(data) ? data : [];
+      try {
+        await loadCommentsForRows(rows);
+      } catch (_) {
+        // 评论拉取偶发失败不阻塞主表格渲染
+      }
       renderTable();
     } catch (err) {
       elCount.textContent = '离线';
@@ -613,6 +1613,7 @@
     }
   }
 
+  /* ==================== 提交主建议 ==================== */
   async function submitSuggestion() {
     const content = elContent.value.trim();
     if (content.length < 2) {
@@ -621,12 +1622,16 @@
       return;
     }
     const lastTs = Number(localStorage.getItem(LAST_POST_KEY) || 0);
-    if (Date.now() - lastTs < 8000) {
+    if (!authorState.isAuthor && Date.now() - lastTs < 8000) {
       setMsg('提交太快啦，请稍等几秒再发下一条。', true);
       return;
     }
 
-    const nickname = (elNick.value.trim() || '匿名乐友').slice(0, 24);
+    const rawNick = elNick.value.trim();
+    if (rawNick) {
+      try { localStorage.setItem(NICK_KEY, rawNick.slice(0, 24)); } catch (_) {}
+    }
+    const nickname = (rawNick || (authorState.isAuthor ? '视乐作者' : '匿名乐友')).slice(0, 24);
     const deviceHint = /Android|iPhone|iPod|Mobile|HarmonyOS|MicroMessenger/i.test(navigator.userAgent || '') ? '手机' : '电脑';
 
     elSubmit.disabled = true;
@@ -636,7 +1641,7 @@
     try {
       const res = await fetch(`${API_BASE}/shiyue_suggestions`, {
         method: 'POST',
-        headers: { ...HEADERS, 'Prefer': 'return=representation' },
+        headers: { ...ANON_HEADERS, 'Prefer': 'return=representation' },
         body: JSON.stringify({
           category: selectedCat,
           content,
@@ -668,13 +1673,14 @@
     }
   }
 
+  /* ==================== 附议 +1 ==================== */
   async function upvote(id, btn) {
     if (votedSet.has(id)) return;
     btn.disabled = true;
     try {
       const res = await fetch(`${API_BASE}/rpc/shiyue_upvote_suggestion`, {
         method: 'POST',
-        headers: HEADERS,
+        headers: ANON_HEADERS,
         body: JSON.stringify({ p_id: id })
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -689,15 +1695,181 @@
     }
   }
 
+  /* ==================== 发表评论 / 作者官方答复 ==================== */
+  async function submitReply(sugId, btn) {
+    const row = rows.find((r) => Number(r.id) === sugId);
+    if (!row) return;
+    const draft = getDraft(sugId, row.status);
+    const content = (draft.text || '').trim();
+    if (content.length < 1) {
+      replyMsgMap.set(sugId, { text: '请先写点内容再发送哦。', isErr: true });
+      renderTable();
+      return;
+    }
+
+    const isAuthor = authorState.isAuthor;
+    if (!isAuthor) {
+      const lastTs = Number(localStorage.getItem(LAST_COMMENT_KEY) || 0);
+      if (Date.now() - lastTs < 5000) {
+        replyMsgMap.set(sugId, { text: '评论太快啦，请稍等几秒再发。', isErr: true });
+        renderTable();
+        return;
+      }
+    }
+
+    let authHeader = 'Bearer ' + PUBLISHABLE_KEY;
+    if (isAuthor) {
+      const tok = await ensureAuthorAccessToken();
+      if (!tok) return;
+      authHeader = 'Bearer ' + tok;
+    }
+
+    const nickClean = (draft.nick || '').trim().slice(0, 24);
+    if (!isAuthor && nickClean) {
+      try { localStorage.setItem(NICK_KEY, nickClean); } catch (_) {}
+      if (!elNick.value.trim()) elNick.value = nickClean;
+    }
+
+    const payload = isAuthor
+      ? { suggestion_id: sugId, content, nickname: '视乐作者', is_author: true }
+      : { suggestion_id: sugId, content, nickname: nickClean || '匿名乐友', is_author: false };
+
+    btn.disabled = true;
+    btn.textContent = '发送中…';
+    replyMsgMap.delete(sugId);
+
+    try {
+      const res = await fetch(`${API_BASE}/shiyue_suggestion_comments`, {
+        method: 'POST',
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const created = await res.json();
+      if (Array.isArray(created) && created[0]) {
+        if (!commentsBySugId.has(sugId)) commentsBySugId.set(sugId, []);
+        commentsBySugId.get(sugId).push(created[0]);
+      } else {
+        await loadCommentsForRows(rows);
+      }
+
+      if (!isAuthor) {
+        try { localStorage.setItem(LAST_COMMENT_KEY, String(Date.now())); } catch (_) {}
+      }
+
+      // 作者模式下，若选择了同步状态，则顺手更新建议状态
+      let statusNote = '';
+      if (isAuthor && draft.statusChoice && draft.statusChoice !== 'KEEP' && draft.statusChoice !== row.status) {
+        const updated = await updateSuggestionStatus(sugId, draft.statusChoice, true);
+        if (updated) statusNote = `，状态已更新为「${updated}」`;
+      }
+
+      draftMap.set(sugId, {
+        text: '',
+        nick: isAuthor ? '' : (nickClean || elNick.value.trim()),
+        statusChoice: 'KEEP'
+      });
+      replyMsgMap.set(sugId, {
+        text: isAuthor ? `✦ 官方答复已发布${statusNote}！` : '✓ 评论已发布！',
+        isErr: false
+      });
+      renderTable();
+    } catch (_) {
+      replyMsgMap.set(sugId, { text: '发送失败，请检查网络或重新登录后重试。', isErr: true });
+      renderTable();
+    }
+  }
+
+  /* ==================== 作者改状态 / 删评论 ==================== */
+  async function updateSuggestionStatus(sugId, nextStatus, silent) {
+    const tok = await ensureAuthorAccessToken();
+    if (!tok) return null;
+    try {
+      const res = await fetch(`${API_BASE}/rpc/shiyue_author_set_status`, {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + tok,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_id: sugId, p_status: nextStatus })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const confirmed = await res.json();
+      const row = rows.find((r) => Number(r.id) === sugId);
+      if (row && confirmed) row.status = confirmed;
+      if (!silent) {
+        renderTable();
+        setMsg(`✦ #${sugId} 状态已更新为「${confirmed || nextStatus}」。`);
+      }
+      return confirmed || nextStatus;
+    } catch (_) {
+      if (!silent) {
+        setMsg('更新状态失败，请重试或重新登录作者身份。', true);
+        renderTable();
+      }
+      return null;
+    }
+  }
+
+  async function deleteComment(commentId, sugId, btn) {
+    if (!btn.dataset.confirming) {
+      btn.dataset.confirming = '1';
+      btn.classList.add('confirming');
+      btn.textContent = '确认删？';
+      const oldTimer = pendingDeleteTimers.get(commentId);
+      if (oldTimer) clearTimeout(oldTimer);
+      pendingDeleteTimers.set(commentId, setTimeout(() => {
+        if (btn.isConnected) {
+          delete btn.dataset.confirming;
+          btn.classList.remove('confirming');
+          btn.textContent = '删除';
+        }
+        pendingDeleteTimers.delete(commentId);
+      }, 3500));
+      return;
+    }
+
+    const tok = await ensureAuthorAccessToken();
+    if (!tok) return;
+    btn.disabled = true;
+    btn.textContent = '删除中…';
+
+    try {
+      const res = await fetch(`${API_BASE}/shiyue_suggestion_comments?id=eq.${commentId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + tok }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const list = commentsBySugId.get(sugId) || [];
+      commentsBySugId.set(sugId, list.filter((c) => Number(c.id) !== commentId));
+      replyMsgMap.set(sugId, { text: '已删除该条评论。', isErr: false });
+      renderTable();
+    } catch (_) {
+      replyMsgMap.set(sugId, { text: '删除失败，请检查网络或重新登录。', isErr: true });
+      renderTable();
+    }
+  }
+
+  /* ==================== 导出 CSV（含评论数与作者最新答复） ==================== */
   function exportCsv() {
     if (!rows.length) {
       setMsg('当前还没有可导出的建议记录。', true);
       return;
     }
     const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const lines = [['编号', '类型', '留言内容', '乐友', '端', '附议数', '状态', '提交时间'].map(q).join(',')];
+    const lines = [['编号', '类型', '留言内容', '乐友', '端', '附议数', '状态', '评论数', '作者最新答复', '提交时间'].map(q).join(',')];
     rows.forEach((r) => {
-      lines.push([r.id, r.category, r.content, r.nickname, r.device_hint, r.votes, r.status, fmtTime(r.created_at)].map(q).join(','));
+      const comments = getComments(r.id);
+      const authorReplies = comments.filter((c) => c.is_author);
+      const latestAuthorReply = authorReplies.length ? authorReplies[authorReplies.length - 1].content : '';
+      lines.push([
+        r.id, r.category, r.content, r.nickname, r.device_hint,
+        r.votes, r.status, comments.length, latestAuthorReply, fmtTime(r.created_at)
+      ].map(q).join(','));
     });
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
@@ -707,9 +1879,10 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    setMsg('已导出 CSV。');
+    setMsg('已导出 CSV（含评论数与作者答复）。');
   }
 
+  /* ==================== 事件绑定 ==================== */
   document.getElementById('cat-pills').addEventListener('click', (e) => {
     const b = e.target.closest('.cat-pill');
     if (!b) return;
@@ -727,6 +1900,17 @@
   elSubmit.addEventListener('click', submitSuggestion);
   document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
   document.getElementById('btn-refresh').addEventListener('click', loadRows);
+
+  elAuthorBtn.addEventListener('click', openAuthorModal);
+  elAuthorLogout.addEventListener('click', () => clearAuthorSession(false));
+  elModalClose.addEventListener('click', closeAuthorModal);
+  elModal.addEventListener('click', (e) => {
+    if (e.target === elModal) closeAuthorModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && elModal.classList.contains('open')) closeAuthorModal();
+  });
+  elLoginForm.addEventListener('submit', handleAuthorLogin);
 
   document.getElementById('filter-group').addEventListener('click', (e) => {
     const b = e.target.closest('.fbtn');
@@ -750,16 +1934,102 @@
     renderTable();
   });
 
+  function toggleThread(sugId) {
+    if (expandedSet.has(sugId)) {
+      expandedSet.delete(sugId);
+    } else {
+      expandedSet.add(sugId);
+    }
+    renderTable();
+    if (expandedSet.has(sugId)) {
+      const ta = elTbody.querySelector(`[data-reply-input="${sugId}"]`);
+      if (ta) setTimeout(() => ta.focus(), 20);
+    }
+  }
+
   elTbody.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-vote-id]');
-    if (!btn) return;
-    upvote(Number(btn.dataset.voteId), btn);
+    const delBtn = e.target.closest('[data-del-comment]');
+    if (delBtn) {
+      deleteComment(Number(delBtn.dataset.delComment), Number(delBtn.dataset.sugId), delBtn);
+      return;
+    }
+
+    const sendBtn = e.target.closest('[data-send-reply]');
+    if (sendBtn) {
+      submitReply(Number(sendBtn.dataset.sendReply), sendBtn);
+      return;
+    }
+
+    const voteBtn = e.target.closest('[data-vote-id]');
+    if (voteBtn) {
+      upvote(Number(voteBtn.dataset.voteId), voteBtn);
+      return;
+    }
+
+    const toggleEl = e.target.closest('[data-toggle-thread]');
+    if (toggleEl) {
+      toggleThread(Number(toggleEl.dataset.toggleThread));
+      return;
+    }
+  });
+
+  elTbody.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const preview = e.target.closest('.reply-preview[data-toggle-thread]');
+      if (preview) {
+        e.preventDefault();
+        toggleThread(Number(preview.dataset.toggleThread));
+      }
+    }
+  });
+
+  elTbody.addEventListener('input', (e) => {
+    const ta = e.target.closest('[data-reply-input]');
+    if (ta) {
+      const sugId = Number(ta.dataset.replyInput);
+      const row = rows.find((r) => Number(r.id) === sugId);
+      const d = getDraft(sugId, row ? row.status : '待查看');
+      d.text = ta.value;
+      draftMap.set(sugId, d);
+      const counter = elTbody.querySelector(`[data-reply-char="${sugId}"]`);
+      if (counter) counter.textContent = `${ta.value.length} / 300`;
+      return;
+    }
+
+    const nickEl = e.target.closest('[data-reply-nick]');
+    if (nickEl) {
+      const sugId = Number(nickEl.dataset.replyNick);
+      const row = rows.find((r) => Number(r.id) === sugId);
+      const d = getDraft(sugId, row ? row.status : '待查看');
+      d.nick = nickEl.value;
+      draftMap.set(sugId, d);
+    }
+  });
+
+  elTbody.addEventListener('change', (e) => {
+    const stSel = e.target.closest('[data-set-status]');
+    if (stSel) {
+      updateSuggestionStatus(Number(stSel.dataset.setStatus), stSel.value, false);
+      return;
+    }
+
+    const replyStSel = e.target.closest('[data-reply-status]');
+    if (replyStSel) {
+      const sugId = Number(replyStSel.dataset.replyStatus);
+      const row = rows.find((r) => Number(r.id) === sugId);
+      const d = getDraft(sugId, row ? row.status : '待查看');
+      d.statusChoice = replyStSel.value;
+      draftMap.set(sugId, d);
+    }
   });
 
   // 在建议表页面自身不再弹出右下角重复提醒条
   if (window.ShiyueCommunity && window.ShiyueCommunity.hideNudge) {
     window.ShiyueCommunity.hideNudge(false);
   }
+
+  updateAuthorUI();
+  restoreAuthorSession();
   loadRows();
 })();
 </script>
