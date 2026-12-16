@@ -554,24 +554,58 @@
   }
   .stage-reset-btn.show { display: inline-flex; align-items: center; }
 
+  /* 电脑端同源 8 色全光谱色阶（方案 A · 白瓷画廊 × 8 色彩虹） */
+  .t-0 { --ac: #1E5EFF; }
+  .t-1 { --ac: #0D8CE8; }
+  .t-2 { --ac: #0FA396; }
+  .t-3 { --ac: #18A96B; }
+  .t-4 { --ac: #D98A16; }
+  .t-5 { --ac: #E56328; }
+  .t-6 { --ac: #DC3445; }
+  .t-7 { --ac: #6D4AFF; }
+
   .stage-body {
     flex: 1 1 auto;
     min-height: 0;
     position: relative;
-    padding: 8px;
+    padding: 7px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    background: linear-gradient(180deg, #F7F4ED 0%, #EFEBE2 100%);
   }
 
-  /* 全览 2x2 活体四象限 */
+  /* 全览 2x2 白瓷画廊活体四象限 */
   .orch-view {
     display: none;
     width: 100%;
     height: 100%;
     min-height: 0;
+    position: relative;
   }
   .orch-view.active { display: flex; flex-direction: column; }
+
+  .orch-view.big-stage-box {
+    background: #FFFFFF;
+    border: 1px solid rgba(24, 25, 28, 0.13);
+    border-radius: 12px;
+    box-shadow: 0 5px 16px rgba(20, 22, 28, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    padding: 6px 8px;
+    overflow: hidden;
+  }
+  .orch-view.big-stage-box.is-gallery::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px dashed rgba(24, 25, 28, 0.075);
+    border-radius: 8px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .orch-view.big-stage-box > * {
+    position: relative;
+    z-index: 2;
+  }
 
   .quad-grid {
     display: grid;
@@ -584,38 +618,95 @@
   }
 
   .mini-quad {
-    background: var(--bg-panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid rgba(24, 25, 28, 0.13);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(20, 22, 28, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.96);
     padding: 5px 6px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     min-height: 0;
-    transition: opacity 0.18s ease;
+    cursor: pointer;
+    transition: opacity 0.18s ease, transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .mini-quad:active {
+    transform: scale(0.985);
+  }
+  .mini-quad.is-gallery::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px dashed rgba(24, 25, 28, 0.08);
+    border-radius: 8px;
+    pointer-events: none;
+    z-index: 1;
   }
 
-  .mini-quad.muted { opacity: 0.35; }
+  .mini-quad.muted {
+    opacity: 0.36;
+    border-style: dashed;
+  }
 
   .mini-quad-hd {
+    position: relative;
+    z-index: 2;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 4px;
     font-size: 10px;
     font-weight: 700;
-    color: var(--ink-soft);
-    margin-bottom: 4px;
+    color: var(--ink);
+    margin-bottom: 3px;
   }
+
+  .mq-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1.5px 6px 1.5px 5px;
+    border-radius: 999px;
+    background: #FAF9F5;
+    border: 1px solid rgba(24, 25, 28, 0.11);
+    box-shadow: 0 1px 2px rgba(20, 22, 28, 0.04);
+    color: #1A1C22;
+    font-size: 9.8px;
+    font-weight: 700;
+    line-height: 1.15;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .mq-pill span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mq-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: none;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.88);
+  }
+  .mq-dot.lead { background: #1E5EFF; }
+  .mq-dot.chord { background: #18A96B; }
+  .mq-dot.bass { background: #6D4AFF; }
+  .mq-dot.drums { background: #E56328; }
 
   .mini-quad-hd code {
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 8.8px;
     color: var(--ink-faint);
-    font-weight: 500;
+    font-weight: 600;
+    flex: none;
   }
 
   .mini-quad-bd {
+    position: relative;
+    z-index: 2;
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
@@ -628,29 +719,103 @@
     grid-template-rows: repeat(5, 1fr);
     width: 100%;
     height: 100%;
+    padding: 2px 3px;
+    position: relative;
+    background-image: linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      rgba(24, 25, 28, 0.055) calc(50% - 0.5px),
+      rgba(24, 25, 28, 0.055) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+    background-size: 10% 88%;
+    background-position: 0 center;
+    background-repeat: repeat-x;
   }
-
-  .ov-radio-grid input[type="radio"] {
-    margin: 0;
-    width: 12px;
-    height: 12px;
-    accent-color: var(--accent);
+  .ov-radio-grid::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 50%;
+    height: 1px;
+    background: rgba(30, 94, 255, 0.16);
     pointer-events: none;
   }
 
+  .ov-radio-grid input[type="radio"] {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    width: 11px;
+    height: 11px;
+    accent-color: var(--ac, #1E5EFF);
+    pointer-events: none;
+    transition: transform 0.1s ease;
+  }
+  .ov-radio-grid input[type="radio"]:checked {
+    transform: scale(1.32);
+  }
+
+  .ov-chord-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    position: relative;
+    z-index: 2;
+  }
+
   .ov-check-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
     grid-template-columns: repeat(6, 1fr);
     grid-template-rows: repeat(4, 1fr);
+    place-items: center;
     width: 100%;
-    height: 100%;
+    padding: 1px 2px 0;
   }
 
   .ov-check-grid input[type="checkbox"] {
     margin: 0;
-    width: 14px;
-    height: 14px;
-    accent-color: var(--accent-green);
+    width: 13.5px;
+    height: 13.5px;
+    accent-color: var(--ac, #1E5EFF);
     pointer-events: none;
+    transition: transform 0.09s ease;
+  }
+  .ov-check-grid input[type="checkbox"]:checked {
+    transform: scale(1.1);
+  }
+  .ov-check-grid input[type="checkbox"]:indeterminate {
+    opacity: 0.88;
+  }
+  .ov-check-grid input[type="checkbox"].drum-row {
+    outline: 1px dashed rgba(226, 74, 43, 0.34);
+    outline-offset: 1px;
+    border-radius: 3px;
+  }
+
+  .m-note-axis {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    padding: 0 2px;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    text-align: center;
+    line-height: 1.1;
+    flex: 0 0 auto;
+    user-select: none;
+  }
+  .m-note-axis.big-axis {
+    grid-template-columns: repeat(8, 1fr);
+    font-size: 9.5px;
+    padding: 2px 4px 1px;
   }
 
   .ov-range-grid {
@@ -658,25 +823,29 @@
     grid-template-rows: repeat(4, 1fr);
     width: 100%;
     height: 100%;
-    gap: 2px;
+    gap: 1px;
+    padding: 2px 3px;
   }
 
   .ov-range-grid input[type="range"] {
-    width: 92%;
+    width: 88%;
+    max-width: 38px;
     margin: 0;
-    accent-color: var(--accent-green);
+    accent-color: var(--ac, #1E5EFF);
     pointer-events: none;
     transform-origin: center;
+    will-change: transform;
   }
 
   .ov-meter-grid {
     display: flex;
-    align-items: flex-end;
+    align-items: stretch;
     justify-content: space-between;
-    gap: 3px;
+    gap: 2px;
     width: 100%;
     height: 100%;
-    padding: 2px 2px 0;
+    padding: 2px 2px;
+    --ov-meter-len: 84px;
   }
 
   .m-meter-slot {
@@ -691,14 +860,14 @@
 
   .m-meter-slot meter {
     position: absolute;
-    width: 72px;
-    height: 8px;
+    width: var(--ov-meter-len, 84px);
+    height: 10px;
     transform: rotate(-90deg);
     transform-origin: center;
     pointer-events: none;
   }
 
-  /* 单声部大触控互动视图 */
+  /* 单声部大触控互动视图（同款白瓷画廊 × 8 色彩虹） */
   .big-touch-pad {
     width: 100%;
     height: 100%;
@@ -713,35 +882,82 @@
     place-items: center;
     width: 100%;
     height: 100%;
+    padding: 4px 6px;
+    background-image: linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      rgba(24, 25, 28, 0.06) calc(50% - 0.5px),
+      rgba(24, 25, 28, 0.06) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+    background-size: calc(100% / 12) 90%;
+    background-position: 0 center;
+    background-repeat: repeat-x;
   }
-
-  .big-radio-grid input[type="radio"] {
-    width: 17px;
-    height: 17px;
-    margin: 0;
-    accent-color: var(--accent);
+  .big-radio-grid::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 50%;
+    height: 1px;
+    background: rgba(30, 94, 255, 0.16);
     pointer-events: none;
   }
 
+  .big-radio-grid input[type="radio"] {
+    position: relative;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--ac, #1E5EFF);
+    pointer-events: none;
+    transition: transform 0.1s ease;
+  }
+  .big-radio-grid input[type="radio"]:checked {
+    transform: scale(1.34);
+  }
+
+  .big-chord-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
   .big-check-grid {
+    flex: 1 1 auto;
+    min-height: 0;
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     grid-template-rows: repeat(6, 1fr);
     place-items: center;
     width: 100%;
-    height: 100%;
+    padding: 2px 4px 0;
   }
 
   .big-check-grid input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
     margin: 0;
-    accent-color: var(--accent-green);
+    accent-color: var(--ac, #1E5EFF);
     pointer-events: none;
+    transition: transform 0.09s ease;
+  }
+  .big-check-grid input[type="checkbox"]:checked {
+    transform: scale(1.12);
+  }
+  .big-check-grid input[type="checkbox"]:indeterminate {
+    opacity: 0.88;
   }
 
   .big-check-grid input[type="checkbox"].drum-row {
-    accent-color: var(--accent-warm);
+    outline: 1px dashed rgba(226, 74, 43, 0.34);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   .big-range-grid {
@@ -752,13 +968,21 @@
     gap: 4px;
     width: 100%;
     height: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+    transition: background 0.14s ease;
+  }
+  .big-range-grid.is-dj {
+    background: radial-gradient(circle at var(--dj-x, 50%) var(--dj-y, 50%), rgba(109, 74, 255, 0.2), transparent 60%);
   }
 
   .big-range-grid input[type="range"] {
-    width: 88%;
+    width: 86%;
+    max-width: 68px;
     margin: 0;
-    accent-color: var(--accent-green);
+    accent-color: var(--ac, #1E5EFF);
     pointer-events: none;
+    will-change: transform;
   }
 
   .big-meter-grid {
@@ -768,7 +992,8 @@
     gap: 2px;
     width: 100%;
     height: 100%;
-    padding: 4px 2px;
+    padding: 4px 3px;
+    --big-meter-len: 176px;
   }
 
   .big-meter-col {
@@ -785,13 +1010,15 @@
 
   .big-meter-col.focused {
     background: rgba(30, 94, 255, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(30, 94, 255, 0.4);
   }
 
   .big-meter-col meter {
     position: absolute;
-    width: 168px;
-    height: 11px;
+    width: var(--big-meter-len, 176px);
+    height: 13px;
     transform: rotate(-90deg);
+    transform-origin: center;
     pointer-events: none;
   }
 
@@ -2336,7 +2563,9 @@
   body.raw-mode .app-shell,
   body.raw-mode .player-card,
   body.raw-mode .stage-card,
+  body.raw-mode .stage-body,
   body.raw-mode .mini-quad,
+  body.raw-mode .orch-view.big-stage-box,
   body.raw-mode .m-card,
   body.raw-mode .solo-stage-card,
   body.raw-mode .m-stem-frost-card {
@@ -2344,6 +2573,38 @@
     box-shadow: none !important;
     border-color: #999 !important;
     border-radius: 2px !important;
+  }
+
+  body.raw-mode .mini-quad.is-gallery::before,
+  body.raw-mode .orch-view.big-stage-box.is-gallery::before,
+  body.raw-mode .ov-radio-grid::after,
+  body.raw-mode .big-radio-grid::after,
+  body.raw-mode .mq-dot {
+    display: none !important;
+  }
+
+  body.raw-mode .ov-radio-grid,
+  body.raw-mode .big-radio-grid,
+  body.raw-mode .big-range-grid.is-dj {
+    background-image: none !important;
+    background: transparent !important;
+  }
+
+  body.raw-mode .mq-pill {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  body.raw-mode .ov-check-grid input[type="checkbox"].drum-row,
+  body.raw-mode .big-check-grid input[type="checkbox"].drum-row {
+    outline: none !important;
+  }
+
+  body.raw-mode .m-meter-slot meter,
+  body.raw-mode .big-meter-col meter {
+    transform: rotate(-90deg) !important;
   }
 
   body.raw-mode .m-stem-frost-card .sf-layer,
@@ -2528,48 +2789,54 @@
         </div>
 
         <div class="stage-body">
-          <!-- 视图 0: 2x2 四象限全览 -->
+          <!-- 视图 0: 2x2 白瓷画廊四象限全览 -->
           <div class="orch-view active" id="ov-overview">
             <div class="quad-grid">
-              <div class="mini-quad" id="mq-lead">
-                <div class="mini-quad-hd"><span id="mq-name-lead">大三角钢琴</span><code>50×radio</code></div>
+              <div class="mini-quad is-gallery" id="mq-lead" data-open-view="lead">
+                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot lead"></i><span id="mq-name-lead">大三角钢琴</span></span><code>50×radio</code></div>
                 <div class="mini-quad-bd ov-radio-grid" id="ov-radio-grid"></div>
               </div>
-              <div class="mini-quad" id="mq-chord">
-                <div class="mini-quad-hd"><span id="mq-name-chord">Rhodes 电钢</span><code>24×check</code></div>
-                <div class="mini-quad-bd ov-check-grid" id="ov-check-grid"></div>
+              <div class="mini-quad" id="mq-chord" data-open-view="chord">
+                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot chord"></i><span id="mq-name-chord">Rhodes 电钢</span></span><code>24×check</code></div>
+                <div class="ov-chord-wrap">
+                  <div class="ov-check-grid" id="ov-check-grid"></div>
+                  <div class="m-note-axis" aria-hidden="true"><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>A</span></div>
+                </div>
               </div>
-              <div class="mini-quad" id="mq-bass">
-                <div class="mini-quad-hd"><span id="mq-name-bass">指弹电贝斯</span><code>16×range</code></div>
+              <div class="mini-quad is-gallery" id="mq-bass" data-open-view="bass">
+                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot bass"></i><span id="mq-name-bass">指弹电贝斯</span></span><code>16×range</code></div>
                 <div class="mini-quad-bd ov-range-grid" id="ov-range-grid"></div>
               </div>
-              <div class="mini-quad" id="mq-drums">
-                <div class="mini-quad-hd"><span id="mq-name-drums">录音室真鼓</span><code>12×meter</code></div>
+              <div class="mini-quad" id="mq-drums" data-open-view="drums">
+                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot drums"></i><span id="mq-name-drums">录音室真鼓</span></span><code>12×meter</code></div>
                 <div class="mini-quad-bd ov-meter-grid" id="ov-meter-grid"></div>
               </div>
             </div>
           </div>
 
           <!-- 视图 1: 旋律单选波表手绘 -->
-          <div class="orch-view" id="ov-lead">
+          <div class="orch-view big-stage-box is-gallery" id="ov-lead">
             <div class="big-touch-pad big-radio-grid" id="big-radio-grid"></div>
             <span class="pad-badge" id="lead-pad-badge">横滑改变音色</span>
           </div>
 
           <!-- 视图 2: 和弦与鼓垫复选矩阵 -->
-          <div class="orch-view" id="ov-chord">
-            <div class="big-touch-pad big-check-grid" id="big-check-grid"></div>
+          <div class="orch-view big-stage-box" id="ov-chord">
+            <div class="big-chord-wrap">
+              <div class="big-touch-pad big-check-grid" id="big-check-grid"></div>
+              <div class="m-note-axis big-axis" aria-hidden="true"><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>A</span><span>B</span><span>C'</span></div>
+            </div>
             <span class="pad-badge">上方弹奏 · 底行打鼓</span>
           </div>
 
           <!-- 视图 3: 贝斯 DJ 共振扫频滑块 -->
-          <div class="orch-view" id="ov-bass">
+          <div class="orch-view big-stage-box is-gallery" id="ov-bass">
             <div class="big-touch-pad big-range-grid" id="big-range-grid"></div>
             <span class="pad-badge" id="bass-pad-badge">左右扫频 · 上下共振 · 贝斯即兴</span>
           </div>
 
           <!-- 视图 4: 16 段频谱聚焦 -->
-          <div class="orch-view" id="ov-drums">
+          <div class="orch-view big-stage-box" id="ov-drums">
             <div class="big-touch-pad big-meter-grid" id="big-meter-grid"></div>
             <span class="pad-badge" id="drums-pad-badge">按住频柱 +7dB 聚焦并敲鼓</span>
           </div>
@@ -3350,6 +3617,9 @@
       audio.pause();
       syncPlayBtn();
     }
+    if (tabName === 'orchestra' && typeof updateMobileMeterLengths === 'function') {
+      requestAnimationFrame(updateMobileMeterLengths);
+    }
     if (tabName === 'vinyl') {
       ensureVinylMounted().then(() => {
         postToVinyl({ type: 'shiyue:sync_mute', muted: !appState.soundEnabled });
@@ -3377,6 +3647,7 @@
       const el = document.createElement('input');
       el.type = 'radio';
       el.name = `m-ov-rad-${c}`;
+      el.className = `t-${Math.floor((c / 10) * 7.99)}`;
       el.tabIndex = -1;
       if (r === 2) el.checked = true;
       ovRadioGrid.appendChild(el);
@@ -3385,21 +3656,27 @@
   }
 
   const ovChecks = [];
+  const lastOvCheckTone = new Int8Array(24).fill(-1);
   for (let i = 0; i < 24; i++) {
+    const isDrum = i >= 18;
+    const c = i % 6;
     const el = document.createElement('input');
     el.type = 'checkbox';
+    el.className = `t-${isDrum ? (c < 2 ? 6 : (c < 4 ? 4 : 1)) : (c % 8)}${isDrum ? ' drum-row' : ''}`;
     el.tabIndex = -1;
     ovCheckGrid.appendChild(el);
     ovChecks.push(el);
   }
 
   const ovRanges = [];
+  const lastOvRangeTone = new Int8Array(16).fill(-1);
   for (let i = 0; i < 16; i++) {
     const el = document.createElement('input');
     el.type = 'range';
     el.min = '0';
     el.max = '100';
     el.value = '50';
+    el.className = `t-${i % 8}`;
     el.tabIndex = -1;
     ovRangeGrid.appendChild(el);
     ovRanges.push(el);
@@ -3410,13 +3687,13 @@
     const slot = document.createElement('div');
     slot.className = 'm-meter-slot';
     const m = document.createElement('meter');
-    m.min = 0; m.max = 100; m.low = 35; m.high = 75; m.optimum = 20; m.value = 12;
+    m.min = 0; m.max = 100; m.low = 34; m.high = 70; m.optimum = 18; m.value = 18;
     slot.appendChild(m);
     ovMeterGrid.appendChild(slot);
     ovMeters.push(m);
   }
 
-  // 2) 大号触控单声部视图节点
+  // 2) 大号触控单声部视图节点（同源 8 色彩虹全光谱）
   const bigRadioGrid = document.getElementById('big-radio-grid');
   const bigRadioCols = [];
   const customWave24 = new Float32Array(24);
@@ -3427,6 +3704,7 @@
       const el = document.createElement('input');
       el.type = 'radio';
       el.name = `m-big-rad-${c}`;
+      el.className = `t-${Math.floor((c / 12) * 7.99)}`;
       el.tabIndex = -1;
       if (r === 3) el.checked = true;
       bigRadioGrid.appendChild(el);
@@ -3437,21 +3715,26 @@
   const bigCheckGrid = document.getElementById('big-check-grid');
   const bigChecks = [];
   const bigCheckEnergy = new Float32Array(48);
+  const lastBigCheckTone = new Int8Array(48).fill(-1);
   for (let i = 0; i < 48; i++) {
+    const isDrum = i >= 40;
+    const c = i % 8;
     const el = document.createElement('input');
     el.type = 'checkbox';
     el.tabIndex = -1;
-    if (i >= 40) el.className = 'drum-row';
+    el.className = `t-${isDrum ? (c < 3 ? 6 : (c < 6 ? 4 : 1)) : (c % 8)}${isDrum ? ' drum-row' : ''}`;
     bigCheckGrid.appendChild(el);
     bigChecks.push(el);
   }
 
   const bigRangeGrid = document.getElementById('big-range-grid');
   const bigRanges = [];
+  const lastBigRangeTone = new Int8Array(20).fill(-1);
   for (let i = 0; i < 20; i++) {
     const el = document.createElement('input');
     el.type = 'range';
     el.min = '0'; el.max = '100'; el.value = '50';
+    el.className = `t-${i % 8}`;
     el.tabIndex = -1;
     bigRangeGrid.appendChild(el);
     bigRanges.push(el);
@@ -3465,12 +3748,37 @@
     const col = document.createElement('div');
     col.className = 'big-meter-col';
     const m = document.createElement('meter');
-    m.min = 0; m.max = 100; m.low = 35; m.high = 76; m.optimum = 20; m.value = 15;
+    m.min = 0; m.max = 100; m.low = 34; m.high = 70; m.optimum = 18; m.value = 18;
     col.appendChild(m);
     bigMeterGrid.appendChild(col);
     bigMeters.push(m);
     bigMeterCols.push(col);
   }
+
+  // 动态按容器实高撑满全览 12 柱与展开 16 柱竖排三色 <meter>
+  function updateMobileMeterLengths() {
+    if (ovMeterGrid) {
+      const r1 = ovMeterGrid.getBoundingClientRect();
+      if (r1.height > 28) {
+        const len1 = Math.max(54, Math.min(220, Math.floor(r1.height - 8)));
+        ovMeterGrid.style.setProperty('--ov-meter-len', `${len1}px`);
+      }
+    }
+    if (bigMeterGrid) {
+      const r2 = bigMeterGrid.getBoundingClientRect();
+      if (r2.height > 40) {
+        const len2 = Math.max(100, Math.min(360, Math.floor(r2.height - 14)));
+        bigMeterGrid.style.setProperty('--big-meter-len', `${len2}px`);
+      }
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    const mRo = new ResizeObserver(updateMobileMeterLengths);
+    mRo.observe(ovMeterGrid);
+    mRo.observe(bigMeterGrid);
+  }
+  window.addEventListener('resize', updateMobileMeterLengths);
+  requestAnimationFrame(updateMobileMeterLengths);
 
   // ==================== 交响厅视图切换与触控交互 ====================
   const btnResetWave = document.getElementById('m-btn-reset-wave');
@@ -3483,15 +3791,27 @@
     drums: '16×<meter>'
   };
 
-  document.getElementById('m-view-tabs').addEventListener('click', (e) => {
-    const btn = e.target.closest('.view-pill');
-    if (!btn) return;
-    const v = btn.dataset.view;
+  function switchOrchView(v) {
+    if (!VIEW_HINTS[v]) return;
     appState.orchView = v;
     document.querySelectorAll('#m-view-tabs .view-pill').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
     document.querySelectorAll('.orch-view').forEach((el) => el.classList.toggle('active', el.id === `ov-${v}`));
     stageHint.textContent = VIEW_HINTS[v] || '';
     btnResetWave.classList.toggle('show', v === 'lead' && hasCustomWave);
+    requestAnimationFrame(updateMobileMeterLengths);
+  }
+
+  document.getElementById('m-view-tabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.view-pill');
+    if (!btn) return;
+    switchOrchView(btn.dataset.view);
+  });
+
+  // 全览 2×2 四象限卡片轻点直达对应单声部大触控台
+  document.querySelectorAll('.mini-quad[data-open-view]').forEach((card) => {
+    card.addEventListener('click', () => {
+      switchOrchView(card.dataset.openView);
+    });
   });
 
   // 旋律波表手指手绘
@@ -3580,10 +3900,13 @@
     const rect = bigRangeGrid.getBoundingClientRect();
     djNx = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
     djNy = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / Math.max(1, rect.height)));
+    bigRangeGrid.style.setProperty('--dj-x', `${(djNx * 100).toFixed(1)}%`);
+    bigRangeGrid.style.setProperty('--dj-y', `${((1 - djNy) * 100).toFixed(1)}%`);
     audio.ensureContext();
     const col = Math.min(11, Math.max(0, Math.floor(djNx * 12)));
     const nowMs = performance.now();
     if (audio.playing) {
+      bigRangeGrid.classList.add('is-dj');
       audio.setDjFilter(true, djNx, djNy);
       const cutoff = 180 * Math.pow(14500 / 180, djNx);
       const qVal = (1.8 + djNy * 11.2).toFixed(1);
@@ -3596,6 +3919,7 @@
         audio.triggerImprovisation('bass', col, 0.98);
       }
     } else {
+      bigRangeGrid.classList.remove('is-dj');
       if (isStart || (col !== lastDjStepCol && nowMs - lastDjAudioMs > 95)) {
         lastDjStepCol = col;
         lastDjAudioMs = nowMs;
@@ -3617,6 +3941,7 @@
     if (!djActive) return;
     djActive = false;
     lastDjStepCol = -1;
+    bigRangeGrid.classList.remove('is-dj');
     audio.setDjFilter(false, 0.5, 0.5);
     document.getElementById('bass-pad-badge').textContent = '左右扫频 · 上下共振 · 贝斯即兴';
   };
@@ -5070,81 +5395,156 @@
       const playingBoost = frame.playing ? 1 : 0.28;
 
       if (appState.orchView === 'overview') {
-        // 10x5 radio wave
+        // 10x5 彩虹单选示波琴
         for (let c = 0; c < 10; c++) {
           const wv = frame.playing
-            ? (wave24[Math.floor((c / 9) * 23)] || 0)
-            : Math.sin(t * 2.2 + c * 0.65) * 0.48;
-          const row = Math.max(0, Math.min(4, Math.round((1 - wv) * 2)));
+            ? (wave24[Math.floor((c / 9) * 23)] || 0) * 1.15
+            : Math.sin(t * 2.2 + c * 0.65) * 0.62 + Math.sin(t * 1.3 - c * 0.35) * 0.16;
+          const clamped = Math.max(-1, Math.min(1, wv));
+          const row = Math.max(0, Math.min(4, Math.round((1 - clamped) * 2)));
           if (!ovRadioCols[c][row].checked) ovRadioCols[c][row].checked = true;
         }
-        // 6x4 checkbox chroma lights
-        for (let i = 0; i < 24; i++) {
-          const chVal = frame.playing
-            ? (chroma12[i % 12] || 0)
-            : (Math.sin(t * 1.9 + i * 0.5) * 0.5 + 0.5) * 0.55;
-          const el = ovChecks[i];
-          if (chVal > 0.52) { el.checked = true; el.indeterminate = false; }
-          else if (chVal > 0.26) { el.checked = false; el.indeterminate = true; }
-          else { el.checked = false; el.indeterminate = false; }
+        // 6x4 三态彩虹和弦 + 底行红虚线鼓点垫（对齐桌面端第 1 象限配色层次）
+        for (let r = 0; r < 4; r++) {
+          const isDrum = r === 3;
+          for (let c = 0; c < 6; c++) {
+            const i = r * 6 + c;
+            let chVal = 0;
+            if (isDrum) {
+              if (frame.playing) {
+                chVal = c < 2 ? (frame.kickOnset || 0) : (c < 4 ? (frame.snareOnset || 0) : (frame.hihatOnset || 0));
+              } else {
+                const p = Math.sin(t * 2.6 - c * 0.8);
+                chVal = p > 0.55 ? 0.68 : (p > 0.25 ? 0.34 : 0);
+              }
+            } else {
+              const colE = frame.playing
+                ? Math.max(chroma12[c * 2] || 0, chroma12[c * 2 + 1] || 0)
+                : Math.max(0, 0.42 + 0.42 * Math.sin(t * 1.9 + c * 0.85));
+              const litH = colE * 3.1;
+              const lvl = 2 - r;
+              chVal = Math.max(0, Math.min(1, litH - lvl));
+            }
+            const tri = chVal > 0.48 ? 2 : (chVal > 0.18 ? 1 : 0);
+            const tone = isDrum
+              ? (c < 2 ? 6 : (c < 4 ? 4 : 1))
+              : (tri === 2 ? (r === 0 ? 5 : (c % 4)) : 7);
+            const el = ovChecks[i];
+            if (tri === 2) { el.checked = true; el.indeterminate = false; }
+            else if (tri === 1) { el.checked = false; el.indeterminate = true; }
+            else { el.checked = false; el.indeterminate = false; }
+            if (tone !== lastOvCheckTone[i]) {
+              el.className = `t-${tone}${isDrum ? ' drum-row' : ''}`;
+              lastOvCheckTone[i] = tone;
+            }
+          }
         }
-        // 4x4 rotating magnetic bass sliders
-        const bassE = frame.playing ? (frame.bass || 0) : 0.25;
+        // 4x4 彩虹流光磁力贝斯滑块
+        const bassE = frame.playing ? Math.min(1.25, (frame.bass || 0) * 1.1 + (frame.beatPulse || 0) * 0.4) : 0.36;
+        const mCx = 0.5 + Math.cos(t * 1.05) * 0.3;
+        const mCy = 0.5 + Math.sin(t * 1.25) * 0.28;
         for (let i = 0; i < 16; i++) {
           const r = Math.floor(i / 4), c = i % 4;
-          const v = Math.round(50 + Math.sin(t * 2.8 + c * 0.8 + r * 0.6) * (24 + bassE * 24));
-          const ang = Math.round(Math.sin(t * 1.8 + c * 0.7 - r * 0.5) * (16 + bassE * 28));
-          ovRanges[i].value = String(Math.max(0, Math.min(100, v)));
-          ovRanges[i].style.transform = `rotate(${ang}deg)`;
+          const nx = (c + 0.5) / 4, ny = (r + 0.5) / 4;
+          const dist = Math.hypot(nx - mCx, ny - mCy);
+          const wave = Math.sin(t * 2.8 + c * 0.85 + r * 0.65 - dist * 4.2);
+          const vNorm = Math.max(0.04, Math.min(0.96, 0.5 + wave * (0.28 + bassE * 0.24)));
+          const ang = Math.round(Math.atan2(mCy - ny, mCx - nx) * 57.3 * 0.55 + wave * (22 + bassE * 28));
+          const tone = Math.min(7, Math.max(0, Math.floor((vNorm * 6.4 + dist * 2.2) % 7.99)));
+          const rg = ovRanges[i];
+          rg.value = String(Math.round(vNorm * 100));
+          rg.style.transform = `rotate(${ang}deg)`;
+          if (tone !== lastOvRangeTone[i]) {
+            rg.className = `t-${tone}`;
+            lastOvRangeTone[i] = tone;
+          }
         }
-        // 12 spectrum meters
+        // 12 柱满格竖排三色频谱峡谷
         for (let i = 0; i < 12; i++) {
           const sv = frame.playing
-            ? Math.max(spec24[i * 2] || 0, spec24[i * 2 + 1] || 0)
-            : (0.18 + 0.24 * Math.abs(Math.sin(t * 2.1 + i * 0.45)));
-          ovMeters[i].value = Math.round(Math.max(4, Math.min(100, sv * 100)));
+            ? Math.max(spec24[i * 2] || 0, spec24[i * 2 + 1] || 0) * 1.24
+            : (0.16 + 0.36 * (Math.sin(t * 2.2 - i * 0.42) * 0.5 + 0.5));
+          ovMeters[i].value = Math.round(Math.max(8, Math.min(98, sv * 100)));
         }
       } else if (appState.orchView === 'lead' && !drawingWave) {
         for (let c = 0; c < 12; c++) {
           const wv = hasCustomWave
             ? customWave24[c * 2]
-            : (frame.playing ? (wave24[c * 2] || 0) : Math.sin(t * 2.4 + c * 0.55) * 0.65);
-          const row = Math.max(0, Math.min(6, Math.round((1 - wv) * 3)));
+            : (frame.playing ? (wave24[c * 2] || 0) * 1.12 : Math.sin(t * 2.4 + c * 0.55) * 0.72);
+          const clamped = Math.max(-1, Math.min(1, wv));
+          const row = Math.max(0, Math.min(6, Math.round((1 - clamped) * 3)));
           if (!bigRadioCols[c][row].checked) bigRadioCols[c][row].checked = true;
         }
       } else if (appState.orchView === 'chord') {
-        for (let i = 0; i < 48; i++) {
-          bigCheckEnergy[i] *= 0.91;
-          const base = frame.playing ? (chroma12[i % 12] || 0) * 0.85 : (Math.sin(t * 2 + i * 0.35) * 0.5 + 0.5) * 0.35;
-          const v = Math.max(base, bigCheckEnergy[i]);
-          const el = bigChecks[i];
-          if (v > 0.5) { el.checked = true; el.indeterminate = false; }
-          else if (v > 0.24) { el.checked = false; el.indeterminate = true; }
-          else { el.checked = false; el.indeterminate = false; }
+        for (let r = 0; r < 6; r++) {
+          const isDrum = r === 5;
+          for (let c = 0; c < 8; c++) {
+            const i = r * 8 + c;
+            bigCheckEnergy[i] *= 0.91;
+            let base = 0;
+            if (isDrum) {
+              if (frame.playing) {
+                base = c < 3 ? (frame.kickOnset || 0) : (c < 6 ? (frame.snareOnset || 0) : (frame.hihatOnset || 0));
+              } else {
+                const p = Math.sin(t * 2.5 - c * 0.65);
+                base = p > 0.6 ? 0.62 : 0;
+              }
+            } else {
+              const colE = frame.playing
+                ? (chroma12[Math.floor((c / 8) * 12)] || 0)
+                : Math.max(0, 0.4 + 0.38 * Math.sin(t * 2.0 + c * 0.7));
+              const litH = colE * 5.0;
+              const lvl = 4 - r;
+              base = Math.max(0, Math.min(1, litH - lvl));
+            }
+            const v = Math.max(base, bigCheckEnergy[i]);
+            const tri = v > 0.48 ? 2 : (v > 0.2 ? 1 : 0);
+            const tone = isDrum
+              ? (c < 3 ? 6 : (c < 6 ? 4 : 1))
+              : (tri === 2 ? (r <= 1 ? 5 : (c % 4)) : 7);
+            const el = bigChecks[i];
+            if (tri === 2) { el.checked = true; el.indeterminate = false; }
+            else if (tri === 1) { el.checked = false; el.indeterminate = true; }
+            else { el.checked = false; el.indeterminate = false; }
+            if (tone !== lastBigCheckTone[i]) {
+              el.className = `t-${tone}${isDrum ? ' drum-row' : ''}`;
+              lastBigCheckTone[i] = tone;
+            }
+          }
         }
       } else if (appState.orchView === 'bass') {
-        const bassE = frame.playing ? (frame.bass || 0) : 0.3;
+        const bassE = frame.playing ? Math.min(1.25, (frame.bass || 0) * 1.1 + (frame.beatPulse || 0) * 0.4) : 0.36;
         for (let i = 0; i < 20; i++) {
           const r = Math.floor(i / 4), c = i % 4;
-          const dx = djActive ? (c / 3 - djNx) : 0;
-          const dy = djActive ? (r / 4 - (1 - djNy)) : 0;
+          const nx = (c + 0.5) / 4, ny = (r + 0.5) / 5;
+          const dx = djActive ? (nx - djNx) : 0;
+          const dy = djActive ? (ny - (1 - djNy)) : 0;
+          const dist = Math.hypot(dx, dy);
           const ang = djActive
             ? Math.round(Math.atan2(dy, dx) * 57.3)
-            : Math.round(Math.sin(t * 2.1 + c * 0.7 + r * 0.5) * (18 + bassE * 34));
-          const val = djActive
-            ? Math.round(Math.max(5, Math.min(98, djNx * 100 - Math.hypot(dx, dy) * 30)))
-            : Math.round(50 + Math.sin(t * 2.9 + c * 0.8) * (20 + bassE * 28));
-          bigRanges[i].value = String(val);
-          bigRanges[i].style.transform = `rotate(${ang}deg)`;
+            : Math.round(Math.sin(t * 2.1 + c * 0.75 + r * 0.55) * (22 + bassE * 34));
+          const valNorm = djActive
+            ? Math.max(0.05, Math.min(0.98, djNx - dist * 0.32 + 0.12))
+            : Math.max(0.05, Math.min(0.96, 0.5 + Math.sin(t * 2.9 + c * 0.8 + r * 0.5) * (0.24 + bassE * 0.24)));
+          const tone = (djActive && audio.playing && dist < 0.42)
+            ? 7
+            : Math.min(7, Math.max(0, Math.floor((valNorm * 6.5 + (c + r) * 0.45) % 7.99)));
+          const rg = bigRanges[i];
+          rg.value = String(Math.round(valNorm * 100));
+          rg.style.transform = `rotate(${ang}deg)`;
+          if (tone !== lastBigRangeTone[i]) {
+            rg.className = `t-${tone}`;
+            lastBigRangeTone[i] = tone;
+          }
         }
       } else if (appState.orchView === 'drums') {
         for (let i = 0; i < 16; i++) {
           bigMeterImpulse[i] *= 0.87;
           const idx24 = Math.min(23, Math.round((i / 15) * 23));
-          const sv = frame.playing ? (spec24[idx24] || 0) : (0.2 + 0.35 * Math.abs(Math.sin(t * 2.2 + i * 0.4)));
+          const sv = frame.playing ? (spec24[idx24] || 0) * 1.2 : (0.18 + 0.36 * (Math.sin(t * 2.2 - i * 0.38) * 0.5 + 0.5));
           const boost = (focusColIdx === i) ? 1.25 : 1;
-          const combined = Math.min(1, sv * boost * playingBoost + bigMeterImpulse[i] * 0.72);
-          bigMeters[i].value = Math.round(Math.max(4, Math.min(100, combined * 100 + 6)));
+          const combined = Math.min(1, sv * boost + bigMeterImpulse[i] * 0.72);
+          bigMeters[i].value = Math.round(Math.max(8, Math.min(98, combined * 100)));
         }
       }
     }
