@@ -1,13 +1,12 @@
 # 项目交接文档（HANDOFF）
 
-- **交接时间**：2026-12-16 11:36
-- **当前分支 / 业务 Commit**：`main` / `63cce77`（业务代码已推送 `origin/main` 并全量同步至腾讯云上海站 `/shiyue/`；本次交接三件套将紧随其后作为 `docs(handoff)` 提交并推送）
+- **交接时间**：2026-12-16 12:35
+- **当前分支 / 业务 Commit**：`main` / `a4a1f75`（业务代码已推送 `origin/main` 并全量同步至腾讯云上海站 `/shiyue/`；交接三件套同步入库）
 - **验证基准**：
-  - 静态语法与零 Canvas 校验（2026-12-16 11:30）：`index.html`（12,923 行 / 444,359 B，`canvasTags=0, inlineScripts=3, syntaxErr=0`）、`mobile.html`（5,262 行 / 181,059 B，`canvasTags=0, inlineScripts=2, syntaxErr=0`）、`feedback.html`（768 行 / 24,458 B，`canvasTags=0, inlineScripts=1, syntaxErr=0`）、`node --check core/symphony-audio-engine.js` 退出码 `0`
-  - 离线曲库单元测试（2026-12-16 11:30）：`node --test tests/catalog.test.cjs` -> **5/5 PASS（10,915.6 ms，覆盖 16,795 首 / 2,690 分片）**
-  - 桌面端内置浏览器实测（2026-12-16 11:28，`1440×900` + 素颜 `X`）：`0 <canvas>`、0 console error、24/24 请求成功、`ox=0, oy=0`；24 柱竖排频谱（`13×232px` 满格）、悬停 `聚焦 279Hz (+7dB)`、点击 `底鼓重击 · 279Hz` 起浪、放歌拖拽 `#orch-range-grid` 触发 `.is-dj` 与 `DJ 5.5kHz · Q9.9 · R44` 并松手复位、素颜 `X` 保持竖排旋转
-  - 手机端内置浏览器实测（2026-12-16 11:31，`390×844`）：`0 <canvas>`、0 console error、0 失败请求、无横向溢出；鼓组 16 柱按住跳出 `底鼓 · 频段 #4 (+7dB)` 敲鼓起浪；贝斯放歌拖拽实时跳变 `DJ 349Hz · Q7.4 · L54` → `DJ 1.6kHz · Q9.1 · C` → `DJ 7.5kHz · Q5.7 · R55` 并叠加高穿透贝斯即兴，松手复位
-  - 腾讯云公网 HTTPS 字节级验活（2026-12-16 11:34）：`/shiyue/`、`index.html`（444,359 B）、`mobile.html`（181,059 B）、`core/symphony-audio-engine.js?v=20261216.1`（237,851 B）、`feedback.html`（24,458 B）、`catalog/manifest.json`（`16,795` 首 / `7` 分类）全部 `HTTP 200` 且远端与本地逐字节一致（`ALL_ONLINE_CHECKS_PASSED`）
+  - 静态语法与零 Canvas 校验（2026-12-16 12:31）：`index.html`（12,923 行 / 444,359 B，`canvasTags=0, syntaxErr=0`）、`mobile.html`（5,662 行 / 195,211 B，`canvasTags=0, inlineScripts=2, syntaxErr=0`）、`feedback.html`（768 行 / 24,458 B，`canvasTags=0, syntaxErr=0`）、`node --check core/symphony-audio-engine.js` 退出码 `0`
+  - 离线曲库单元测试（2026-12-16 12:31）：`node --test tests/catalog.test.cjs` -> **5/5 PASS（14,547.1 ms，覆盖 16,795 首 / 2,690 分片）**
+  - 手机端内置浏览器双视口实测（2026-12-16 12:30，`390×844` & `360×800` + 素颜）：`0 <canvas>`、0 console error、0 失败请求、双视口无横向溢出与无裁切；全览 4 张白瓷画廊卡 8 色全光谱（`ov-radio`/`ov-check` 均全 8 色、`ov-range` 动态流光、`ov-meter` 满格 `176px` 波动 `42~98`）；轻点 `#mq-bass` 直达展开并触发 `.is-dj` 与 `DJ 2.4kHz · Q8.6 · R14`；频谱展开 `315px` 满格按住跳出 `底鼓 · 频段 #4 (+7dB)`；和弦展开 8×6 全 8 色与 `C..C'` 音阶轴零溢出；素颜下 12 柱竖排 `<meter>` 仍保 `10×175px` 竖立不倒
+  - 腾讯云公网 HTTPS 字节级验活（2026-12-16 12:33）：`mobile.html`（195,211 B）、`index.html`（444,359 B）、`core/symphony-audio-engine.js?v=20261216.1`（237,851 B）、`feedback.html`（24,458 B）、`catalog/manifest.json`（`16,795` 首 / `7` 分类）全部 `HTTP 200` 且远端与本地逐字节一致（`ALL_ONLINE_CHECKS_PASSED`）
 
 ---
 
@@ -22,7 +21,12 @@
 
 ## 2. 本轮实际完成的工作
 
-- `[已实现且已测试]` **共享音频内核 DJ 共振扫频强化与放歌态贝斯即兴穿透增强（`core/symphony-audio-engine.js`）**：
+- `[已实现且已测试]` **手机端四大音乐组件「方案 A · 白瓷画廊 × 8 色彩虹原味」视觉升级（`mobile.html` · Commit `a4a1f75`）**：
+  - 全览 2×2 四象限与 4 个单声部展开触控板统一升级为纯白高光瓷画廊卡片（暖米底舞台 + 旋律/贝斯精密虚线画廊内框 + 声部色点白瓷胶囊），并支持轻点全览 2×2 任意卡片直达对应单声部大触控板；
+  - 完整移植桌面端 `.t-0`~`.t-7` 8 色全光谱色阶：旋律 `<radio>` 配竖向微弦线、淡蓝中轴线与逐列 8 色彩虹珍珠波浪；和弦 `<checkbox>` 升级为高音烈焰橙/中低电蓝翠绿/半选电光紫三态灯阵 + 最底行红虚线鼓点垫与等宽音阶脚标（全览 `C..A` / 展开 `C..C'`）；贝斯 `<range>` 升级为动态 8 色流光磁流阵并在放歌 DJ 拖拽时亮起 `.is-dj` 径向紫光场；架子鼓 `<meter>` 通过 `ResizeObserver` 按容器实高动态算满 `--ov-meter-len` / `--big-meter-len`（告别旧版 `72px` 矮细柱），柱身加粗挺拔并强化高对比三色能量峰；素颜模式保持竖排不倒；
+  - 验证方式：内置浏览器 `390×844` & `360×800` 双手机视口 + 素颜全通过，`node --test tests/catalog.test.cjs` 5/5 PASS（14.55s），增量推送 GitHub（`a4a1f75`）与腾讯云上海站 `/shiyue/` 并公网逐字节验活通过。
+
+- `[已实现且已测试]` **共享音频内核 DJ 共振扫频强化与放歌态贝斯即兴穿透增强（`core/symphony-audio-engine.js` · Commit `63cce77`）**：
   - 将 `setDjFilter` 扫频范围拓宽至 `180Hz–14.5kHz`、共振 `Q` 值强化为 `1.8–13.0`（保留 `±78%` 左右立体声像摆动与松手 `0.12s` 防拉链噪平滑复原）；
   - 在 `triggerImprovisation('bass')` 中，当 `this.playing === true`（全曲合奏态）额外叠加一层高八度（`playedMidi + 12`）短时值清脆挑弦泛音（`vel * 0.72, 0.22s`），确保即兴贝斯颗粒感穿透伴奏低频；
   - 将 `index.html` 与 `mobile.html` 的引擎引用缓存号统一升至 `./core/symphony-audio-engine.js?v=20261216.1`，强制浏览器与微信绕开旧缓存。
@@ -50,7 +54,7 @@
 | 模块 / 阶段 | 当前状态 | 准确说明 |
 |---|---|---|
 | 桌面端主工作台（`index.html`） | `[已实现且已测试]` | 7 舞台、A4 横幅、B3-1 搜歌键帽、C2 图例、D3 无阻尼泳池导航、S3 六味冰霜、M1 声部直滑舱、D1 等高脉搏四拍灯、第 1 象限原版和弦灯阵 + 第 2 象限示波 4 法则 + 第 3 象限磁流 4 法则融合 DJ 扫频与贝斯即兴 + 第 4 象限 24 根竖排三色频谱峡谷（`+7dB` 聚焦 + 点击敲鼓）均已上线并通过实测 |
-| 手机端工作台（`mobile.html` + `assets/studio.css?v=4`） | `[已实现且已测试]` | A4 冰霜播放器、B3-1 键帽、顶栏「交流」、D3 底部泳池浮圈导航、乐团 S3 无缝冰霜卡 + M1 直滑舱与 280ms 防误调护盾、交响贝斯 DJ 扫频/即兴与鼓组 16 柱竖排频谱敲鼓聚焦均已上线并通过双端/真机实测 |
+| 手机端工作台（`mobile.html` + `assets/studio.css?v=4`） | `[已实现且已测试]` | A4 冰霜播放器、B3-1 键帽、顶栏「交流」、D3 底部泳池浮圈导航、交响四音乐组件「方案 A · 白瓷画廊 × 8 色彩虹原味」（全览+展开+卡片直达+满格三色频谱+DJ 径向紫光场与穿透即兴）、乐团 S3 无缝冰霜卡 + M1 直滑舱与 280ms 防误调护盾均已上线并通过双视口/真机实测 |
 | 双端共享音频内核与 18 套真乐器（`core/symphony-audio-engine.js?v=20261216.1`） | `[已实现且已测试]` | 支持 SMF 解析、分轨 0%–150% 实时增益防弹回、增强 DJ 滤波扫频（`180Hz–14.5kHz / Q 1.8–13.0 / pan ±78%`）、放歌态高八度贝斯挑弦即兴穿透、离线黑胶最长 10 分钟混缩 |
 | 16,795 首零算力云曲库（`catalog/` + `core/midi-cloud-catalog.js?v=20261215.2`） | `[已实现且已测试]` | 7 分类 / 2,690 个 `.zbin`（135.95 MB）已全量上线腾讯云，离线 5/5 单测与公网验活均通过 |
 | 社区共享建议表与 QQ 群（`feedback.html` + `core/community-feedback.js`） | `[已实现且已测试]` | 含「点歌许愿 / 功能建议 / 问题反馈 / 乐友闲聊」4 栏目与 QQ 群 `1140338577`，公网 `HTTP 200` 免登录可用 |

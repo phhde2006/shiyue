@@ -2,7 +2,7 @@
 
 > 本文档记录跨迭代长期有效的项目信息。每次大更新后仅增量补充或修正变更部分，不记录临时聊天细节。  
 > **仓库根目录**：`c:\Users\smart\Desktop\反重力\shiyue`（独立 Git 仓库 `https://github.com/phhde2006/shiyue`）  
-> **最后同步基线**：2026-12-16（业务 Commit `63cce77` · 双端、音频内核 `?v=20261216.1` 与 16,795 首云曲库均已上线腾讯云上海站 `/shiyue/`）
+> **最后同步基线**：2026-12-16（业务 Commit `a4a1f75` · 双端、手机端白瓷 8 色彩虹四组件、音频内核 `?v=20261216.1` 与 16,795 首云曲库均已上线腾讯云上海站 `/shiyue/`）
 
 ---
 
@@ -75,8 +75,8 @@ flowchart LR
   - 对外接口 / 入口：`index.html`、`index.html?view=desktop`、`index.html?track=<id>`。
   - 关键依赖：`core/symphony-audio-engine.js?v=20261216.1`、`core/midi-cloud-catalog.js?v=20261215.2`、其余 `core/*.js`、`samples/{piano,ensemble}-bank.js`、`assets/frosted-{bump,valley,spec}.webp`、`vinyl/index.html`、`catalog/manifest.json`。
 
-- **手机端专属工作台**（路径：`mobile.html`，5,262 行 / 181,059 B；样式覆盖：`assets/studio.css`，292 行 / 9,896 B）
-  - 职责：竖屏 4 标签触屏工作台（底部 `D3` 浅滩泳池浮圈导航 `#m-tabbar`：`交响` / `乐团` / `独奏` / `黑胶`，支持触屏无阻尼甩滑与轻点切页）、顶栏 `A4` 冰霜播放卡与 `B3-1` 柑橘汽水橙「搜歌」键帽、顶栏「交流」入口、「交响」单声部贝斯 DJ 共振扫频/声像摆动+高穿透贝斯即兴与鼓组 16 柱竖排三色频谱（`+7dB` 聚焦 + 触击敲鼓冲击波）、「乐团」Tab 4 张无接缝 `S3` 强化冰霜声部卡（严格 `flex-shrink: 0` 零裁切 + `M1` 44px 宽域直滑舱 + 横纵手势智能判别与 280ms 防误调护盾 + 四色动态碎沙冰 + 轻点百分比一键归 `100%`）、搜歌抽屉、随机一首、好友点歌直链横幅及低优先级异步采样加载。
+- **手机端专属工作台**（路径：`mobile.html`，5,662 行 / 195,211 B；样式覆盖：`assets/studio.css`，292 行 / 9,896 B）
+  - 职责：竖屏 4 标签触屏工作台（底部 `D3` 浅滩泳池浮圈导航 `#m-tabbar`：`交响` / `乐团` / `独奏` / `黑胶`，支持触屏无阻尼甩滑与轻点切页）、顶栏 `A4` 冰霜播放卡与 `B3-1` 柑橘汽水橙「搜歌」键帽、顶栏「交流」入口、「交响」四大音乐组件「方案 A · 白瓷画廊 × 8 色彩虹原味」（纯白瓷卡 + 旋律/贝斯精密虚线内框 + 声部色点胶囊 + 全览卡片轻点直达单声部 + 电脑同源 `.t-0`~`.t-7` 8 色全光谱单选波浪/和弦红虚线鼓垫与音阶轴/流光磁力贝斯与 DJ `.is-dj` 径向紫光场/自适应满格纵高三色频谱柱敲鼓聚焦）、「乐团」Tab 4 张无接缝 `S3` 强化冰霜声部卡（严格 `flex-shrink: 0` 零裁切 + `M1` 44px 宽域直滑舱 + 横纵手势智能判别与 280ms 防误调护盾 + 四色动态碎沙冰 + 轻点百分比一键归 `100%`）、搜歌抽屉、随机一首、好友点歌直链横幅及低优先级异步采样加载。
   - 对外接口 / 入口：`mobile.html`、`mobile.html?track=<id>`。
   - 关键依赖：`assets/studio.css?v=4`、`core/symphony-audio-engine.js?v=20261216.1`、`core/midi-cloud-catalog.js?v=20261215.2`、其余 `core/*.js`、`assets/frosted-*.webp`、`samples/*`、`vinyl/index.html?embed=shiyue&mobile=1`。
 
@@ -110,7 +110,7 @@ flowchart LR
 ```text
 c:\Users\smart\Desktop\反重力\shiyue\
 ├── index.html                    # 桌面端 7 舞台交响厅主入口（12,923 行 / 444,359 B，0 <canvas>）
-├── mobile.html                   # 手机端 4 标签触屏工作台入口（5,262 行 / 181,059 B，0 <canvas>）
+├── mobile.html                   # 手机端 4 标签触屏工作台入口（5,662 行 / 195,211 B，0 <canvas>）
 ├── feedback.html                 # 精简云端共享建议与乐友闲聊表（768 行 / 24,458 B，0 <canvas>）
 ├── vinyl/
 │   └── index.html                # 隔离 iframe 物理黑胶压盘工坊（4,421 行 / 177,631 B，唯一含 <canvas>）
