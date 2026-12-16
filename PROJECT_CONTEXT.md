@@ -138,6 +138,9 @@ c:\Users\smart\Desktop\反重力\shiyue\
 ├── cloudbase/
 │   └── migrations/               # PostgreSQL 版本化 SQL 迁移（建表 + 「乐友闲聊」约束扩展）
 ├── poster/                       # A2 3:4 4K 路演海报排版源 roadshow_poster.html（大位图已 .gitignore）
+├── packaging/                    # Windows 单文件 WebView2 (.exe) 与 Android 原生 WebView (.apk) 打包源码与脚本
+│   ├── windows/                  # Program.cs / app.manifest / res/shiyue.ico / build_windows.ps1（lib/ 已 .gitignore）
+│   └── android/                  # AndroidManifest.xml / src/com/shiyue/app/MainActivity.java / res/ / build_android.ps1
 ├── PROJECT_REPORT.md             # 面向用户的 6 节规范工程汇报文档
 ├── HANDOVER.md                   # 历史运维与路演交接手册（停留在 15,892 基线，只读参考）
 ├── PROJECT_CONTEXT.md            # 本文件：长期项目架构与约束手册
@@ -150,6 +153,7 @@ c:\Users\smart\Desktop\反重力\shiyue\
 ### 仓库外关联本地资产（不入 Git）
 - `D:\MIDI_Curated\`（33,804 首）与 `D:\MIDI_Curated_Extra\`：白名单安全解压（0 `.exe`）的纯 MIDI 母库。
 - `D:\Videos\shiyue\`：抖音 9:16 宣发成品视频（`shiyue_douyin_promo_9x16.mp4`）、封面与瑞克摇梗图。
+- `D:\Releases\shiyue\`：可分发客户端成品（`视乐_Windows.exe` 1.30 MB 单文件桌面程序、`视乐_Android.apk` 325 KB 正式签名安卓包及持久化本地签名密钥 `keystore/shiyue-release.jks`，不入 Git）。
 - `C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb282\scratch\`：构建与验证脚本库及安卓真机截屏证据。
 
 ---

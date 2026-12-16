@@ -26,3 +26,11 @@ poster/assets/hero_vinyl_4k.png
 poster/assets/gemini_chibi_cutout.png
 poster/assets/hero_vinyl_2k_original.jpg
 poster/shiyue_roadshow_poster_A2_4K_print.jpg
+
+# Windows / Android 打包缓存、二进制成品与签名密钥（成品输出至 D:\Releases\shiyue\）
+packaging/windows/lib/
+packaging/android/build/
+*.exe
+*.apk
+*.jks
+*.keystore
