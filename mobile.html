@@ -628,11 +628,23 @@
     flex-direction: column;
     overflow: hidden;
     min-height: 0;
-    cursor: pointer;
-    transition: opacity 0.18s ease, transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    transition: opacity 0.18s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .mini-quad:active {
-    transform: scale(0.985);
+  #mq-lead.is-engaged {
+    border-color: rgba(30, 94, 255, 0.65);
+    box-shadow: 0 0 0 2px rgba(30, 94, 255, 0.16), 0 4px 14px rgba(30, 94, 255, 0.12);
+  }
+  #mq-chord.is-engaged {
+    border-color: rgba(24, 169, 107, 0.68);
+    box-shadow: 0 0 0 2px rgba(24, 169, 107, 0.16), 0 4px 14px rgba(24, 169, 107, 0.12);
+  }
+  #mq-bass.is-engaged {
+    border-color: rgba(109, 74, 255, 0.72);
+    box-shadow: 0 0 0 2px rgba(109, 74, 255, 0.18), 0 4px 14px rgba(109, 74, 255, 0.14);
+  }
+  #mq-drums.is-engaged {
+    border-color: rgba(229, 99, 40, 0.72);
+    box-shadow: 0 0 0 2px rgba(229, 99, 40, 0.18), 0 4px 14px rgba(229, 99, 40, 0.14);
   }
   .mini-quad.is-gallery::before {
     content: "";
@@ -702,6 +714,24 @@
     color: var(--ink-faint);
     font-weight: 600;
     flex: none;
+    padding: 1px 4px;
+    border-radius: 999px;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .mini-quad-hd code.is-live {
+    background: rgba(30, 94, 255, 0.12);
+    color: #1649CC;
+    font-weight: 700;
+  }
+  .mini-quad-hd code.is-hot {
+    background: rgba(229, 99, 40, 0.15);
+    color: #C4400B;
+    font-weight: 700;
+  }
+  .mini-quad-hd code.is-dj-badge {
+    background: rgba(109, 74, 255, 0.15);
+    color: #5432D6;
+    font-weight: 700;
   }
 
   .mini-quad-bd {
@@ -721,6 +751,9 @@
     height: 100%;
     padding: 2px 3px;
     position: relative;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
     background-image: linear-gradient(
       to right,
       transparent calc(50% - 0.5px),
@@ -777,6 +810,9 @@
     place-items: center;
     width: 100%;
     padding: 1px 2px 0;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
   }
 
   .ov-check-grid input[type="checkbox"] {
@@ -825,6 +861,15 @@
     height: 100%;
     gap: 1px;
     padding: 2px 3px;
+    border-radius: 7px;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    transition: background 0.14s ease;
+  }
+  .ov-range-grid.is-dj {
+    cursor: grabbing;
+    background: radial-gradient(circle at var(--dj-x, 50%) var(--dj-y, 50%), rgba(109, 74, 255, 0.24), transparent 62%);
   }
 
   .ov-range-grid input[type="range"] {
@@ -845,6 +890,9 @@
     width: 100%;
     height: 100%;
     padding: 2px 2px;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
     --ov-meter-len: 84px;
   }
 
@@ -856,6 +904,12 @@
     align-items: center;
     justify-content: center;
     position: relative;
+    border-radius: 4px;
+    transition: background 0.12s ease;
+  }
+  .m-meter-slot.focused {
+    background: rgba(30, 94, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(30, 94, 255, 0.42);
   }
 
   .m-meter-slot meter {
@@ -2585,6 +2639,7 @@
 
   body.raw-mode .ov-radio-grid,
   body.raw-mode .big-radio-grid,
+  body.raw-mode .ov-range-grid.is-dj,
   body.raw-mode .big-range-grid.is-dj {
     background-image: none !important;
     background: transparent !important;
@@ -2789,26 +2844,26 @@
         </div>
 
         <div class="stage-body">
-          <!-- 视图 0: 2x2 白瓷画廊四象限全览 -->
+          <!-- 视图 0: 2x2 白瓷画廊四象限全览（全四象限支持直接触控即兴，不跳转页面） -->
           <div class="orch-view active" id="ov-overview">
             <div class="quad-grid">
-              <div class="mini-quad is-gallery" id="mq-lead" data-open-view="lead">
-                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot lead"></i><span id="mq-name-lead">大三角钢琴</span></span><code>50×radio</code></div>
+              <div class="mini-quad is-gallery" id="mq-lead">
+                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot lead"></i><span id="mq-name-lead">大三角钢琴</span></span><code id="mq-badge-lead">50×radio</code></div>
                 <div class="mini-quad-bd ov-radio-grid" id="ov-radio-grid"></div>
               </div>
-              <div class="mini-quad" id="mq-chord" data-open-view="chord">
-                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot chord"></i><span id="mq-name-chord">Rhodes 电钢</span></span><code>24×check</code></div>
+              <div class="mini-quad" id="mq-chord">
+                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot chord"></i><span id="mq-name-chord">Rhodes 电钢</span></span><code id="mq-badge-chord">24×check</code></div>
                 <div class="ov-chord-wrap">
                   <div class="ov-check-grid" id="ov-check-grid"></div>
                   <div class="m-note-axis" aria-hidden="true"><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>A</span></div>
                 </div>
               </div>
-              <div class="mini-quad is-gallery" id="mq-bass" data-open-view="bass">
-                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot bass"></i><span id="mq-name-bass">指弹电贝斯</span></span><code>16×range</code></div>
+              <div class="mini-quad is-gallery" id="mq-bass">
+                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot bass"></i><span id="mq-name-bass">指弹电贝斯</span></span><code id="mq-badge-bass">16×range</code></div>
                 <div class="mini-quad-bd ov-range-grid" id="ov-range-grid"></div>
               </div>
-              <div class="mini-quad" id="mq-drums" data-open-view="drums">
-                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot drums"></i><span id="mq-name-drums">录音室真鼓</span></span><code>12×meter</code></div>
+              <div class="mini-quad" id="mq-drums">
+                <div class="mini-quad-hd"><span class="mq-pill"><i class="mq-dot drums"></i><span id="mq-name-drums">录音室真鼓</span></span><code id="mq-badge-drums">12×meter</code></div>
                 <div class="mini-quad-bd ov-meter-grid" id="ov-meter-grid"></div>
               </div>
             </div>
@@ -3656,6 +3711,7 @@
   }
 
   const ovChecks = [];
+  const ovCheckEnergy = new Float32Array(24);
   const lastOvCheckTone = new Int8Array(24).fill(-1);
   for (let i = 0; i < 24; i++) {
     const isDrum = i >= 18;
@@ -3683,6 +3739,8 @@
   }
 
   const ovMeters = [];
+  const ovMeterSlots = [];
+  const ovMeterImpulse = new Float32Array(12);
   for (let i = 0; i < 12; i++) {
     const slot = document.createElement('div');
     slot.className = 'm-meter-slot';
@@ -3690,6 +3748,7 @@
     m.min = 0; m.max = 100; m.low = 34; m.high = 70; m.optimum = 18; m.value = 18;
     slot.appendChild(m);
     ovMeterGrid.appendChild(slot);
+    ovMeterSlots.push(slot);
     ovMeters.push(m);
   }
 
@@ -3793,11 +3852,13 @@
 
   function switchOrchView(v) {
     if (!VIEW_HINTS[v]) return;
+    if (ovDjActive) endOvDj();
+    if (ovFocusingMeter) endOvMeter();
     appState.orchView = v;
     document.querySelectorAll('#m-view-tabs .view-pill').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
     document.querySelectorAll('.orch-view').forEach((el) => el.classList.toggle('active', el.id === `ov-${v}`));
     stageHint.textContent = VIEW_HINTS[v] || '';
-    btnResetWave.classList.toggle('show', v === 'lead' && hasCustomWave);
+    btnResetWave.classList.toggle('show', (v === 'lead' || v === 'overview') && hasCustomWave);
     requestAnimationFrame(updateMobileMeterLengths);
   }
 
@@ -3807,12 +3868,253 @@
     switchOrchView(btn.dataset.view);
   });
 
-  // 全览 2×2 四象限卡片轻点直达对应单声部大触控台
-  document.querySelectorAll('.mini-quad[data-open-view]').forEach((card) => {
-    card.addEventListener('click', () => {
-      switchOrchView(card.dataset.openView);
-    });
+  // ==================== 全览 2×2 四象限直接触控互动（不跳转页面，与电脑端同款实时反馈） ====================
+  const mqCardLead = document.getElementById('mq-lead');
+  const mqCardChord = document.getElementById('mq-chord');
+  const mqCardBass = document.getElementById('mq-bass');
+  const mqCardDrums = document.getElementById('mq-drums');
+  const mqBadgeLead = document.getElementById('mq-badge-lead');
+  const mqBadgeChord = document.getElementById('mq-badge-chord');
+  const mqBadgeBass = document.getElementById('mq-badge-bass');
+  const mqBadgeDrums = document.getElementById('mq-badge-drums');
+  const OV_NOTE_6 = ['C', 'D', 'E', 'F', 'G', 'A'];
+
+  // 全览 1：主旋律 10×5 彩虹示波 —— 按住/划过直接重塑波表并发出旋律即兴
+  let ovDrawingWave = false;
+  let lastOvWaveCol = -1;
+  let lastOvWaveAuditMs = 0;
+  let ovLeadBadgeTimer = null;
+  function paintOvWaveAt(clientX, clientY, isStart) {
+    const rect = ovRadioGrid.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const col = Math.max(0, Math.min(9, Math.floor(((clientX - rect.left) / rect.width) * 10)));
+    const row = Math.max(0, Math.min(4, Math.floor(((clientY - rect.top) / rect.height) * 5)));
+    ovRadioCols[col][row].checked = true;
+    const amp = 1 - (row / 4) * 2;
+    const i0 = Math.floor((col / 10) * 24);
+    const i1 = Math.min(23, Math.floor(((col + 1) / 10) * 24));
+    for (let k = i0; k <= i1; k++) customWave24[k] = amp;
+    hasCustomWave = true;
+    btnResetWave.classList.add('show');
+    audio.ensureContext();
+    audio.setCustomRadioWave(customWave24);
+    const now = performance.now();
+    if (isStart || (col !== lastOvWaveCol && now - lastOvWaveAuditMs > 110)) {
+      lastOvWaveCol = col;
+      lastOvWaveAuditMs = now;
+      audio.triggerImprovisation('lead', col, 0.88);
+    }
+    mqCardLead.classList.add('is-engaged');
+    mqBadgeLead.textContent = `波表 #${col + 1}`;
+    mqBadgeLead.className = 'is-live';
+  }
+  ovRadioGrid.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    ovDrawingWave = true;
+    lastOvWaveCol = -1;
+    clearTimeout(ovLeadBadgeTimer);
+    try { ovRadioGrid.setPointerCapture(e.pointerId); } catch (_) {}
+    paintOvWaveAt(e.clientX, e.clientY, true);
   });
+  ovRadioGrid.addEventListener('pointermove', (e) => {
+    if (ovDrawingWave) paintOvWaveAt(e.clientX, e.clientY, false);
+  });
+  function endOvWave() {
+    if (!ovDrawingWave) return;
+    ovDrawingWave = false;
+    lastOvWaveCol = -1;
+    mqCardLead.classList.remove('is-engaged');
+    ovLeadBadgeTimer = setTimeout(() => {
+      if (!ovDrawingWave) {
+        mqBadgeLead.textContent = hasCustomWave ? '自定义波表' : '50×radio';
+        mqBadgeLead.className = hasCustomWave ? 'is-live' : '';
+      }
+    }, 650);
+  }
+  ovRadioGrid.addEventListener('pointerup', endOvWave);
+  ovRadioGrid.addEventListener('pointercancel', endOvWave);
+  ovRadioGrid.addEventListener('lostpointercapture', endOvWave);
+
+  // 全览 2：和弦与鼓垫 6×4 彩虹灯阵 —— 点击/划过即时锁调和弦加花或底行打鼓
+  let ovPaintingChord = false;
+  let lastOvChordCell = -1;
+  let ovChordBadgeTimer = null;
+  function hitOvChordAt(clientX, clientY) {
+    const rect = ovCheckGrid.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const col = Math.max(0, Math.min(5, Math.floor(((clientX - rect.left) / rect.width) * 6)));
+    const row = Math.max(0, Math.min(3, Math.floor(((clientY - rect.top) / rect.height) * 4)));
+    const idx = row * 6 + col;
+    if (idx === lastOvChordCell) return;
+    lastOvChordCell = idx;
+    audio.ensureContext();
+    mqCardChord.classList.add('is-engaged');
+    if (row === 3) {
+      const drumIdx = Math.min(11, Math.floor((col / 6) * 12));
+      audio.triggerImprovisation('drums', drumIdx, 0.95);
+      ovCheckEnergy[idx] = 1.0;
+      if (col > 0) ovCheckEnergy[idx - 1] = Math.max(ovCheckEnergy[idx - 1], 0.55);
+      if (col < 5) ovCheckEnergy[idx + 1] = Math.max(ovCheckEnergy[idx + 1], 0.55);
+      const zone = col < 2 ? '底鼓' : (col < 4 ? '军鼓' : '镲片');
+      mqBadgeChord.textContent = `即兴 · ${zone}`;
+      mqBadgeChord.className = 'is-hot';
+    } else {
+      const noteIdx = (col * 2 + (2 - row) * 2) % 12;
+      audio.triggerImprovisation(row === 0 ? 'lead' : 'chord', noteIdx, 0.9);
+      for (let rr = row; rr < 3; rr++) {
+        ovCheckEnergy[rr * 6 + col] = Math.max(ovCheckEnergy[rr * 6 + col], rr === row ? 1.0 : 0.72);
+      }
+      if (col > 0) ovCheckEnergy[row * 6 + col - 1] = Math.max(ovCheckEnergy[row * 6 + col - 1], 0.45);
+      if (col < 5) ovCheckEnergy[row * 6 + col + 1] = Math.max(ovCheckEnergy[row * 6 + col + 1], 0.45);
+      mqBadgeChord.textContent = `和弦 · ${OV_NOTE_6[col]}`;
+      mqBadgeChord.className = 'is-live';
+    }
+  }
+  ovCheckGrid.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    ovPaintingChord = true;
+    lastOvChordCell = -1;
+    clearTimeout(ovChordBadgeTimer);
+    try { ovCheckGrid.setPointerCapture(e.pointerId); } catch (_) {}
+    hitOvChordAt(e.clientX, e.clientY);
+  });
+  ovCheckGrid.addEventListener('pointermove', (e) => {
+    if (ovPaintingChord) hitOvChordAt(e.clientX, e.clientY);
+  });
+  function endOvChord() {
+    if (!ovPaintingChord) return;
+    ovPaintingChord = false;
+    lastOvChordCell = -1;
+    mqCardChord.classList.remove('is-engaged');
+    ovChordBadgeTimer = setTimeout(() => {
+      if (!ovPaintingChord) {
+        mqBadgeChord.textContent = '24×check';
+        mqBadgeChord.className = '';
+      }
+    }, 680);
+  }
+  ovCheckGrid.addEventListener('pointerup', endOvChord);
+  ovCheckGrid.addEventListener('pointercancel', endOvChord);
+  ovCheckGrid.addEventListener('lostpointercapture', endOvChord);
+
+  // 全览 3：贝斯 4×4 彩虹磁流 —— 放歌按住拖拽即刻 DJ 共振扫频 + 声像摆动 + 高穿透贝斯即兴
+  let ovDjActive = false;
+  let ovDjNx = 0.5, ovDjNy = 0.5;
+  let lastOvDjCol = -1;
+  let lastOvDjAudioMs = 0;
+  function updateOvDjAt(clientX, clientY, isStart) {
+    const rect = ovRangeGrid.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    ovDjNx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    ovDjNy = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+    ovRangeGrid.style.setProperty('--dj-x', `${(ovDjNx * 100).toFixed(1)}%`);
+    ovRangeGrid.style.setProperty('--dj-y', `${((1 - ovDjNy) * 100).toFixed(1)}%`);
+    audio.ensureContext();
+    mqCardBass.classList.add('is-engaged');
+    const col = Math.min(11, Math.max(0, Math.floor(ovDjNx * 12)));
+    const nowMs = performance.now();
+    if (audio.playing) {
+      ovRangeGrid.classList.add('is-dj');
+      audio.setDjFilter(true, ovDjNx, ovDjNy);
+      const cutoff = 180 * Math.pow(14500 / 180, ovDjNx);
+      const qVal = (1.8 + ovDjNy * 11.2).toFixed(1);
+      mqBadgeBass.textContent = `DJ ${formatDjHz(cutoff)} Q${qVal}`;
+      mqBadgeBass.className = 'is-dj-badge';
+      if (isStart || (col !== lastOvDjCol && nowMs - lastOvDjAudioMs > 95)) {
+        lastOvDjCol = col;
+        lastOvDjAudioMs = nowMs;
+        audio.triggerImprovisation('bass', col, 0.98);
+      }
+    } else {
+      ovRangeGrid.classList.remove('is-dj');
+      if (isStart || (col !== lastOvDjCol && nowMs - lastOvDjAudioMs > 95)) {
+        lastOvDjCol = col;
+        lastOvDjAudioMs = nowMs;
+        audio.triggerImprovisation('bass', col, 0.92);
+        mqBadgeBass.textContent = `贝斯 #${col + 1}`;
+        mqBadgeBass.className = 'is-dj-badge';
+      }
+    }
+  }
+  ovRangeGrid.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    ovDjActive = true;
+    lastOvDjCol = -1;
+    try { ovRangeGrid.setPointerCapture(e.pointerId); } catch (_) {}
+    updateOvDjAt(e.clientX, e.clientY, true);
+  });
+  ovRangeGrid.addEventListener('pointermove', (e) => {
+    if (ovDjActive) updateOvDjAt(e.clientX, e.clientY, false);
+  });
+  function endOvDj() {
+    if (!ovDjActive) return;
+    ovDjActive = false;
+    lastOvDjCol = -1;
+    ovRangeGrid.classList.remove('is-dj');
+    mqCardBass.classList.remove('is-engaged');
+    audio.setDjFilter(false, 0.5, 0.5);
+    mqBadgeBass.textContent = '16×range';
+    mqBadgeBass.className = '';
+  }
+  ovRangeGrid.addEventListener('pointerup', endOvDj);
+  ovRangeGrid.addEventListener('pointercancel', endOvDj);
+  ovRangeGrid.addEventListener('lostpointercapture', endOvDj);
+
+  // 全览 4：架子鼓 12 柱竖排三色频谱 —— 按住/划过 +7dB 聚焦频段并即兴敲鼓起浪
+  let ovFocusingMeter = false;
+  let ovFocusColIdx = null;
+  let lastOvDrumMs = 0;
+  function triggerOvMeterImpulse(idx) {
+    for (let i = 0; i < 12; i++) {
+      const d = Math.abs(i - idx);
+      if (d <= 2) {
+        ovMeterImpulse[i] = Math.min(1, Math.max(ovMeterImpulse[i], Math.cos((d / 2.6) * Math.PI * 0.5) * 0.88));
+      }
+    }
+  }
+  function focusOvMeterAt(clientX, isStart) {
+    const rect = ovMeterGrid.getBoundingClientRect();
+    if (!rect.width) return;
+    const idx = Math.max(0, Math.min(11, Math.floor(((clientX - rect.left) / rect.width) * 12)));
+    if (!isStart && idx === ovFocusColIdx) return;
+    ovFocusColIdx = idx;
+    ovMeterSlots.forEach((s, i) => s.classList.toggle('focused', i === idx));
+    const mappedBand = Math.round((idx / 11) * 23);
+    audio.ensureContext();
+    audio.setFocusBand(mappedBand);
+    const nowMs = performance.now();
+    if (isStart || nowMs - lastOvDrumMs > 105) {
+      lastOvDrumMs = nowMs;
+      audio.triggerImprovisation('drums', idx, 0.96);
+      triggerOvMeterImpulse(idx);
+    }
+    const zone = idx < 4 ? '底鼓' : (idx < 8 ? '军鼓' : '镲片');
+    mqCardDrums.classList.add('is-engaged');
+    mqBadgeDrums.textContent = `${zone}+7dB`;
+    mqBadgeDrums.className = 'is-hot';
+  }
+  ovMeterGrid.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    ovFocusingMeter = true;
+    try { ovMeterGrid.setPointerCapture(e.pointerId); } catch (_) {}
+    focusOvMeterAt(e.clientX, true);
+  });
+  ovMeterGrid.addEventListener('pointermove', (e) => {
+    if (ovFocusingMeter) focusOvMeterAt(e.clientX, false);
+  });
+  function endOvMeter() {
+    if (!ovFocusingMeter) return;
+    ovFocusingMeter = false;
+    ovFocusColIdx = null;
+    ovMeterSlots.forEach((s) => s.classList.remove('focused'));
+    mqCardDrums.classList.remove('is-engaged');
+    audio.setFocusBand(null);
+    mqBadgeDrums.textContent = '12×meter';
+    mqBadgeDrums.className = '';
+  }
+  ovMeterGrid.addEventListener('pointerup', endOvMeter);
+  ovMeterGrid.addEventListener('pointercancel', endOvMeter);
+  ovMeterGrid.addEventListener('lostpointercapture', endOvMeter);
 
   // 旋律波表手指手绘
   let drawingWave = false;
@@ -3854,6 +4156,10 @@
     audio.resetCustomRadioWave();
     btnResetWave.classList.remove('show');
     document.getElementById('lead-pad-badge').textContent = '横滑改变音色';
+    if (mqBadgeLead) {
+      mqBadgeLead.textContent = '50×radio';
+      mqBadgeLead.className = '';
+    }
     showToast('已复位默认波表');
   });
 
@@ -5395,20 +5701,26 @@
       const playingBoost = frame.playing ? 1 : 0.28;
 
       if (appState.orchView === 'overview') {
-        // 10x5 彩虹单选示波琴
-        for (let c = 0; c < 10; c++) {
-          const wv = frame.playing
-            ? (wave24[Math.floor((c / 9) * 23)] || 0) * 1.15
-            : Math.sin(t * 2.2 + c * 0.65) * 0.62 + Math.sin(t * 1.3 - c * 0.35) * 0.16;
-          const clamped = Math.max(-1, Math.min(1, wv));
-          const row = Math.max(0, Math.min(4, Math.round((1 - clamped) * 2)));
-          if (!ovRadioCols[c][row].checked) ovRadioCols[c][row].checked = true;
+        // 10x5 彩虹单选示波琴（支持全览直接手绘改波表）
+        if (!ovDrawingWave) {
+          for (let c = 0; c < 10; c++) {
+            const idx24 = Math.floor((c / 9) * 23);
+            const wv = hasCustomWave
+              ? customWave24[idx24] * (frame.playing ? (0.55 + Math.min(0.45, (frame.energy || 0) * 0.7)) : 0.92)
+              : (frame.playing
+                ? (wave24[idx24] || 0) * 1.15
+                : Math.sin(t * 2.2 + c * 0.65) * 0.62 + Math.sin(t * 1.3 - c * 0.35) * 0.16);
+            const clamped = Math.max(-1, Math.min(1, wv));
+            const row = Math.max(0, Math.min(4, Math.round((1 - clamped) * 2)));
+            if (!ovRadioCols[c][row].checked) ovRadioCols[c][row].checked = true;
+          }
         }
-        // 6x4 三态彩虹和弦 + 底行红虚线鼓点垫（对齐桌面端第 1 象限配色层次）
+        // 6x4 三态彩虹和弦 + 底行红虚线鼓点垫（叠加全览直接点击/划动余晖）
         for (let r = 0; r < 4; r++) {
           const isDrum = r === 3;
           for (let c = 0; c < 6; c++) {
             const i = r * 6 + c;
+            ovCheckEnergy[i] *= 0.90;
             let chVal = 0;
             if (isDrum) {
               if (frame.playing) {
@@ -5425,7 +5737,8 @@
               const lvl = 2 - r;
               chVal = Math.max(0, Math.min(1, litH - lvl));
             }
-            const tri = chVal > 0.48 ? 2 : (chVal > 0.18 ? 1 : 0);
+            const combined = Math.max(chVal, ovCheckEnergy[i]);
+            const tri = combined > 0.48 ? 2 : (combined > 0.18 ? 1 : 0);
             const tone = isDrum
               ? (c < 2 ? 6 : (c < 4 ? 4 : 1))
               : (tri === 2 ? (r === 0 ? 5 : (c % 4)) : 7);
@@ -5439,18 +5752,24 @@
             }
           }
         }
-        // 4x4 彩虹流光磁力贝斯滑块
+        // 4x4 彩虹流光磁力贝斯滑块（全览直接拖拽时磁吸指尖并亮电光紫）
         const bassE = frame.playing ? Math.min(1.25, (frame.bass || 0) * 1.1 + (frame.beatPulse || 0) * 0.4) : 0.36;
-        const mCx = 0.5 + Math.cos(t * 1.05) * 0.3;
-        const mCy = 0.5 + Math.sin(t * 1.25) * 0.28;
+        const mCx = ovDjActive ? ovDjNx : (0.5 + Math.cos(t * 1.05) * 0.3);
+        const mCy = ovDjActive ? (1 - ovDjNy) : (0.5 + Math.sin(t * 1.25) * 0.28);
         for (let i = 0; i < 16; i++) {
           const r = Math.floor(i / 4), c = i % 4;
           const nx = (c + 0.5) / 4, ny = (r + 0.5) / 4;
           const dist = Math.hypot(nx - mCx, ny - mCy);
           const wave = Math.sin(t * 2.8 + c * 0.85 + r * 0.65 - dist * 4.2);
-          const vNorm = Math.max(0.04, Math.min(0.96, 0.5 + wave * (0.28 + bassE * 0.24)));
-          const ang = Math.round(Math.atan2(mCy - ny, mCx - nx) * 57.3 * 0.55 + wave * (22 + bassE * 28));
-          const tone = Math.min(7, Math.max(0, Math.floor((vNorm * 6.4 + dist * 2.2) % 7.99)));
+          const vNorm = ovDjActive
+            ? Math.max(0.05, Math.min(0.98, ovDjNx - dist * 0.3 + 0.14))
+            : Math.max(0.04, Math.min(0.96, 0.5 + wave * (0.28 + bassE * 0.24)));
+          const ang = ovDjActive
+            ? Math.round(Math.atan2(ny - mCy, nx - mCx) * 57.3)
+            : Math.round(Math.atan2(mCy - ny, mCx - nx) * 57.3 * 0.55 + wave * (22 + bassE * 28));
+          const tone = (ovDjActive && audio.playing && dist < 0.45)
+            ? 7
+            : Math.min(7, Math.max(0, Math.floor((vNorm * 6.4 + dist * 2.2) % 7.99)));
           const rg = ovRanges[i];
           rg.value = String(Math.round(vNorm * 100));
           rg.style.transform = `rotate(${ang}deg)`;
@@ -5459,12 +5778,15 @@
             lastOvRangeTone[i] = tone;
           }
         }
-        // 12 柱满格竖排三色频谱峡谷
+        // 12 柱满格竖排三色频谱峡谷（支持全览按住 +7dB 聚焦与敲鼓冲击波）
         for (let i = 0; i < 12; i++) {
+          ovMeterImpulse[i] *= 0.87;
           const sv = frame.playing
             ? Math.max(spec24[i * 2] || 0, spec24[i * 2 + 1] || 0) * 1.24
             : (0.16 + 0.36 * (Math.sin(t * 2.2 - i * 0.42) * 0.5 + 0.5));
-          ovMeters[i].value = Math.round(Math.max(8, Math.min(98, sv * 100)));
+          const boost = (ovFocusColIdx === i) ? 1.25 : 1;
+          const combined = Math.min(1, sv * boost + ovMeterImpulse[i] * 0.78);
+          ovMeters[i].value = Math.round(Math.max(8, Math.min(98, combined * 100)));
         }
       } else if (appState.orchView === 'lead' && !drawingWave) {
         for (let c = 0; c < 12; c++) {
