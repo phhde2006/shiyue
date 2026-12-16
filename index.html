@@ -4516,6 +4516,7 @@
     --sf-ink-soft: #214a74;
     --sf-accent: #1c62b5;
     --sf-accent-hi: #4292ea;
+    --sf-tint: rgba(28, 98, 181, 0.12);
     --sf-track-bg: rgba(16, 56, 102, 0.17);
     --sf-tex-pos: 12% 22%;
     --sf-tex-size: 280px auto;
@@ -4529,6 +4530,7 @@
     --sf-ink-soft: #234c40;
     --sf-accent: #196b55;
     --sf-accent-hi: #349f83;
+    --sf-tint: rgba(25, 107, 85, 0.12);
     --sf-track-bg: rgba(16, 62, 48, 0.17);
     --sf-tex-pos: 64% 48%;
     --sf-tex-size: 300px auto;
@@ -4542,6 +4544,7 @@
     --sf-ink-soft: #48386b;
     --sf-accent: #6347ad;
     --sf-accent-hi: #8c70d8;
+    --sf-tint: rgba(99, 71, 173, 0.12);
     --sf-track-bg: rgba(58, 38, 108, 0.17);
     --sf-tex-pos: 36% 78%;
     --sf-tex-size: 272px auto;
@@ -4555,6 +4558,7 @@
     --sf-ink-soft: #683344;
     --sf-accent: #ad3f63;
     --sf-accent-hi: #d86b8e;
+    --sf-tint: rgba(173, 63, 99, 0.12);
     --sf-track-bg: rgba(116, 36, 62, 0.17);
     --sf-tex-pos: 82% 28%;
     --sf-tex-size: 294px auto;
@@ -4656,22 +4660,40 @@
     border-radius: 99px;
   }
 
-  /* 新增：独立声部音量调节行（喇叭切换 + 原生 range 滑块 + 百分比） */
+  /* M1 宽域冰霜直滑舱（桌面同款磨砂胶囊滑槽 + 淡彩静音钮 + 粗轨大圆钮 + 轻点归 100%） */
   .stem-vol-row {
     display: flex;
     align-items: center;
     gap: 5px;
-    height: 16px;
+    height: 24px;
+    padding: 0 4px 0 3px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    box-shadow:
+      inset 0 1.5px 2.5px rgba(20, 32, 46, 0.09),
+      0 1px 2px rgba(20, 32, 46, 0.05);
     min-width: 0;
+    transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .stem-vol-row:hover {
+    background: rgba(255, 255, 255, 0.86);
+  }
+  .stem-vol-row.is-dragging {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: var(--sf-accent);
+    box-shadow:
+      inset 0 1px 2px rgba(20, 32, 46, 0.07),
+      0 0 0 2px rgba(255, 255, 255, 0.72);
   }
   .stem-vol-mute-btn {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     padding: 0;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--sf-ink-soft);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    border-radius: 5.5px;
+    background: var(--sf-tint, rgba(28, 98, 181, 0.12));
+    color: var(--sf-accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4681,21 +4703,22 @@
   }
   .stem-vol-mute-btn:hover {
     color: var(--sf-ink);
-    background: rgba(255, 255, 255, 0.48);
+    background: rgba(255, 255, 255, 0.92);
   }
   .stem-vol-mute-btn:active {
-    transform: scale(0.92);
+    transform: scale(0.91);
   }
   .stem-vol-mute-btn svg {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     display: block;
   }
   .stem-vol-mute-btn .ico-muted {
     display: none;
   }
   .stem-vol-row.is-zero .stem-vol-mute-btn {
-    color: rgba(84, 92, 100, 0.65);
+    background: rgba(154, 64, 56, 0.13);
+    color: #9A4038;
   }
   .stem-vol-row.is-zero .stem-vol-mute-btn .ico-on {
     display: none;
@@ -4707,16 +4730,17 @@
     --vol-pct: 66.67%;
     flex: 1 1 auto;
     min-width: 0;
-    height: 14px;
+    height: 20px;
     margin: 0;
     background: transparent;
     cursor: pointer;
     -webkit-appearance: none;
     appearance: none;
     outline: none;
+    touch-action: none;
   }
   .stem-vol-slider::-webkit-slider-runnable-track {
-    height: 4.5px;
+    height: 6.5px;
     border-radius: 99px;
     background: linear-gradient(
       90deg,
@@ -4725,62 +4749,76 @@
       var(--sf-track-bg) var(--vol-pct),
       var(--sf-track-bg) 100%
     );
-    box-shadow: inset 0 1px 1.5px rgba(12, 24, 36, 0.14), 0 0.5px 0 rgba(255, 255, 255, 0.68);
+    box-shadow: inset 0 1px 2px rgba(12, 24, 36, 0.16), 0 0.5px 0 rgba(255, 255, 255, 0.78);
   }
   .stem-vol-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 11px;
-    height: 11px;
-    margin-top: -3.25px;
+    width: 13.5px;
+    height: 13.5px;
+    margin-top: -3.5px;
     border-radius: 50%;
     background: #FFFFFF;
-    border: 2px solid var(--sf-accent);
-    box-shadow: 0 1px 3px rgba(14, 28, 42, 0.30), 0 0 0 1px rgba(255, 255, 255, 0.72);
+    border: 2.2px solid var(--sf-accent);
+    box-shadow: 0 1.5px 4px rgba(14, 28, 42, 0.30), 0 0 0 1px rgba(255, 255, 255, 0.85);
     transition: transform 0.12s ease, box-shadow 0.12s ease;
   }
   .stem-vol-slider:hover::-webkit-slider-thumb,
-  .stem-vol-slider:focus-visible::-webkit-slider-thumb {
-    transform: scale(1.14);
-    box-shadow: 0 1.5px 5px rgba(14, 28, 42, 0.36), 0 0 0 2.5px rgba(255, 255, 255, 0.72);
+  .stem-vol-slider:focus-visible::-webkit-slider-thumb,
+  .stem-vol-row.is-dragging .stem-vol-slider::-webkit-slider-thumb {
+    transform: scale(1.15);
+    box-shadow: 0 2px 6px rgba(14, 28, 42, 0.36), 0 0 0 2.5px rgba(255, 255, 255, 0.84);
   }
   .stem-vol-slider::-moz-range-track {
-    height: 4.5px;
+    height: 6.5px;
     border-radius: 99px;
     background: var(--sf-track-bg);
-    box-shadow: inset 0 1px 1.5px rgba(12, 24, 36, 0.14);
+    box-shadow: inset 0 1px 2px rgba(12, 24, 36, 0.16);
   }
   .stem-vol-slider::-moz-range-progress {
-    height: 4.5px;
+    height: 6.5px;
     border-radius: 99px;
     background: linear-gradient(90deg, var(--sf-accent), var(--sf-accent-hi));
   }
   .stem-vol-slider::-moz-range-thumb {
-    width: 11px;
-    height: 11px;
+    width: 13.5px;
+    height: 13.5px;
     border-radius: 50%;
     background: #FFFFFF;
-    border: 2px solid var(--sf-accent);
-    box-shadow: 0 1px 3px rgba(14, 28, 42, 0.30);
+    border: 2.2px solid var(--sf-accent);
+    box-shadow: 0 1.5px 4px rgba(14, 28, 42, 0.30);
   }
   .stem-vol-row.is-zero .stem-vol-slider::-webkit-slider-thumb {
     border-color: #7B858E;
   }
   .stem-vol-val {
     font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 700;
+    font-size: 9px;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: var(--sf-ink-soft);
-    width: 28px;
-    text-align: right;
+    color: var(--sf-ink);
+    min-width: 30px;
+    height: 17px;
+    padding: 0 3px;
+    border-radius: 5px;
+    background: var(--sf-tint, rgba(24, 34, 48, 0.08));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
     cursor: pointer;
     user-select: none;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.56);
+    transition: background 0.12s ease, transform 0.1s ease;
+  }
+  .stem-vol-val:hover {
+    background: rgba(255, 255, 255, 0.94);
+  }
+  .stem-vol-val:active {
+    transform: scale(0.93);
   }
   .stem-vol-row.is-zero .stem-vol-val {
-    opacity: 0.65;
+    opacity: 0.68;
+    color: #7A4038;
   }
 
   /* 乐器选择下拉框：清透磨砂白胶囊嵌于冰霜面上 */
@@ -4805,39 +4843,131 @@
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.62);
   }
 
-  /* 节拍脉搏（A4 暖杏香槟米冰霜）& 实况（A6 月岩清透白冰霜） */
+  /* D1 等高放大版 · 节拍脉搏（A4 暖杏香槟米冰霜 · 与上方声部冰霜卡 1:1 齐平 + 底部 4 拍灯） */
   .orch-stems .orch-pulse-card {
-    height: 62px;
-    padding: 5px 7px;
+    height: 92px;
+    padding: 5px 8px 6px;
     background: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
   }
   .orch-stems .orch-pulse-card > .pulse-nest {
     position: relative;
     z-index: 5;
+    flex: 1 1 auto;
+    min-height: 0;
     background: transparent;
     border: 0;
     padding: 0;
     color: var(--sf-ink);
   }
   .orch-stems .orch-pulse-card > .pulse-nest > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    list-style: none;
     color: var(--sf-ink);
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
-    text-shadow: 0 1px 0 rgba(255, 252, 245, 0.56);
-    margin-bottom: 2px;
+    line-height: 1.3;
+    text-shadow: 0 1px 0 rgba(255, 252, 245, 0.62);
+    margin-bottom: 3px;
+  }
+  .orch-stems .orch-pulse-card > .pulse-nest > summary::-webkit-details-marker {
+    display: none;
+  }
+  .pulse-sum-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pulse-sum-tri {
+    font-size: 9px;
+    color: var(--sf-ink);
+    opacity: 0.78;
+    flex: none;
+  }
+  .pulse-bpm-chip {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #6B461A;
+    background: rgba(255, 253, 248, 0.76);
+    border: 1px solid rgba(154, 118, 66, 0.24);
+    border-radius: 5px;
+    padding: 0.5px 4.5px;
+    flex: none;
   }
   .orch-stems .orch-pulse-card .pulse-nest.lvl-1 {
-    background: rgba(255, 253, 248, 0.78);
-    border: 1px solid rgba(154, 118, 66, 0.24);
-    border-radius: 6px;
-    padding: 2px 6px;
+    background: rgba(255, 253, 248, 0.80);
+    border: 1px solid rgba(154, 118, 66, 0.26);
+    border-radius: 7px;
+    padding: 3px 7px;
+    margin-top: 0;
+    font-size: 10px;
     color: var(--sf-ink-soft);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90);
   }
   .orch-stems .orch-pulse-card .pulse-nest.lvl-2 {
-    background: rgba(255, 250, 240, 0.86);
-    border-color: rgba(186, 108, 38, 0.34);
+    background: rgba(255, 245, 226, 0.92);
+    border: 1px solid rgba(186, 108, 38, 0.34);
+    border-radius: 5.5px;
+    padding: 2px 6px;
+    margin-top: 2.5px;
+    font-size: 9.5px;
     color: #7A4312;
+  }
+  .pulse-beats-bar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    height: 14px;
+    flex-shrink: 0;
+    padding: 0 1px;
+  }
+  .pulse-beat-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 auto;
+  }
+  .pulse-beat-dot {
+    flex: 1 1 0;
+    max-width: 24px;
+    height: 5.5px;
+    border-radius: 99px;
+    background: rgba(124, 88, 42, 0.22);
+    box-shadow: inset 0 1px 1px rgba(84, 56, 20, 0.16);
+    transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .pulse-beat-dot.is-on {
+    background: linear-gradient(90deg, #A85E18, #D98B2B);
+    box-shadow: 0 0 6px rgba(181, 105, 30, 0.48), inset 0 1px 0 rgba(255, 244, 218, 0.72);
+    transform: scaleY(1.22);
+  }
+  .pulse-beat-dot.is-peak {
+    background: linear-gradient(90deg, #C9481A, #F28C28);
+    box-shadow: 0 0 8px rgba(214, 86, 26, 0.56);
+    transform: scaleY(1.34);
+  }
+  .pulse-step-txt {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #6B461A;
+    white-space: nowrap;
+    flex: none;
   }
   .orch-stems .orch-narrative {
     min-height: 54px;
@@ -4879,26 +5009,40 @@
     .orch-body { grid-template-columns: 196px 1fr; }
   }
   @media (max-height: 780px) {
-    .orch-stems { gap: 3.5px; }
+    .orch-stems { gap: 3px; }
     .stem-frost-card > .stem-gate,
     .stem-frost-card > .stem-gate[open],
-    .stem-frost-card > .stem-gate:not([open]) { padding: 3.5px 7px 4px; }
-    .stem-frost-card .stem-gate > summary { font-size: 11px; line-height: 1.22; }
-    .stem-frost-card .stem-gate-body { padding-top: 2.5px; gap: 2.5px; }
-    .stem-frost-card .stem-meter { height: 3.5px; }
-    .stem-vol-row { height: 14px; gap: 4px; }
-    .stem-vol-slider { height: 12px; }
-    .stem-vol-val { font-size: 9px; width: 26px; }
-    .stem-frost-card .stem-timbre-select { height: 19px; font-size: 10px; }
-    .orch-stems .orch-pulse-card { height: 48px; padding: 3.5px 6px; }
-    .orch-stems .orch-narrative { min-height: 44px; max-height: 62px; padding: 4.5px 7px; gap: 2px; }
-    .orch-stems .orch-narr-text { font-size: 10px; line-height: 1.3; -webkit-line-clamp: 2; }
+    .stem-frost-card > .stem-gate:not([open]) { padding: 3px 7px 3.5px; }
+    .stem-frost-card .stem-gate > summary { font-size: 10.5px; line-height: 1.2; }
+    .stem-frost-card .stem-gate-body { padding-top: 2px; gap: 2px; }
+    .stem-frost-card .stem-meter { height: 3px; }
+    .stem-vol-row { height: 19px; padding: 0 3px 0 2.5px; gap: 4px; border-radius: 6.5px; }
+    .stem-vol-mute-btn { width: 14px; height: 14px; border-radius: 4px; }
+    .stem-vol-mute-btn svg { width: 9.5px; height: 9.5px; }
+    .stem-vol-slider { height: 16px; }
+    .stem-vol-slider::-webkit-slider-runnable-track { height: 5px; }
+    .stem-vol-slider::-webkit-slider-thumb { width: 11px; height: 11px; margin-top: -3px; }
+    .stem-vol-val { font-size: 8.5px; min-width: 26px; height: 14px; }
+    .stem-frost-card .stem-timbre-select { height: 18px; font-size: 9.5px; }
+    .orch-stems .orch-pulse-card { height: 73px; padding: 3.5px 7px 4px; gap: 2px; }
+    .orch-stems .orch-pulse-card > .pulse-nest > summary { font-size: 10.5px; line-height: 1.2; margin-bottom: 2px; }
+    .orch-stems .orch-pulse-card .pulse-nest.lvl-1 { padding: 2px 5px; font-size: 9.5px; }
+    .orch-stems .orch-pulse-card .pulse-nest.lvl-2 { padding: 1px 5px; margin-top: 1.5px; font-size: 9px; }
+    .pulse-beats-bar { height: 12px; }
+    .pulse-beat-dot { height: 4.5px; }
+    .pulse-step-txt, .pulse-bpm-chip { font-size: 8px; }
+    .orch-stems .orch-narrative { min-height: 44px; max-height: 60px; padding: 4px 7px; gap: 2px; }
+    .orch-stems .orch-narr-text { font-size: 10px; line-height: 1.28; -webkit-line-clamp: 2; }
   }
 
   /* 素颜模式完整退化：隐藏全部冰霜光学层，回归纯粹原生表单 */
   body.raw-mode .stem-frost-card,
   body.raw-mode .orch-stems .orch-pulse-card,
-  body.raw-mode .orch-stems .orch-narrative {
+  body.raw-mode .orch-stems .orch-narrative,
+  body.raw-mode .stem-vol-row,
+  body.raw-mode .stem-vol-mute-btn,
+  body.raw-mode .stem-vol-val,
+  body.raw-mode .pulse-bpm-chip {
     background: #FFFFFF !important;
     border: 1px solid #888888 !important;
     border-radius: 0 !important;
@@ -5158,7 +5302,7 @@
                         <svg class="ico-muted" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.2 6h2.4l3-2.5v9l-3-2.5H2.2V6z" fill="currentColor"/><path d="M10.2 5.8l3.6 4.4M13.8 5.8l-3.6 4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
                       </button>
                       <input type="range" class="stem-vol-slider" id="stem-vol-lead" data-stem="lead" min="0" max="150" step="1" value="100" aria-label="主旋律音量" data-orch-role="主旋律音量推子 <input type=range>" title="拖动调节主旋律音量（0%–150%），双击归 100%">
-                      <span class="stem-vol-val" id="stem-vol-val-lead" data-stem="lead" title="双击恢复 100%">100%</span>
+                      <span class="stem-vol-val" id="stem-vol-val-lead" data-stem="lead" role="button" tabindex="0" title="轻点恢复 100%">100%</span>
                     </div>
                     <div class="stem-timbre-row">
                       <select class="stem-timbre-select" id="stem-timbre-lead" data-stem="lead" aria-label="主旋律真实乐器选择" data-orch-role="主旋律乐器切换 <select>"></select>
@@ -5188,7 +5332,7 @@
                         <svg class="ico-muted" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.2 6h2.4l3-2.5v9l-3-2.5H2.2V6z" fill="currentColor"/><path d="M10.2 5.8l3.6 4.4M13.8 5.8l-3.6 4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
                       </button>
                       <input type="range" class="stem-vol-slider" id="stem-vol-chord" data-stem="chord" min="0" max="150" step="1" value="100" aria-label="和弦音量" data-orch-role="和弦音量推子 <input type=range>" title="拖动调节和弦音量（0%–150%），双击归 100%">
-                      <span class="stem-vol-val" id="stem-vol-val-chord" data-stem="chord" title="双击恢复 100%">100%</span>
+                      <span class="stem-vol-val" id="stem-vol-val-chord" data-stem="chord" role="button" tabindex="0" title="轻点恢复 100%">100%</span>
                     </div>
                     <div class="stem-timbre-row">
                       <select class="stem-timbre-select" id="stem-timbre-chord" data-stem="chord" aria-label="和弦阵真实乐器选择" data-orch-role="和弦阵乐器切换 <select>"></select>
@@ -5218,7 +5362,7 @@
                         <svg class="ico-muted" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.2 6h2.4l3-2.5v9l-3-2.5H2.2V6z" fill="currentColor"/><path d="M10.2 5.8l3.6 4.4M13.8 5.8l-3.6 4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
                       </button>
                       <input type="range" class="stem-vol-slider" id="stem-vol-bass" data-stem="bass" min="0" max="150" step="1" value="100" aria-label="贝斯音量" data-orch-role="贝斯音量推子 <input type=range>" title="拖动调节贝斯音量（0%–150%），双击归 100%">
-                      <span class="stem-vol-val" id="stem-vol-val-bass" data-stem="bass" title="双击恢复 100%">100%</span>
+                      <span class="stem-vol-val" id="stem-vol-val-bass" data-stem="bass" role="button" tabindex="0" title="轻点恢复 100%">100%</span>
                     </div>
                     <div class="stem-timbre-row">
                       <select class="stem-timbre-select" id="stem-timbre-bass" data-stem="bass" aria-label="低音声部真实乐器选择" data-orch-role="低音声部乐器切换 <select>"></select>
@@ -5248,7 +5392,7 @@
                         <svg class="ico-muted" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.2 6h2.4l3-2.5v9l-3-2.5H2.2V6z" fill="currentColor"/><path d="M10.2 5.8l3.6 4.4M13.8 5.8l-3.6 4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
                       </button>
                       <input type="range" class="stem-vol-slider" id="stem-vol-drums" data-stem="drums" min="0" max="150" step="1" value="100" aria-label="鼓组音量" data-orch-role="鼓组音量推子 <input type=range>" title="拖动调节鼓组音量（0%–150%），双击归 100%">
-                      <span class="stem-vol-val" id="stem-vol-val-drums" data-stem="drums" title="双击恢复 100%">100%</span>
+                      <span class="stem-vol-val" id="stem-vol-val-drums" data-stem="drums" role="button" tabindex="0" title="轻点恢复 100%">100%</span>
                     </div>
                     <div class="stem-timbre-row">
                       <select class="stem-timbre-select" id="stem-timbre-drums" data-stem="drums" aria-label="打击乐真实鼓组选择" data-orch-role="打击乐鼓组切换 <select>"></select>
@@ -5257,15 +5401,18 @@
                 </details>
               </div>
 
-              <!-- 随节拍自动开合的轻量嵌套 <details> 节拍脉搏（A4 暖杏香槟米强化冰霜） -->
-              <div class="orch-pulse-card sf-tone-pulse" title="随节拍自动开合的 3 层嵌套原生 <details>">
+              <!-- D1 等高放大版 · 随节拍自动开合的嵌套 <details> 节拍脉搏 + 四拍指示灯（A4 暖杏香槟米强化冰霜） -->
+              <div class="orch-pulse-card sf-tone-pulse" title="随节拍自动开合的 3 层嵌套原生 <details> 与四拍强弱指示灯">
                 <span class="sf-layer-base" aria-hidden="true"></span>
                 <span class="sf-layer-bump" aria-hidden="true"></span>
                 <span class="sf-layer-valley" aria-hidden="true"></span>
                 <span class="sf-layer-spec" aria-hidden="true"></span>
                 <span class="sf-layer-sheen" aria-hidden="true"></span>
                 <details open class="pulse-nest lvl-0" id="orch-pulse-l0" data-orch-role="节拍脉搏 · 外环">
-                  <summary tabindex="-1" id="orch-pulse-s0">节拍脉搏</summary>
+                  <summary tabindex="-1">
+                    <span class="pulse-sum-left"><span class="pulse-sum-tri" aria-hidden="true">▾</span><span id="orch-pulse-s0">节拍脉搏</span></span>
+                    <span class="pulse-bpm-chip" id="orch-pulse-bpm">118 BPM</span>
+                  </summary>
                   <details class="pulse-nest lvl-1" id="orch-pulse-l1" data-orch-role="节拍脉搏 · 强拍层">
                     <summary tabindex="-1" id="orch-pulse-s1">强拍律动</summary>
                     <details class="pulse-nest lvl-2" id="orch-pulse-l2" data-orch-role="节拍脉搏 · 峰值核">
@@ -5273,6 +5420,15 @@
                     </details>
                   </details>
                 </details>
+                <div class="pulse-beats-bar" id="orch-pulse-beats" aria-label="四拍节拍指示灯">
+                  <div class="pulse-beat-dots">
+                    <span class="pulse-beat-dot is-on" data-beat-dot="0"></span>
+                    <span class="pulse-beat-dot" data-beat-dot="1"></span>
+                    <span class="pulse-beat-dot" data-beat-dot="2"></span>
+                    <span class="pulse-beat-dot" data-beat-dot="3"></span>
+                  </div>
+                  <span class="pulse-step-txt" id="orch-pulse-step">拍 1/4</span>
+                </div>
               </div>
 
               <!-- 轻质柔和实况微播报卡（A6 月岩清透白强化冰霜） -->
@@ -6625,6 +6781,11 @@
     const pulseL1 = document.getElementById('orch-pulse-l1');
     const pulseL2 = document.getElementById('orch-pulse-l2');
     const pulseS0 = document.getElementById('orch-pulse-s0');
+    const pulseBpmEl = document.getElementById('orch-pulse-bpm');
+    const pulseStepEl = document.getElementById('orch-pulse-step');
+    const pulseBeatDots = Array.from(document.querySelectorAll('#orch-pulse-beats .pulse-beat-dot'));
+    let lastPulseDotIdx = -1;
+    let lastPulsePeakState = false;
 
     const narrDot = document.getElementById('orch-narr-dot');
     const narrTag = document.getElementById('orch-narr-tag');
@@ -7736,15 +7897,24 @@
           }
         };
 
+        const rowEl = stemVolRows[stem];
         if (slider) {
           syncStemVolumeUI(stem, readEngineStemVol(stem));
+          const setDragState = (on) => {
+            if (rowEl) rowEl.classList.toggle('is-dragging', on);
+          };
           slider.addEventListener('pointerdown', (ev) => {
             ev.stopPropagation();
+            setDragState(true);
           });
+          slider.addEventListener('pointerup', () => setDragState(false));
+          slider.addEventListener('pointercancel', () => setDragState(false));
+          slider.addEventListener('blur', () => setDragState(false));
           slider.addEventListener('input', () => {
             applyStemVolPct(slider.value, false, { emitIce: true, burst: false });
           });
           slider.addEventListener('change', () => {
+            setDragState(false);
             applyStemVolPct(slider.value, true, { emitIce: false });
           });
           slider.addEventListener('dblclick', () => {
@@ -7752,8 +7922,15 @@
           });
         }
         if (valEl) {
+          valEl.addEventListener('click', () => {
+            if (Math.round(readEngineStemVol(stem) * 100) !== 100) {
+              applyStemVolPct(100, true, { emitIce: true, burst: true });
+            }
+            valEl.blur();
+          });
           valEl.addEventListener('dblclick', () => {
             applyStemVolPct(100, true, { emitIce: true, burst: true });
+            valEl.blur();
           });
         }
         if (muteBtn) {
@@ -8330,6 +8507,7 @@
       const bpmStr = `${Math.round(frame.bpm)} BPM`;
       if (bpmStr !== lastBpmText) {
         bpmEl.textContent = bpmStr;
+        if (pulseBpmEl) pulseBpmEl.textContent = bpmStr;
         lastBpmText = bpmStr;
       }
 
@@ -8379,7 +8557,7 @@
         }
       }
 
-      // 3) 更新随节拍自动开合的 3 层嵌套 <details> 折纸脉搏灯（节流 >= 95ms，定高零抖动）
+      // 3) 更新 D1 等高版 3 层嵌套 <details> 折纸脉搏灯 + 4 拍强弱指示灯（节流 >= 95ms，定高零抖动）
       if (nowMs - lastPulseMs >= 95) {
         lastPulseMs = nowMs;
         if (isPlaying) {
@@ -8388,14 +8566,34 @@
           if (!pulseL0.open) { pulseL0.open = true; state.domOpsThisSec++; }
           if (pulseL1.open !== open1) { pulseL1.open = open1; state.domOpsThisSec++; }
           if (pulseL2.open !== open2) { pulseL2.open = open2; state.domOpsThisSec++; }
-          const nextS0 = `节拍 · #${momentum.beatIndex} · ${Math.round(frame.energy * 100)}%`;
+          const nextS0 = `节拍 · #${momentum.beatIndex}`;
           if (pulseS0.textContent !== nextS0) pulseS0.textContent = nextS0;
+          const beatMod = ((Math.max(1, momentum.beatIndex) - 1) % 4 + 4) % 4;
+          if (beatMod !== lastPulseDotIdx || open2 !== lastPulsePeakState) {
+            pulseBeatDots.forEach((dot, idx) => {
+              dot.classList.toggle('is-on', idx === beatMod);
+              dot.classList.toggle('is-peak', idx === beatMod && open2);
+            });
+            if (pulseStepEl) pulseStepEl.textContent = `拍 ${beatMod + 1}/4`;
+            lastPulseDotIdx = beatMod;
+            lastPulsePeakState = open2;
+          }
         } else {
           const breath1 = Math.sin(t * 2.0) > 0.25;
           if (!pulseL0.open) pulseL0.open = true;
           if (pulseL1.open !== breath1) { pulseL1.open = breath1; state.domOpsThisSec++; }
           if (pulseL2.open) { pulseL2.open = false; state.domOpsThisSec++; }
           if (pulseS0.textContent !== '节拍脉搏') pulseS0.textContent = '节拍脉搏';
+          const idleBeat = Math.floor(t * 1.6) % 4;
+          if (idleBeat !== lastPulseDotIdx || lastPulsePeakState) {
+            pulseBeatDots.forEach((dot, idx) => {
+              dot.classList.toggle('is-on', idx === idleBeat);
+              dot.classList.remove('is-peak');
+            });
+            if (pulseStepEl) pulseStepEl.textContent = `拍 ${idleBeat + 1}/4`;
+            lastPulseDotIdx = idleBeat;
+            lastPulsePeakState = false;
+          }
         }
       }
 

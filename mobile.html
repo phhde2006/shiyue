@@ -248,8 +248,8 @@
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
-    padding: 10px 12px 18px;
-    gap: 10px;
+    padding: 10px 12px 58px;
+    gap: 11px;
   }
 
   /* ==================== Tab 1: 交响厅 ==================== */
@@ -853,6 +853,7 @@
 
   /* ==================== Tab 2: 乐团混音台 ==================== */
   .m-card {
+    flex-shrink: 0;
     background: var(--bg-card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -950,17 +951,18 @@
     text-align: right;
   }
 
-  /* 声部 <details> 强化冰霜压花卡（S3 四色同步桌面端 + 独立 0–150% 音量推子） */
+  /* 声部 <details> 强化冰霜压花卡（S3 四色同步桌面端 + M1 宽域冰霜直滑舱 · 严格 flex-shrink:0 零裁切） */
   .m-stem-frost-card {
+    flex-shrink: 0;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     border-radius: var(--radius);
     border: 1px solid var(--sf-border, rgba(140, 158, 178, 0.42));
     box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.84),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.86),
       inset 0 -1px 0 rgba(36, 52, 72, 0.14),
-      0 3px 10px rgba(24, 34, 48, 0.07);
+      0 4px 12px rgba(24, 34, 48, 0.08);
     transition: opacity 0.16s ease, border-color 0.16s ease;
   }
 
@@ -974,7 +976,8 @@
   .m-stem-frost-card .sf-bump {
     z-index: 1;
     background-image: url('./assets/frosted-bump.webp');
-    background-size: 260px auto;
+    background-size: 136% auto;
+    background-repeat: no-repeat;
     background-position: var(--sf-pos, 18% 24%);
     mix-blend-mode: overlay;
     opacity: 0.90;
@@ -982,7 +985,8 @@
   .m-stem-frost-card .sf-valley {
     z-index: 2;
     background-image: url('./assets/frosted-valley.webp');
-    background-size: 260px auto;
+    background-size: 136% auto;
+    background-repeat: no-repeat;
     background-position: var(--sf-pos, 18% 24%);
     mix-blend-mode: multiply;
     opacity: 0.28;
@@ -990,7 +994,8 @@
   .m-stem-frost-card .sf-spec {
     z-index: 3;
     background-image: url('./assets/frosted-spec.webp');
-    background-size: 260px auto;
+    background-size: 136% auto;
+    background-repeat: no-repeat;
     background-position: var(--sf-pos, 18% 24%);
     mix-blend-mode: screen;
     opacity: 0.76;
@@ -1005,29 +1010,41 @@
   .m-stem-frost-card.sf-tone-lead {
     --sf-bg: linear-gradient(132deg, #DFEEFA 0%, #BBD8F1 52%, #9EC4E6 100%);
     --sf-border: rgba(84, 134, 188, 0.48);
+    --sf-ink: #0E2842;
     --sf-accent: #1864BD;
-    --sf-track: rgba(24, 100, 189, 0.22);
+    --sf-accent-hi: #4292EA;
+    --sf-tint: rgba(24, 100, 189, 0.12);
+    --sf-track: rgba(24, 100, 189, 0.20);
     --sf-pos: 12% 20%;
   }
   .m-stem-frost-card.sf-tone-chord {
     --sf-bg: linear-gradient(132deg, #DDF2E8 0%, #B7E0CE 52%, #98CDB7 100%);
     --sf-border: rgba(70, 148, 120, 0.48);
+    --sf-ink: #102A23;
     --sf-accent: #14795A;
-    --sf-track: rgba(20, 121, 90, 0.22);
+    --sf-accent-hi: #34A586;
+    --sf-tint: rgba(20, 121, 90, 0.12);
+    --sf-track: rgba(20, 121, 90, 0.20);
     --sf-pos: 58% 36%;
   }
   .m-stem-frost-card.sf-tone-bass {
     --sf-bg: linear-gradient(132deg, #EBE4FA 0%, #D3C5F2 52%, #BCAAE7 100%);
     --sf-border: rgba(124, 96, 188, 0.48);
+    --sf-ink: #261A40;
     --sf-accent: #603DB8;
-    --sf-track: rgba(96, 61, 184, 0.22);
+    --sf-accent-hi: #8E6CE2;
+    --sf-tint: rgba(96, 61, 184, 0.12);
+    --sf-track: rgba(96, 61, 184, 0.20);
     --sf-pos: 32% 72%;
   }
   .m-stem-frost-card.sf-tone-drums {
     --sf-bg: linear-gradient(132deg, #FAE2EA 0%, #F0C2D2 52%, #E3A7BC 100%);
     --sf-border: rgba(188, 92, 126, 0.48);
+    --sf-ink: #3A1722;
     --sf-accent: #AD355F;
-    --sf-track: rgba(173, 53, 95, 0.22);
+    --sf-accent-hi: #DA6A90;
+    --sf-tint: rgba(173, 53, 95, 0.12);
+    --sf-track: rgba(173, 53, 95, 0.20);
     --sf-pos: 78% 18%;
   }
 
@@ -1037,8 +1054,9 @@
     background: transparent;
     border: none;
     border-radius: inherit;
-    padding: 10px 12px;
+    padding: 11px 12px 12px;
     box-shadow: none;
+    color: var(--sf-ink, var(--ink));
     transition: opacity 0.16s ease;
   }
 
@@ -1047,88 +1065,174 @@
     opacity: 0.78;
   }
 
+  /* M1 宽域冰霜直滑舱：44px 独立磨砂胶囊滑槽 + 32px 静音钮 + 24px 大圆钮 + 智能横纵判别 */
   .m-stem-vol-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 2px 0;
+    gap: 9px;
+    height: 44px;
+    padding: 0 8px 0 6px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    box-shadow:
+      inset 0 1.5px 3px rgba(24, 34, 52, 0.10),
+      0 1px 2px rgba(24, 34, 52, 0.06);
+    touch-action: pan-y;
+    transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+
+  .m-stem-vol-row.is-dragging {
+    background: rgba(255, 255, 255, 0.90);
+    border-color: var(--sf-accent, var(--accent));
+    box-shadow:
+      inset 0 1px 2px rgba(24, 34, 52, 0.08),
+      0 0 0 2.5px rgba(255, 255, 255, 0.72),
+      0 3px 10px rgba(24, 34, 52, 0.10);
   }
 
   .m-stem-vol-mute {
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
     padding: 0;
-    border-radius: 7px;
-    border: 1px solid rgba(28, 36, 48, 0.14);
-    background: rgba(255, 255, 255, 0.68);
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    background: var(--sf-tint, rgba(30, 94, 255, 0.10));
     color: var(--sf-accent, var(--ink));
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
+    touch-action: manipulation;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .m-stem-vol-mute:active {
+    transform: scale(0.92);
   }
 
   .m-stem-vol-mute svg {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    display: block;
   }
 
+  .m-stem-vol-mute .ico-muted { display: none; }
+  .m-stem-vol-row.is-zero .m-stem-vol-mute .ico-on { display: none; }
+  .m-stem-vol-row.is-zero .m-stem-vol-mute .ico-muted { display: block; }
+
   .m-stem-vol-row.is-zero .m-stem-vol-mute {
+    background: rgba(154, 64, 56, 0.12);
     color: #9A4038;
-    opacity: 0.72;
   }
 
   .m-stem-vol-slider {
     flex: 1;
     min-width: 0;
-    height: 26px;
+    height: 40px;
     margin: 0;
     appearance: none;
     -webkit-appearance: none;
     background: transparent;
     cursor: pointer;
     touch-action: pan-y;
+    outline: none;
   }
 
   .m-stem-vol-slider::-webkit-slider-runnable-track {
-    height: 6px;
+    height: 11px;
     border-radius: 99px;
     background: linear-gradient(
       90deg,
       var(--sf-accent, #1E5EFF) 0%,
-      var(--sf-accent, #1E5EFF) var(--vol-pct, 66.67%),
+      var(--sf-accent-hi, var(--sf-accent, #1E5EFF)) var(--vol-pct, 66.67%),
       var(--sf-track, rgba(24, 34, 48, 0.18)) var(--vol-pct, 66.67%),
       var(--sf-track, rgba(24, 34, 48, 0.18)) 100%
     );
-    box-shadow: inset 0 1px 1.5px rgba(24, 36, 52, 0.16);
+    box-shadow: inset 0 1.5px 2.5px rgba(24, 36, 52, 0.18), 0 0.5px 0 rgba(255, 255, 255, 0.78);
   }
 
   .m-stem-vol-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 18px;
-    height: 18px;
-    margin-top: -6px;
+    width: 24px;
+    height: 24px;
+    margin-top: -6.5px;
     border-radius: 50%;
     background: #FFFFFF;
-    border: 2.5px solid var(--sf-accent, #1E5EFF);
-    box-shadow: 0 1px 4px rgba(18, 28, 42, 0.24);
+    border: 3px solid var(--sf-accent, #1E5EFF);
+    box-shadow: 0 2px 7px rgba(18, 28, 42, 0.28), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .m-stem-vol-slider:active::-webkit-slider-thumb,
+  .m-stem-vol-row.is-dragging .m-stem-vol-slider::-webkit-slider-thumb {
+    transform: scale(1.13);
+    box-shadow: 0 3px 10px rgba(18, 28, 42, 0.34), 0 0 0 3px rgba(255, 255, 255, 0.86);
+  }
+
+  .m-stem-vol-slider::-moz-range-track {
+    height: 11px;
+    border-radius: 99px;
+    background: var(--sf-track, rgba(24, 34, 48, 0.18));
+    box-shadow: inset 0 1.5px 2.5px rgba(24, 36, 52, 0.18);
+  }
+
+  .m-stem-vol-slider::-moz-range-progress {
+    height: 11px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--sf-accent, #1E5EFF), var(--sf-accent-hi, var(--sf-accent, #1E5EFF)));
+  }
+
+  .m-stem-vol-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 3px solid var(--sf-accent, #1E5EFF);
+    box-shadow: 0 2px 7px rgba(18, 28, 42, 0.28);
+  }
+
+  .m-stem-vol-row.is-zero .m-stem-vol-slider::-webkit-slider-thumb {
+    border-color: #88929C;
   }
 
   .m-stem-vol-val {
-    min-width: 38px;
-    text-align: right;
+    min-width: 44px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: var(--sf-tint, rgba(24, 34, 52, 0.08));
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-family: var(--font-mono);
     font-size: 11.5px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--sf-ink, var(--ink));
     flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform 0.1s ease, background 0.14s ease;
+  }
+
+  .m-stem-vol-val:active {
+    transform: scale(0.94);
+    background: rgba(255, 255, 255, 0.94);
+  }
+
+  .m-stem-vol-row.is-zero .m-stem-vol-val {
+    opacity: 0.70;
+    color: #7A4038;
   }
 
   /* 手机端四声部碎沙冰动态粒子层（严格 0 Canvas · 纯 DOM 多面体碎冰晶） */
@@ -1189,33 +1293,59 @@
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(22, 156, 107, 0.12);
-    color: #0E7A53;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 1px 2px rgba(24, 34, 48, 0.06);
+    color: var(--sf-accent, #0E7A53);
     flex-shrink: 0;
   }
 
   .stem-badge.muted {
-    background: rgba(24, 25, 29, 0.08);
+    background: rgba(255, 255, 255, 0.52);
+    border-color: rgba(255, 255, 255, 0.65);
     color: var(--ink-soft);
   }
 
   .stem-badge.resting {
-    background: rgba(217, 138, 22, 0.12);
+    background: rgba(255, 248, 234, 0.86);
+    border-color: rgba(217, 138, 22, 0.28);
     color: #9E5E05;
   }
 
   .stem-body {
     margin-top: 9px;
     padding-top: 9px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgba(255, 255, 255, 0.52);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 
   .stem-meter {
     width: 100%;
-    height: 10px;
+    height: 5px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.66);
+    border: 0.5px solid rgba(255, 255, 255, 0.80);
+    box-shadow: inset 0 1px 1.5px rgba(18, 30, 42, 0.10);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .stem-meter::-webkit-meter-bar {
+    background: rgba(255, 255, 255, 0.66);
+    border: 0;
+    border-radius: 99px;
+  }
+  .stem-meter::-webkit-meter-optimum-value,
+  .stem-meter::-webkit-meter-suboptimum-value,
+  .stem-meter::-webkit-meter-even-less-good-value {
+    background: linear-gradient(90deg, var(--sf-accent, #1E5EFF), var(--sf-accent-hi, var(--sf-accent, #1E5EFF)));
+    border-radius: 99px;
+  }
+  .stem-meter::-moz-meter-bar {
+    background: linear-gradient(90deg, var(--sf-accent, #1E5EFF), var(--sf-accent-hi, var(--sf-accent, #1E5EFF)));
+    border-radius: 99px;
   }
 
   .stem-select-row {
@@ -1226,28 +1356,30 @@
 
   .m-select {
     flex: 1;
-    height: 38px;
-    padding: 0 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(36, 48, 66, 0.16);
-    background: rgba(255, 255, 255, 0.78);
-    color: var(--ink);
+    height: 40px;
+    padding: 0 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    background: rgba(255, 255, 255, 0.84);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 1px 2px rgba(24, 34, 48, 0.06);
+    color: var(--sf-ink, var(--ink));
     font-family: var(--font-ui);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     min-width: 0;
   }
 
   .btn-audition {
-    height: 38px;
-    padding: 0 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(36, 48, 66, 0.16);
-    background: rgba(255, 255, 255, 0.84);
-    color: var(--ink);
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 1px 2px rgba(24, 34, 48, 0.06);
+    color: var(--sf-ink, var(--ink));
     font-family: var(--font-ui);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
   }
@@ -2239,6 +2371,28 @@
     color: #000 !important;
   }
 
+  body.raw-mode .m-stem-vol-row,
+  body.raw-mode .m-stem-vol-mute,
+  body.raw-mode .m-stem-vol-val {
+    background: #FFFFFF !important;
+    border: 1px solid #999 !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    color: #111 !important;
+  }
+
+  body.raw-mode .m-stem-vol-slider {
+    -webkit-appearance: auto !important;
+    appearance: auto !important;
+  }
+
+  body.raw-mode .stem-meter {
+    -webkit-appearance: auto !important;
+    appearance: auto !important;
+    height: 10px !important;
+    border-radius: 0 !important;
+  }
+
   body.raw-mode input,
   body.raw-mode meter,
   body.raw-mode progress {
@@ -2290,7 +2444,7 @@
     <div class="hdr-actions">
       <button type="button" class="hdr-btn" id="m-btn-raw">素颜</button>
       <button type="button" class="hdr-btn" id="m-btn-guide">指南</button>
-      <button type="button" class="hdr-btn comm" id="m-btn-community" data-open-community>进群</button>
+      <button type="button" class="hdr-btn comm" id="m-btn-community" data-open-community title="提建议、填共享建议表或加入 QQ 交流群 1140338577">交流</button>
       <button type="button" class="hdr-btn" id="m-btn-sound" aria-label="声音开关">
         <span class="hdr-dot"></span><span id="m-sound-txt">声音</span>
       </button>
@@ -2470,9 +2624,12 @@
           <div class="stem-body">
             <meter class="stem-meter" id="m-smeter-lead" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
             <div class="m-stem-vol-row" id="m-svol-row-lead">
-              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-lead" aria-label="主旋律静音开关" title="一键静音 / 恢复"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-lead" aria-label="主旋律静音开关" title="一键静音 / 恢复">
+                <svg class="ico-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+                <svg class="ico-muted" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+              </button>
               <input type="range" class="m-stem-vol-slider" id="m-svol-lead" min="0" max="150" step="1" value="100" aria-label="主旋律音量">
-              <span class="m-stem-vol-val" id="m-svol-val-lead" title="双击恢复 100%">100%</span>
+              <span class="m-stem-vol-val" id="m-svol-val-lead" role="button" tabindex="0" title="轻点恢复 100%">100%</span>
             </div>
             <div class="stem-select-row">
               <select class="m-select" id="m-timbre-lead" aria-label="主旋律乐器"></select>
@@ -2496,9 +2653,12 @@
           <div class="stem-body">
             <meter class="stem-meter" id="m-smeter-chord" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
             <div class="m-stem-vol-row" id="m-svol-row-chord">
-              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-chord" aria-label="和弦静音开关" title="一键静音 / 恢复"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-chord" aria-label="和弦静音开关" title="一键静音 / 恢复">
+                <svg class="ico-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+                <svg class="ico-muted" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+              </button>
               <input type="range" class="m-stem-vol-slider" id="m-svol-chord" min="0" max="150" step="1" value="100" aria-label="和弦音量">
-              <span class="m-stem-vol-val" id="m-svol-val-chord" title="双击恢复 100%">100%</span>
+              <span class="m-stem-vol-val" id="m-svol-val-chord" role="button" tabindex="0" title="轻点恢复 100%">100%</span>
             </div>
             <div class="stem-select-row">
               <select class="m-select" id="m-timbre-chord" aria-label="和弦乐器"></select>
@@ -2522,9 +2682,12 @@
           <div class="stem-body">
             <meter class="stem-meter" id="m-smeter-bass" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
             <div class="m-stem-vol-row" id="m-svol-row-bass">
-              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-bass" aria-label="贝斯静音开关" title="一键静音 / 恢复"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-bass" aria-label="贝斯静音开关" title="一键静音 / 恢复">
+                <svg class="ico-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+                <svg class="ico-muted" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+              </button>
               <input type="range" class="m-stem-vol-slider" id="m-svol-bass" min="0" max="150" step="1" value="100" aria-label="贝斯音量">
-              <span class="m-stem-vol-val" id="m-svol-val-bass" title="双击恢复 100%">100%</span>
+              <span class="m-stem-vol-val" id="m-svol-val-bass" role="button" tabindex="0" title="轻点恢复 100%">100%</span>
             </div>
             <div class="stem-select-row">
               <select class="m-select" id="m-timbre-bass" aria-label="贝斯乐器"></select>
@@ -2548,9 +2711,12 @@
           <div class="stem-body">
             <meter class="stem-meter" id="m-smeter-drums" min="0" max="100" low="35" high="78" optimum="20" value="0"></meter>
             <div class="m-stem-vol-row" id="m-svol-row-drums">
-              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-drums" aria-label="鼓组静音开关" title="一键静音 / 恢复"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+              <button type="button" class="m-stem-vol-mute" id="m-svol-mute-drums" aria-label="鼓组静音开关" title="一键静音 / 恢复">
+                <svg class="ico-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+                <svg class="ico-muted" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+              </button>
               <input type="range" class="m-stem-vol-slider" id="m-svol-drums" min="0" max="150" step="1" value="100" aria-label="鼓组音量">
-              <span class="m-stem-vol-val" id="m-svol-val-drums" title="双击恢复 100%">100%</span>
+              <span class="m-stem-vol-val" id="m-svol-val-drums" role="button" tabindex="0" title="轻点恢复 100%">100%</span>
             </div>
             <div class="stem-select-row">
               <select class="m-select" id="m-timbre-drums" aria-label="鼓组乐器"></select>
@@ -4286,14 +4452,134 @@
     };
 
     const sl = stemVolSliders[s];
+    const rowEl = stemVolRows[s];
     if (sl) {
       syncMobileStemVolUI(s, readMobileStemVol(s));
-      sl.addEventListener('input', () => applyMobileStemVol(sl.value, false, true, false));
-      sl.addEventListener('change', () => applyMobileStemVol(sl.value, true, false, false));
+      const setDragState = (on) => {
+        if (rowEl) rowEl.classList.toggle('is-dragging', on);
+      };
+      // 真机触摸横纵方向智能判别：横滑立即锁定顺滑调音（绝不误滚），纵滑放行页面滚动（并带 260ms 防误调护盾）
+      let tActive = false;
+      let tMode = 'idle'; // 'idle' | 'pending' | 'horiz' | 'vert'
+      let tStartX = 0;
+      let tStartY = 0;
+      let tStartPct = 100;
+      let vertSuppressUntil = 0;
+      const pctFromClientX = (cx) => {
+        const rect = sl.getBoundingClientRect();
+        const thumbHalf = 12;
+        const span = Math.max(24, rect.width - thumbHalf * 2);
+        const ratio = Math.max(0, Math.min(1, (cx - rect.left - thumbHalf) / span));
+        return Math.round(ratio * 150);
+      };
+      const restoreStartPct = () => {
+        if (Math.round(readMobileStemVol(s) * 100) !== tStartPct || Number(sl.value) !== tStartPct) {
+          applyMobileStemVol(tStartPct, false, false, false);
+        }
+      };
+
+      sl.addEventListener('touchstart', (ev) => {
+        if (!ev.touches || ev.touches.length !== 1) return;
+        const pt = ev.touches[0];
+        tActive = true;
+        tMode = 'pending';
+        tStartX = pt.clientX;
+        tStartY = pt.clientY;
+        tStartPct = Math.round(readMobileStemVol(s) * 100);
+        vertSuppressUntil = 0;
+      }, { passive: true });
+
+      sl.addEventListener('touchmove', (ev) => {
+        if (!tActive || !ev.touches || !ev.touches.length) return;
+        const pt = ev.touches[0];
+        const dx = pt.clientX - tStartX;
+        const dy = pt.clientY - tStartY;
+        if (tMode === 'pending') {
+          if (Math.hypot(dx, dy) < 6) return;
+          if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+            tMode = 'vert';
+            vertSuppressUntil = performance.now() + 280;
+            setDragState(false);
+            restoreStartPct();
+            return;
+          }
+          tMode = 'horiz';
+          setDragState(true);
+        }
+        if (tMode === 'horiz') {
+          ev.preventDefault();
+          applyMobileStemVol(pctFromClientX(pt.clientX), false, true, false);
+        }
+      }, { passive: false });
+
+      const finishTouch = (ev) => {
+        if (!tActive) return;
+        const mode = tMode;
+        const isCancel = ev.type === 'touchcancel';
+        tActive = false;
+        tMode = 'idle';
+        setDragState(false);
+        if (mode === 'vert' || (isCancel && mode === 'pending')) {
+          vertSuppressUntil = performance.now() + 280;
+          restoreStartPct();
+          requestAnimationFrame(restoreStartPct);
+          return;
+        }
+        if (mode === 'pending' && ev.changedTouches && ev.changedTouches.length) {
+          applyMobileStemVol(pctFromClientX(ev.changedTouches[0].clientX), true, true, true);
+          return;
+        }
+        if (mode === 'horiz') {
+          applyMobileStemVol(sl.value, true, false, false);
+        }
+      };
+      sl.addEventListener('touchend', finishTouch, { passive: true });
+      sl.addEventListener('touchcancel', finishTouch, { passive: true });
+
+      sl.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType === 'touch') return;
+        ev.stopPropagation();
+        setDragState(true);
+      });
+      sl.addEventListener('pointerup', () => setDragState(false));
+      sl.addEventListener('pointercancel', () => {
+        setDragState(false);
+        if (performance.now() < vertSuppressUntil) restoreStartPct();
+      });
+      sl.addEventListener('blur', () => setDragState(false));
+      sl.addEventListener('input', () => {
+        if (tMode === 'vert' || performance.now() < vertSuppressUntil) {
+          restoreStartPct();
+          return;
+        }
+        if (tMode === 'pending') {
+          syncMobileStemVolUI(s, tStartPct / 100);
+          return;
+        }
+        applyMobileStemVol(sl.value, false, true, false);
+      });
+      sl.addEventListener('change', () => {
+        if (tMode === 'vert' || performance.now() < vertSuppressUntil) {
+          restoreStartPct();
+          return;
+        }
+        setDragState(false);
+        applyMobileStemVol(sl.value, true, false, false);
+      });
       sl.addEventListener('dblclick', () => applyMobileStemVol(100, true, true, true));
     }
     if (stemVolVals[s]) {
-      stemVolVals[s].addEventListener('dblclick', () => applyMobileStemVol(100, true, true, true));
+      const reset100 = () => {
+        if (Math.round(readMobileStemVol(s) * 100) !== 100) {
+          applyMobileStemVol(100, true, true, true);
+        }
+        stemVolVals[s].blur();
+      };
+      stemVolVals[s].addEventListener('click', reset100);
+      stemVolVals[s].addEventListener('dblclick', () => {
+        applyMobileStemVol(100, true, true, true);
+        stemVolVals[s].blur();
+      });
     }
     if (stemVolMutes[s]) {
       stemVolMutes[s].addEventListener('click', () => {
