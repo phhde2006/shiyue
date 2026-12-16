@@ -2565,13 +2565,13 @@
           <!-- 视图 3: 贝斯 DJ 共振扫频滑块 -->
           <div class="orch-view" id="ov-bass">
             <div class="big-touch-pad big-range-grid" id="big-range-grid"></div>
-            <span class="pad-badge" id="bass-pad-badge">左右扫频 · 上下共振</span>
+            <span class="pad-badge" id="bass-pad-badge">左右扫频 · 上下共振 · 贝斯即兴</span>
           </div>
 
           <!-- 视图 4: 16 段频谱聚焦 -->
           <div class="orch-view" id="ov-drums">
             <div class="big-touch-pad big-meter-grid" id="big-meter-grid"></div>
-            <span class="pad-badge" id="drums-pad-badge">按住频柱增强 7 dB</span>
+            <span class="pad-badge" id="drums-pad-badge">按住频柱 +7dB 聚焦并敲鼓</span>
           </div>
         </div>
       </div>
@@ -2900,7 +2900,7 @@
 <div id="m-ice-shave-layer" aria-hidden="true"></div>
 
 <!-- 共享音频/曲谱内核（立即可交互） + 云端静态分片曲库 + 离线真采样包异步后台流式加载（秒开首屏零阻塞） -->
-<script src="./core/symphony-audio-engine.js?v=20261215.2"></script>
+<script src="./core/symphony-audio-engine.js?v=20261216.1"></script>
 <script>SymphonyAudioEngine.preloadLocalBanks();</script>
 <script src="./core/symphony-director-pack.js"></script>
 <script src="./core/midi-cloud-catalog.js?v=20261215.2"></script>
@@ -3460,6 +3460,7 @@
   const bigMeterGrid = document.getElementById('big-meter-grid');
   const bigMeters = [];
   const bigMeterCols = [];
+  const bigMeterImpulse = new Float32Array(16);
   for (let i = 0; i < 16; i++) {
     const col = document.createElement('div');
     col.className = 'big-meter-col';
@@ -3567,62 +3568,106 @@
   bigCheckGrid.addEventListener('pointerup', endChordPaint);
   bigCheckGrid.addEventListener('pointercancel', endChordPaint);
 
-  // 贝斯 DJ 共振扫频
+  // 贝斯 DJ 共振扫频 + 声像摆动 + 高穿透贝斯即兴拨弦（同步桌面端）
   let djActive = false;
   let djNx = 0.5, djNy = 0.5;
-  function updateDjAt(clientX, clientY) {
+  let lastDjStepCol = -1;
+  let lastDjAudioMs = 0;
+  function formatDjHz(hz) {
+    return hz >= 1000 ? `${(hz / 1000).toFixed(1)}kHz` : `${Math.round(hz)}Hz`;
+  }
+  function updateDjAt(clientX, clientY, isStart) {
     const rect = bigRangeGrid.getBoundingClientRect();
     djNx = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
     djNy = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / Math.max(1, rect.height)));
     audio.ensureContext();
-    audio.setDjFilter(true, djNx, djNy);
-    document.getElementById('bass-pad-badge').textContent = `DJ 扫频 ${Math.round(djNx * 100)}% · 共振 ${Math.round(djNy * 100)}%`;
+    const col = Math.min(11, Math.max(0, Math.floor(djNx * 12)));
+    const nowMs = performance.now();
+    if (audio.playing) {
+      audio.setDjFilter(true, djNx, djNy);
+      const cutoff = 180 * Math.pow(14500 / 180, djNx);
+      const qVal = (1.8 + djNy * 11.2).toFixed(1);
+      const panPct = Math.round((djNx * 2 - 1) * 78);
+      const panStr = panPct === 0 ? 'C' : (panPct < 0 ? `L${-panPct}` : `R${panPct}`);
+      document.getElementById('bass-pad-badge').textContent = `DJ ${formatDjHz(cutoff)} · Q${qVal} · ${panStr}`;
+      if (isStart || (col !== lastDjStepCol && nowMs - lastDjAudioMs > 95)) {
+        lastDjStepCol = col;
+        lastDjAudioMs = nowMs;
+        audio.triggerImprovisation('bass', col, 0.98);
+      }
+    } else {
+      if (isStart || (col !== lastDjStepCol && nowMs - lastDjAudioMs > 95)) {
+        lastDjStepCol = col;
+        lastDjAudioMs = nowMs;
+        audio.triggerImprovisation('bass', col, 0.92);
+        document.getElementById('bass-pad-badge').textContent = `贝斯即兴 · 频段 #${col + 1}`;
+      }
+    }
   }
   bigRangeGrid.addEventListener('pointerdown', (e) => {
     djActive = true;
+    lastDjStepCol = -1;
     bigRangeGrid.setPointerCapture(e.pointerId);
-    updateDjAt(e.clientX, e.clientY);
+    updateDjAt(e.clientX, e.clientY, true);
   });
   bigRangeGrid.addEventListener('pointermove', (e) => {
-    if (djActive) updateDjAt(e.clientX, e.clientY);
+    if (djActive) updateDjAt(e.clientX, e.clientY, false);
   });
   const endDj = () => {
     if (!djActive) return;
     djActive = false;
+    lastDjStepCol = -1;
     audio.setDjFilter(false, 0.5, 0.5);
-    document.getElementById('bass-pad-badge').textContent = '左右扫频 · 上下共振';
+    document.getElementById('bass-pad-badge').textContent = '左右扫频 · 上下共振 · 贝斯即兴';
   };
   bigRangeGrid.addEventListener('pointerup', endDj);
   bigRangeGrid.addEventListener('pointercancel', endDj);
 
-  // 频谱 +7dB 聚焦
+  // 频谱 +7dB 聚焦 + 触击即兴敲鼓与冲击波（同步桌面端 24 柱频谱峡谷手感）
   let focusingMeter = false;
   let focusColIdx = null;
-  function focusMeterAt(clientX) {
+  let lastMeterDrumMs = 0;
+  function triggerMeterColumnImpulse(idx) {
+    for (let i = 0; i < 16; i++) {
+      const d = Math.abs(i - idx);
+      if (d <= 3) {
+        bigMeterImpulse[i] = Math.min(1, Math.max(bigMeterImpulse[i], Math.cos((d / 3.5) * Math.PI * 0.5) * 0.85));
+      }
+    }
+  }
+  function focusMeterAt(clientX, isStart) {
     const rect = bigMeterGrid.getBoundingClientRect();
     const idx = Math.max(0, Math.min(15, Math.floor(((clientX - rect.left) / Math.max(1, rect.width)) * 16)));
-    if (idx === focusColIdx) return;
+    if (!isStart && idx === focusColIdx) return;
     focusColIdx = idx;
     bigMeterCols.forEach((c, i) => c.classList.toggle('focused', i === idx));
     const mappedBand = Math.round((idx / 15) * 23);
     audio.ensureContext();
     audio.setFocusBand(mappedBand);
-    document.getElementById('drums-pad-badge').textContent = `频段 #${idx + 1} 已叠加 +7dB 聚焦`;
+    const nowMs = performance.now();
+    if (isStart || nowMs - lastMeterDrumMs > 110) {
+      lastMeterDrumMs = nowMs;
+      const drumIdx = Math.min(11, Math.floor((idx / 16) * 12));
+      audio.triggerImprovisation('drums', drumIdx, 0.95);
+      triggerMeterColumnImpulse(idx);
+    }
+    const zone = idx < 5 ? '底鼓' : (idx < 11 ? '军鼓' : '镲片');
+    document.getElementById('drums-pad-badge').textContent = `${zone} · 频段 #${idx + 1} (+7dB)`;
   }
   bigMeterGrid.addEventListener('pointerdown', (e) => {
     focusingMeter = true;
     bigMeterGrid.setPointerCapture(e.pointerId);
-    focusMeterAt(e.clientX);
+    focusMeterAt(e.clientX, true);
   });
   bigMeterGrid.addEventListener('pointermove', (e) => {
-    if (focusingMeter) focusMeterAt(e.clientX);
+    if (focusingMeter) focusMeterAt(e.clientX, false);
   });
   const endFocusMeter = () => {
     focusingMeter = false;
     focusColIdx = null;
     bigMeterCols.forEach((c) => c.classList.remove('focused'));
     audio.setFocusBand(null);
-    document.getElementById('drums-pad-badge').textContent = '按住频柱增强 7 dB';
+    document.getElementById('drums-pad-badge').textContent = '按住频柱 +7dB 聚焦并敲鼓';
   };
   bigMeterGrid.addEventListener('pointerup', endFocusMeter);
   bigMeterGrid.addEventListener('pointercancel', endFocusMeter);
@@ -5094,10 +5139,12 @@
         }
       } else if (appState.orchView === 'drums') {
         for (let i = 0; i < 16; i++) {
+          bigMeterImpulse[i] *= 0.87;
           const idx24 = Math.min(23, Math.round((i / 15) * 23));
           const sv = frame.playing ? (spec24[idx24] || 0) : (0.2 + 0.35 * Math.abs(Math.sin(t * 2.2 + i * 0.4)));
           const boost = (focusColIdx === i) ? 1.25 : 1;
-          bigMeters[i].value = Math.round(Math.max(4, Math.min(100, sv * 100 * boost * playingBoost + 6)));
+          const combined = Math.min(1, sv * boost * playingBoost + bigMeterImpulse[i] * 0.72);
+          bigMeters[i].value = Math.round(Math.max(4, Math.min(100, combined * 100 + 6)));
         }
       }
     }

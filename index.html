@@ -1660,8 +1660,7 @@
   }
 
   .quad-box.quad-solo-match > .orch-radio-grid,
-  .quad-box.quad-solo-match > .orch-range-grid,
-  .quad-box.quad-solo-match > .orch-meter-grid {
+  .quad-box.quad-solo-match > .orch-range-grid {
     position: relative;
     z-index: 2;
   }
@@ -1910,7 +1909,7 @@
     flex-shrink: 0;
   }
 
-  /* 象限 3（左下）：贝斯滑块磁流阵 (10×6 range，与「滑块磁流」单独页同款精致比例、防重叠与 4 法则) */
+  /* 象限 3（左下）：贝斯滑块磁流阵 (10×6 range，保留 4 法则物理波场 + 放歌 DJ 共振扫频与声像摆动) */
   .orch-range-grid {
     flex: 1;
     min-height: 0;
@@ -1921,8 +1920,16 @@
     align-items: center;
     justify-items: center;
     padding: 6px 10px;
+    cursor: grab;
     touch-action: none;
     transform-style: preserve-3d;
+    border-radius: 6px;
+    transition: background 0.14s ease;
+  }
+
+  .orch-range-grid.is-dj {
+    cursor: grabbing;
+    background: radial-gradient(circle at var(--dj-x, 50%) var(--dj-y, 50%), rgba(109, 74, 255, 0.18), transparent 58%);
   }
 
   .orch-range-cell {
@@ -1954,43 +1961,54 @@
     transform: translateZ(24px) rotate(0deg) scale(0.92) !important;
   }
 
-  /* 象限 4（右下）：鼓组仪表浮雕海 (10×7 横向 <meter>，与「仪表浮雕」单独页同款绿/黄/红三色浮雕与 4 法则) */
+  /* 象限 4（右下）：原生三色频谱峡谷 (24 × 竖排 <meter>，高对比律动视觉 + 悬停 +7dB 频段聚焦 + 点击敲鼓) */
   .orch-meter-grid {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    grid-template-rows: repeat(7, 1fr);
-    gap: 5px 8px;
-    padding: 7px 11px;
-    align-items: center;
-    justify-items: center;
-    touch-action: none;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 2px;
+    padding: 2px 3px;
+    align-items: stretch;
+    justify-items: stretch;
     overflow: hidden;
     transform-style: preserve-3d;
+    --meter-len: 146px;
   }
 
   .orch-meter-slot {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-width: 0;
     min-height: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    overflow: visible;
     contain: layout style;
     transform-style: preserve-3d;
+    transition: background 0.12s ease;
+  }
+
+  .orch-meter-slot:hover,
+  .orch-meter-slot.is-focused {
+    background: rgba(30, 94, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(30, 94, 255, 0.42);
   }
 
   .orch-meter-bar {
-    width: 100%;
-    height: 15px;
-    cursor: pointer;
-    transform: translateZ(var(--z, 0px)) scaleY(var(--sy, 1));
+    width: var(--meter-len, 146px);
+    height: 13px;
+    flex-shrink: 0;
+    transform: translateZ(var(--z, 0px)) rotate(-90deg);
+    transform-origin: center center;
+    pointer-events: auto;
     will-change: transform;
   }
 
   body.iso-mode .orch-meter-bar {
-    filter: drop-shadow(0 8px 6px rgba(20, 22, 28, 0.14));
+    filter: drop-shadow(0 6px 5px rgba(20, 22, 28, 0.16));
   }
 
   /* -------- 场景 1: 滑块磁流 <input type="range"> -------- */
@@ -3598,10 +3616,13 @@
     filter: none !important;
   }
 
-  body.raw-mode .native-meter,
-  body.raw-mode .orch-meter-bar {
+  body.raw-mode .native-meter {
     --sy: 1 !important;
     transform: none !important;
+  }
+
+  body.raw-mode .orch-meter-bar {
+    transform: rotate(-90deg) !important;
   }
 
   body.raw-mode .wing-det,
@@ -3886,7 +3907,7 @@
     .orch-check { width: 14px; height: 14px; }
     .orch-range-grid { padding: 3px 6px; gap: 1px 3px; }
     .orch-range { --rs: 0.55; }
-    .orch-meter-grid { gap: 3px 5px; padding: 4px 8px; }
+    .orch-meter-grid { gap: 1.5px; padding: 2px 2px; }
     .orch-meter-bar { height: 11px; }
     .quad-mode-btn { font-size: 9px; padding: 1px 4px; }
   }
@@ -5496,22 +5517,16 @@
                   </span>
                   <span class="quad-badge" id="orch-dj-badge"></span>
                 </legend>
-                <div class="orch-range-grid" id="orch-range-grid" title="悬停磁引或拖动任意滑块掀起物理波浪"></div>
+                <div class="orch-range-grid" id="orch-range-grid" title="放歌时按住拖拽触发 DJ 滤波扫频、声像摆动与贝斯即兴加花；悬停磁引或拖动滑块掀起波浪"></div>
               </fieldset>
 
-              <!-- 第 4 象限（右下）：鼓组仪表浮雕海 (10×7 横向 meter，1:1 对齐「仪表浮雕」) -->
-              <fieldset class="quad-box quad-solo-match" id="quad-meter" data-orch-role="象限4 · 仪表浮雕海">
+              <!-- 第 4 象限（右下）：录音室架子鼓 · 原生三色频谱峡谷 (24 竖排 meter) -->
+              <fieldset class="quad-box" id="quad-meter" data-orch-role="象限4 · 原生三色频谱峡谷">
                 <legend class="quad-legend">
                   <span id="quad-title-drums">录音室架子鼓</span>
-                  <span class="quad-mode-bar" id="orch-meter-modes" role="group" aria-label="仪表浮雕法则切换">
-                    <button type="button" class="quad-mode-btn active" data-qmode="tsunami" title="三色海啸 · 点击掀起三色海浪">海啸</button>
-                    <button type="button" class="quad-mode-btn" data-qmode="volcano" title="3D 火山 · 移动抬高波峰">火山</button>
-                    <button type="button" class="quad-mode-btn" data-qmode="spectrum" title="频谱瀑布 · 点击叠加频段">瀑布</button>
-                    <button type="button" class="quad-mode-btn" data-qmode="spiral" title="双星旋臂 · 拖动旋臂中心">旋臂</button>
-                  </span>
                   <span class="quad-badge" id="orch-meter-badge"></span>
                 </legend>
-                <div class="orch-meter-grid" id="orch-meter-grid" title="滑过掀纹或点击溅起三色浮雕海浪并触发鼓点"></div>
+                <div class="orch-meter-grid" id="orch-meter-grid" title="悬停任意频柱可 +7dB 实时聚焦该频段；点击频柱可即兴敲击鼓点"></div>
               </fieldset>
             </div>
           </div>
@@ -5907,7 +5922,7 @@
 </div>
 
 <!-- 共享核心模块 1：音频 DSP、MIDI 解析、18 套真实乐器与黑胶离线母带引擎 (SymphonyAudioEngine) -->
-<script src="./core/symphony-audio-engine.js?v=20261215.2"></script>
+<script src="./core/symphony-audio-engine.js?v=20261216.1"></script>
 <script>SymphonyAudioEngine.preloadLocalBanks();</script>
 
 <!-- 共享核心模块 2：内置曲谱库与演出导演 (SymphonyDirectorPack) -->
@@ -6510,9 +6525,7 @@
     const RNG_COLS = 10;
     const RNG_ROWS = 6;
     const RNG_N = RNG_COLS * RNG_ROWS;
-    const MTR_COLS = 10;
-    const MTR_ROWS = 7;
-    const MTR_N = MTR_COLS * MTR_ROWS;
+    const MTR_N = 24;
 
     const symphonyAudio = new window.SymphonyAudioEngine();
     const directorPack = window.SymphonyDirectorPack;
@@ -6545,7 +6558,6 @@
     const meterGrid = document.getElementById('orch-meter-grid');
     const radioModeBar = document.getElementById('orch-radio-modes');
     const rangeModeBar = document.getElementById('orch-range-modes');
-    const meterModeBar = document.getElementById('orch-meter-modes');
     const btnResetWave = document.getElementById('btn-reset-wave');
     const waveBadge = document.getElementById('orch-wave-badge');
     const chordBadge = document.getElementById('orch-chord-badge');
@@ -6833,20 +6845,19 @@
     let rngPx = 0.5;
     let rngPy = 0.5;
     let rngLockedIdx = -1;
+    let djPointerActive = false;
+    let djPointerId = null;
+    let djNx = 0.5;
+    let djNy = 0.5;
+    let lastRngStepCol = -1;
     let lastRngAudioMs = 0;
 
+    const meterSlots = [];
     const meterNodes = [];
-    const mtrU = new Float32Array(MTR_N);
-    const mtrV = new Float32Array(MTR_N);
-    const mtrNextU = new Float32Array(MTR_N);
-    const mtrSpecCols = new Float32Array(MTR_COLS);
+    const meterImpulse = new Float32Array(MTR_N);
     const lastMeterVal = new Int16Array(MTR_N).fill(-1);
     const lastMeterZ = new Int16Array(MTR_N).fill(9999);
-    let mtrMode = 'tsunami'; // 'tsunami' | 'volcano' | 'spectrum' | 'spiral'
-    let mtrPointerIn = false;
-    let mtrPx = 0.5;
-    let mtrPy = 0.5;
-    let lastMtrAudioMs = 0;
+    let focusBandIdx = null;
 
     const lastStemMeter = { lead: -1, chord: -1, bass: -1, drums: -1 };
     let lastProgVal = -1;
@@ -7317,7 +7328,12 @@
     }
 
     function updateMeterLength() {
-      // 象限 4 已重构为与「仪表浮雕」单独页同款的 10×7 横向 2D 浮雕海矩阵，无需旋转长度计算
+      if (!meterGrid) return;
+      const rect = meterGrid.getBoundingClientRect();
+      if (rect.height > 40) {
+        const len = Math.max(76, Math.min(280, Math.floor(rect.height - 14)));
+        meterGrid.style.setProperty('--meter-len', len + 'px');
+      }
     }
 
     function injectOrchRangeWave(nx, ny, strength = 1.25, silent = false) {
@@ -7334,30 +7350,23 @@
       if (!silent) {
         symphonyAudio.ensureContext();
         symphonyAudio.setMuted(!state.soundEnabled);
-        symphonyAudio.triggerImprovisation('bass', cc % 12, 0.8);
+        symphonyAudio.triggerImprovisation('bass', cc % 12, symphonyAudio.playing ? 0.98 : 0.9);
       }
     }
 
-    function injectOrchMeterSplash(nx, ny, power = 1.35, silent = false) {
-      const cc = Math.min(MTR_COLS - 1, Math.max(0, Math.floor(nx * MTR_COLS)));
-      const rr = Math.min(MTR_ROWS - 1, Math.max(0, Math.floor(ny * MTR_ROWS)));
-      for (let r = Math.max(0, rr - 2); r <= Math.min(MTR_ROWS - 1, rr + 2); r++) {
-        for (let c = Math.max(0, cc - 2); c <= Math.min(MTR_COLS - 1, cc + 2); c++) {
-          const d = Math.hypot(r - rr, c - cc);
-          if (d < 2.6) {
-            mtrV[r * MTR_COLS + c] += Math.cos((d / 2.6) * Math.PI * 0.5) * power;
-          }
+    function injectOrchMeterSplash(nx, ny, power = 1.0, silent = false) {
+      const center = Math.min(MTR_N - 1, Math.max(0, Math.floor(nx * MTR_N)));
+      for (let i = 0; i < MTR_N; i++) {
+        const d = Math.abs(i - center);
+        if (d <= 4) {
+          const boost = Math.cos((d / 4.5) * Math.PI * 0.5) * Math.min(1.0, power * 0.65);
+          meterImpulse[i] = Math.min(1.0, Math.max(meterImpulse[i], boost));
         }
-      }
-      if (mtrMode === 'spectrum') {
-        mtrSpecCols[cc] = 1.0;
-        if (cc > 0) mtrSpecCols[cc - 1] = Math.max(mtrSpecCols[cc - 1], 0.78);
-        if (cc < MTR_COLS - 1) mtrSpecCols[cc + 1] = Math.max(mtrSpecCols[cc + 1], 0.78);
       }
       if (!silent) {
         symphonyAudio.ensureContext();
         symphonyAudio.setMuted(!state.soundEnabled);
-        symphonyAudio.triggerImprovisation('drums', Math.min(11, Math.floor((cc / MTR_COLS) * 12)), 0.9);
+        symphonyAudio.triggerImprovisation('drums', Math.min(11, Math.floor((center / MTR_N) * 12)), 0.94);
       }
     }
 
@@ -7413,22 +7422,6 @@
         });
       }
       injectOrchRangeWave(0.5, 0.5, 1.15, true);
-    }
-
-    function setMeterQuadMode(nextMode) {
-      mtrMode = nextMode;
-      if (meterModeBar) {
-        meterModeBar.querySelectorAll('.quad-mode-btn').forEach((b) => {
-          b.classList.toggle('active', b.dataset.qmode === nextMode);
-        });
-      }
-      if (nextMode === 'spectrum') {
-        for (let c = 0; c < MTR_COLS; c++) {
-          mtrSpecCols[c] = 0.42 + Math.sin(c * 0.72) * 0.34;
-        }
-      } else {
-        injectOrchMeterSplash(0.5, 0.5, 1.25, true);
-      }
     }
 
     function build() {
@@ -7507,21 +7500,44 @@
             symphonyAudio.setMuted(!state.soundEnabled);
             rngLockedIdx = idx;
             inp.classList.add('locked');
+            djPointerActive = true;
+            djPointerId = null;
+            lastRngStepCol = -1;
+            rangeGrid.classList.add('is-dj');
             quadEls.bass.classList.add('is-engaged');
+            updateDjFromPointer(ev, true);
+            if (symphonyAudio.playing) {
+              emitDirectorEvent({ type: 'dj_scrub' });
+            }
           });
 
           inp.addEventListener('input', () => {
-            const norm = (Number(inp.value) - 50) / 50;
+            const val01 = Number(inp.value) / 100;
+            const norm = (val01 - 0.5) * 2;
             rngU[idx] = norm * 1.45;
             rngV[idx] = norm * 0.45;
             if (c > 0) rngV[idx - 1] += norm * 0.30;
             if (c < RNG_COLS - 1) rngV[idx + 1] += norm * 0.30;
             if (r > 0) rngV[idx - RNG_COLS] += norm * 0.30;
             if (r < RNG_ROWS - 1) rngV[idx + RNG_COLS] += norm * 0.30;
+
+            // 放歌时拖动任意滑块也实时驱动 DJ 共振滤波扫频与立体声像摆动
+            if (symphonyAudio.playing) {
+              const mixX = Math.max(0, Math.min(1, ((c + 0.5) / RNG_COLS) * 0.35 + val01 * 0.65));
+              const mixY = Math.max(0, Math.min(1, 1 - (r + 0.5) / RNG_ROWS * 0.5 + (val01 - 0.5) * 0.4));
+              applyDjFilterVisual(mixX, 1 - mixY);
+            }
+
             const nowMs = performance.now();
-            if (nowMs - lastRngAudioMs > 95) {
+            if (nowMs - lastRngAudioMs > 85) {
               lastRngAudioMs = nowMs;
-              symphonyAudio.triggerImprovisation('bass', c % 12, 0.65);
+              const noteIdx = Math.min(11, Math.max(0, Math.floor(val01 * 11.99)));
+              const res = symphonyAudio.triggerImprovisation('bass', noteIdx, symphonyAudio.playing ? 0.98 : 0.9);
+              if (!symphonyAudio.playing && res) {
+                djBadge.textContent = `贝斯即兴 · ${midiToNoteLabel(res.midi)}`;
+                djBadge.classList.remove('hot');
+                djBadge.classList.add('active');
+              }
             }
           });
 
@@ -7532,82 +7548,81 @@
       }
       rangeGrid.appendChild(rngFrag);
 
-      window.addEventListener('pointerup', () => {
-        if (rngLockedIdx >= 0 && rangeNodes[rngLockedIdx]) {
-          rangeNodes[rngLockedIdx].classList.remove('locked');
-        }
-        rngLockedIdx = -1;
-        if (quadEls.bass) quadEls.bass.classList.remove('is-engaged');
-      });
-
-      // 4) 构建象限 4：10×7 = 70 × 横向原生 <meter>（与「仪表浮雕」单独页同款 2D 三色海浪）
+      // 4) 构建象限 4：24 × 竖排原生 <meter> 三色频谱峡谷（强视觉对比 + 悬停 +7dB 频段聚焦 + 点击敲鼓）
       const mtrFrag = document.createDocumentFragment();
-      for (let r = 0; r < MTR_ROWS; r++) {
-        for (let c = 0; c < MTR_COLS; c++) {
-          const slot = document.createElement('div');
-          slot.className = 'orch-meter-slot';
-          const m = document.createElement('meter');
-          m.min = 0;
-          m.max = 1;
-          m.low = 0.34;
-          m.high = 0.67;
-          m.optimum = 0.12;
-          m.value = 0.25;
-          m.className = 'orch-meter-bar';
-          m.dataset.r = String(r);
-          m.dataset.c = String(c);
-          m.dataset.orchRole = `仪表浮雕海 (${r + 1},${c + 1})`;
-          m.setAttribute('aria-label', `鼓组仪表浮雕 ${r + 1}-${c + 1}`);
-          slot.appendChild(m);
-          mtrFrag.appendChild(slot);
-          meterNodes.push(m);
-        }
+      const bandCenters = window.SymphonyAudioEngine.BAND_CENTERS_24;
+      for (let i = 0; i < MTR_N; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'orch-meter-slot';
+        slot.dataset.band = String(i);
+        const hzLabel = formatHz(bandCenters[i]);
+
+        const m = document.createElement('meter');
+        m.min = 0;
+        m.max = 1;
+        m.low = 0.34;
+        m.high = 0.72;
+        m.optimum = 0.18;
+        m.value = 0.08;
+        m.className = 'orch-meter-bar';
+        m.dataset.band = String(i);
+        m.dataset.orchRole = `三色频谱柱 #${i + 1} · ${hzLabel}`;
+        m.setAttribute('aria-label', `频谱柱 ${hzLabel}`);
+
+        slot.addEventListener('pointerenter', () => {
+          focusBandIdx = i;
+          symphonyAudio.setFocusBand(i);
+          meterSlots.forEach((s, idx) => s.classList.toggle('is-focused', idx === i));
+          meterBadge.textContent = `聚焦 ${hzLabel} (+7dB)`;
+          meterBadge.classList.add('active');
+          quadEls.drums.classList.add('is-engaged');
+        });
+
+        slot.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault();
+          symphonyAudio.ensureContext();
+          symphonyAudio.setMuted(!state.soundEnabled);
+          const drumIdx = Math.min(11, Math.floor((i / MTR_N) * 12));
+          symphonyAudio.triggerImprovisation('drums', drumIdx, 0.96);
+          injectOrchMeterSplash((i + 0.5) / MTR_N, 0.5, 1.35, true);
+          const zone = i < 8 ? '底鼓重击' : (i < 16 ? '军鼓爆裂' : '镲片脆响');
+          meterBadge.textContent = `${zone} · ${hzLabel}`;
+          meterBadge.classList.add('hot');
+          quadEls.drums.classList.add('is-engaged');
+          setTimeout(() => {
+            meterBadge.classList.remove('hot');
+            if (focusBandIdx === i) {
+              meterBadge.textContent = `聚焦 ${hzLabel} (+7dB)`;
+              meterBadge.classList.add('active');
+            }
+          }, 380);
+        });
+
+        slot.appendChild(m);
+        mtrFrag.appendChild(slot);
+        meterSlots.push(slot);
+        meterNodes.push(m);
       }
       meterGrid.appendChild(mtrFrag);
 
-      meterGrid.addEventListener('pointermove', (e) => {
-        const rect = meterGrid.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        mtrPx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        mtrPy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-        mtrPointerIn = true;
-        if (mtrMode === 'tsunami') {
-          const cc = Math.min(MTR_COLS - 1, Math.max(0, Math.floor(mtrPx * MTR_COLS)));
-          const rr = Math.min(MTR_ROWS - 1, Math.max(0, Math.floor(mtrPy * MTR_ROWS)));
-          mtrV[rr * MTR_COLS + cc] += 0.36;
-        }
-      });
-
       meterGrid.addEventListener('pointerleave', () => {
-        mtrPointerIn = false;
+        focusBandIdx = null;
+        symphonyAudio.setFocusBand(null);
+        meterSlots.forEach((s) => s.classList.remove('is-focused'));
         meterBadge.textContent = '';
-        meterBadge.classList.remove('active');
+        meterBadge.classList.remove('active', 'hot');
         quadEls.drums.classList.remove('is-engaged');
       });
 
-      meterGrid.addEventListener('pointerdown', (e) => {
-        const rect = meterGrid.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-        injectOrchMeterSplash(nx, ny, 1.4, false);
-        quadEls.drums.classList.add('is-engaged');
-        const zone = nx < 0.34 ? '底鼓浪峰' : (nx < 0.67 ? '军鼓潮涌' : '镲片水花');
-        meterBadge.textContent = zone;
-        meterBadge.classList.add('active');
-        setTimeout(() => {
-          if (!mtrPointerIn) {
-            meterBadge.textContent = '';
-            meterBadge.classList.remove('active');
-            quadEls.drums.classList.remove('is-engaged');
-          }
-        }, 650);
-      });
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(updateMeterLength);
+        ro.observe(meterGrid);
+      }
+      window.addEventListener('resize', updateMeterLength);
 
       injectOrchRangeWave(0.5, 0.5, 1.2, true);
-      injectOrchMeterSplash(0.5, 0.5, 1.25, true);
 
-      // 2/3/4 象限法则切换栏事件绑定（第 1 象限保持不变）
+      // 2/3 象限法则切换栏事件绑定（第 1 象限与第 4 象限保持经典专注）
       if (radioModeBar) {
         radioModeBar.addEventListener('click', (e) => {
           const btn = e.target.closest('.quad-mode-btn');
@@ -7623,15 +7638,6 @@
           if (!btn || !btn.dataset.qmode) return;
           e.stopPropagation();
           setRangeQuadMode(btn.dataset.qmode);
-          btn.blur();
-        });
-      }
-      if (meterModeBar) {
-        meterModeBar.addEventListener('click', (e) => {
-          const btn = e.target.closest('.quad-mode-btn');
-          if (!btn || !btn.dataset.qmode) return;
-          e.stopPropagation();
-          setMeterQuadMode(btn.dataset.qmode);
           btn.blur();
         });
       }
@@ -8187,8 +8193,106 @@
       checkGrid.addEventListener('pointercancel', endCheckPaint);
 
       // -----------------------------------------------------------------
-      // 第 3 象限（左下）交互：与「滑块磁流」单独页 1:1 同款 4 法则交互
+      // 第 3 象限（左下）交互：滑块磁流 4 法则 + 放歌时 DJ 共振滤波扫频、立体声像摆动与高穿透贝斯即兴
       // -----------------------------------------------------------------
+      function applyDjFilterVisual(nx, ny) {
+        djNx = Math.max(0, Math.min(1, nx));
+        djNy = Math.max(0, Math.min(1, ny));
+        rngPx = djNx;
+        rngPy = djNy;
+        rngPointerActive = true;
+        const resY = 1 - djNy;
+        symphonyAudio.setDjFilter(true, djNx, resY);
+        rangeGrid.style.setProperty('--dj-x', (djNx * 100).toFixed(1) + '%');
+        rangeGrid.style.setProperty('--dj-y', (djNy * 100).toFixed(1) + '%');
+
+        const cutoff = 180 * Math.pow(14500 / 180, djNx);
+        const qVal = (1.8 + resY * 11.2).toFixed(1);
+        const panPct = Math.round((djNx * 2 - 1) * 78);
+        const panStr = panPct === 0 ? 'C' : (panPct < 0 ? `L${-panPct}` : `R${panPct}`);
+        djBadge.textContent = `DJ ${formatHz(cutoff)} · Q${qVal} · ${panStr}`;
+        djBadge.classList.remove('active');
+        djBadge.classList.add('hot');
+      }
+
+      function updateDjFromPointer(e, isStart) {
+        const rect = rangeGrid.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        djNx = nx;
+        djNy = ny;
+        rngPx = nx;
+        rngPy = ny;
+        rngPointerActive = true;
+
+        if (rngMode === 'interfere') {
+          rngSource2X = nx;
+          rngSource2Y = ny;
+        }
+
+        const col = Math.min(RNG_COLS - 1, Math.max(0, Math.floor(nx * RNG_COLS)));
+        const nowMs = performance.now();
+
+        if (symphonyAudio.playing) {
+          applyDjFilterVisual(nx, ny);
+          if (isStart || (col !== lastRngStepCol && nowMs - lastRngAudioMs > 95)) {
+            lastRngStepCol = col;
+            lastRngAudioMs = nowMs;
+            injectOrchRangeWave(nx, ny, isStart ? 1.45 : 0.95, true);
+            symphonyAudio.triggerImprovisation('bass', col % 12, 0.98);
+          }
+        } else {
+          rangeGrid.style.setProperty('--dj-x', (nx * 100).toFixed(1) + '%');
+          rangeGrid.style.setProperty('--dj-y', (ny * 100).toFixed(1) + '%');
+          if (isStart || (col !== lastRngStepCol && nowMs - lastRngAudioMs > 95)) {
+            lastRngStepCol = col;
+            lastRngAudioMs = nowMs;
+            injectOrchRangeWave(nx, ny, isStart ? 1.45 : 1.0, true);
+            const res = symphonyAudio.triggerImprovisation('bass', col % 12, 0.92);
+            djBadge.textContent = res ? `贝斯即兴 · ${midiToNoteLabel(res.midi)}` : '磁流掀波';
+            djBadge.classList.remove('hot');
+            djBadge.classList.add('active');
+          }
+        }
+      }
+
+      function endDj() {
+        const wasActive = djPointerActive || rngLockedIdx >= 0;
+        if (!wasActive) return;
+        djPointerActive = false;
+        lastRngStepCol = -1;
+        if (djPointerId !== null) {
+          try { rangeGrid.releasePointerCapture(djPointerId); } catch (_) {}
+          djPointerId = null;
+        }
+        if (rngLockedIdx >= 0 && rangeNodes[rngLockedIdx]) {
+          rangeNodes[rngLockedIdx].classList.remove('locked');
+        }
+        rngLockedIdx = -1;
+        symphonyAudio.setDjFilter(false);
+        rangeGrid.classList.remove('is-dj');
+        if (quadEls.bass) quadEls.bass.classList.remove('is-engaged');
+        djBadge.textContent = '';
+        djBadge.classList.remove('hot', 'active');
+      }
+
+      rangeGrid.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        symphonyAudio.ensureContext();
+        symphonyAudio.setMuted(!state.soundEnabled);
+        djPointerActive = true;
+        djPointerId = e.pointerId;
+        lastRngStepCol = -1;
+        rangeGrid.classList.add('is-dj');
+        quadEls.bass.classList.add('is-engaged');
+        try { rangeGrid.setPointerCapture(e.pointerId); } catch (_) {}
+        updateDjFromPointer(e, true);
+        if (symphonyAudio.playing) {
+          emitDirectorEvent({ type: 'dj_scrub' });
+        }
+      });
+
       rangeGrid.addEventListener('pointermove', (e) => {
         const rect = rangeGrid.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -8196,9 +8300,9 @@
         rngPy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
         rngPointerActive = true;
 
-        if (rngMode === 'interfere' && e.buttons === 1) {
-          rngSource2X = rngPx;
-          rngSource2Y = rngPy;
+        if (djPointerActive) {
+          updateDjFromPointer(e, false);
+          return;
         }
 
         if (rngLockedIdx === -1 && (rngMode === 'magnet' || rngMode === 'vortex')) {
@@ -8209,6 +8313,7 @@
       });
 
       rangeGrid.addEventListener('pointerleave', () => {
+        if (djPointerActive) return;
         rngPointerActive = false;
         if (rngLockedIdx === -1) {
           djBadge.textContent = '';
@@ -8216,25 +8321,15 @@
         }
       });
 
-      rangeGrid.addEventListener('pointerdown', (e) => {
-        const rect = rangeGrid.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-        if (rngMode === 'interfere') {
-          rngSource2X = nx;
-          rngSource2Y = ny;
-        }
-        injectOrchRangeWave(nx, ny, 1.35, false);
-        djBadge.textContent = rngMode === 'interfere' ? '波源定位' : '磁流掀波';
-        djBadge.classList.add('active');
-        setTimeout(() => {
-          if (rngLockedIdx === -1) {
-            djBadge.textContent = '';
-            djBadge.classList.remove('active');
-          }
-        }, 650);
+      window.addEventListener('pointermove', (e) => {
+        if (!djPointerActive || djPointerId !== null) return;
+        updateDjFromPointer(e, false);
       });
+      rangeGrid.addEventListener('pointerup', endDj);
+      rangeGrid.addEventListener('pointercancel', endDj);
+      rangeGrid.addEventListener('lostpointercapture', endDj);
+      window.addEventListener('pointerup', endDj);
+      window.addEventListener('pointercancel', endDj);
 
       // -----------------------------------------------------------------
       // 全局破壁文件拖放（3 号导演）
@@ -8782,7 +8877,7 @@
         rngV[mr * RNG_COLS + mc] += frame.beatPulse * 0.34 * bassPower;
       }
 
-      const rngStrength = activeSignal ? (0.85 + bassPower * 0.45) : 1.0;
+      const rngStrength = (activeSignal ? (0.85 + bassPower * 0.45) : 1.0) * (djPointerActive ? 1.32 : 1.0);
       const rngDamp = 0.943;
       const rngSpeed = 0.31;
       for (let r = 0; r < RNG_ROWS; r++) {
@@ -8805,8 +8900,8 @@
 
       const autoRx = 0.5 + Math.cos(t * 0.75) * 0.3;
       const autoRy = 0.5 + Math.sin(t * 0.95) * 0.28;
-      const rtx = rngPointerActive ? rngPx : autoRx;
-      const rty = rngPointerActive ? rngPy : autoRy;
+      const rtx = djPointerActive ? djNx : (rngPointerActive ? rngPx : autoRx);
+      const rty = djPointerActive ? djNy : (rngPointerActive ? rngPy : autoRy);
       const rCosA = Math.cos(t * 0.85);
       const rSinA = Math.sin(t * 0.85);
       const rCosB = Math.cos(t * 0.55);
@@ -8833,7 +8928,9 @@
             valNorm = 0.5 + ambient + wave + mag * Math.cos(dist * 10 - t * 4);
             angDeg = (Math.atan2(dy, dx) * 180) / Math.PI + rngU[idx] * 28;
             zPx = (wave + mag) * 44;
-            tone = Math.floor(Math.max(0, Math.min(7, (valNorm * 6.5 + dist * 2) % 7.99)));
+            tone = djPointerActive && symphonyAudio.playing && dist < 0.36
+              ? 7
+              : Math.floor(Math.max(0, Math.min(7, (valNorm * 6.5 + dist * 2) % 7.99)));
           } else if (rngMode === 'torus') {
             const sx = (nx - 0.5) * 2.7;
             const sy = (ny - 0.5) * 2.1;
@@ -8852,7 +8949,7 @@
               valNorm = 0.15 + lDot * 0.85 + rngU[idx] * 0.25;
               angDeg = (Math.atan2(y1, x1) * 180) / Math.PI + 90 + rCosB * 22;
               zPx = zSurf * 92 + rngU[idx] * 26;
-              tone = Math.min(7, Math.max(0, Math.floor(lDot * 6.2) + 1));
+              tone = djPointerActive && symphonyAudio.playing ? 7 : Math.min(7, Math.max(0, Math.floor(lDot * 6.2) + 1));
             } else {
               const ripple = Math.sin(radial * 7 - t * 2.5) * 0.14 + rngU[idx] * 0.35;
               valNorm = 0.12 + Math.max(0, ripple + 0.12);
@@ -8870,7 +8967,9 @@
             valNorm = 0.5 + sum;
             angDeg = (w1 - w2) * 42;
             zPx = sum * 72;
-            tone = Math.min(7, Math.max(0, Math.floor((sum + 0.65) * 5.8)));
+            tone = djPointerActive && symphonyAudio.playing && d2 < 0.24
+              ? 7
+              : Math.min(7, Math.max(0, Math.floor((sum + 0.65) * 5.8)));
           } else {
             const dx = nx - rtx;
             const dy = (ny - rty) * (RNG_ROWS / RNG_COLS);
@@ -8882,7 +8981,9 @@
             valNorm = 0.15 + stream * 0.65 + rngU[idx] * 0.35;
             angDeg = (swirl * 180) / Math.PI;
             zPx = -grav * 56 + rngU[idx] * 26;
-            tone = Math.min(7, Math.max(0, Math.floor(grav * 5.5 + stream * 2)));
+            tone = djPointerActive && symphonyAudio.playing && dist < 0.34
+              ? 7
+              : Math.min(7, Math.max(0, Math.floor(grav * 5.5 + stream * 2)));
           }
 
           valNorm = Math.max(0, Math.min(1, valNorm));
@@ -8914,110 +9015,32 @@
         }
       }
 
-      // 7) 第 4 象限（右下）：鼓组仪表浮雕海 (10×7 横向原生 <meter>，与「仪表浮雕」单独页 1:1 同款 4 法则)
-      if (activeSignal && !frame.stemMuted.drums) {
-        if (frame.kickOnset > 0.48) {
-          mtrV[Math.floor(MTR_ROWS * 0.5) * MTR_COLS + 2] += frame.kickOnset * 0.62;
-          mtrSpecCols[1] = Math.max(mtrSpecCols[1], 0.96);
-          mtrSpecCols[2] = Math.max(mtrSpecCols[2], 0.90);
+      // 7) 第 4 象限（右下）：原生三色频谱峡谷 (24 × 竖排 <meter>，零手动着色，高对比律动)
+      const decayMtr = Math.exp(-dt * 7.2);
+      for (let i = 0; i < MTR_N; i++) {
+        meterImpulse[i] *= decayMtr;
+        let v;
+        if (activeSignal) {
+          v = frame.spectrum24[i] * (0.94 + 0.34 * gainScale) + meterImpulse[i] * 0.72;
+          if (focusBandIdx === i) v = Math.min(0.98, v * 1.22 + 0.08);
+        } else {
+          const waveIdle = Math.sin(i * 0.34 - t * 2.0) * 0.5 + 0.5;
+          v = 0.12 + waveIdle * 0.20 + meterImpulse[i] * 0.78;
         }
-        if (frame.snareOnset > 0.42) {
-          mtrV[Math.floor(MTR_ROWS * 0.5) * MTR_COLS + 5] += frame.snareOnset * 0.58;
-          mtrSpecCols[4] = Math.max(mtrSpecCols[4], 0.94);
-          mtrSpecCols[5] = Math.max(mtrSpecCols[5], 0.92);
+        v = Math.max(0.04, Math.min(0.98, v));
+        const qVal = Math.round(v * 50);
+        const zPx = state.isoMode ? Math.round(v * 58) : 0;
+        const m = meterNodes[i];
+
+        if (qVal !== lastMeterVal[i]) {
+          m.value = qVal / 50;
+          lastMeterVal[i] = qVal;
+          state.domOpsThisSec++;
         }
-        if (frame.hihatOnset > 0.42) {
-          mtrV[Math.floor(MTR_ROWS * 0.5) * MTR_COLS + 8] += frame.hihatOnset * 0.52;
-          mtrSpecCols[8] = Math.max(mtrSpecCols[8], 0.88);
-        }
-      }
-
-      for (let r = 0; r < MTR_ROWS; r++) {
-        for (let c = 0; c < MTR_COLS; c++) {
-          const idx = r * MTR_COLS + c;
-          const l = c > 0 ? mtrU[idx - 1] : 0;
-          const ri = c < MTR_COLS - 1 ? mtrU[idx + 1] : 0;
-          const up = r > 0 ? mtrU[idx - MTR_COLS] : 0;
-          const dn = r < MTR_ROWS - 1 ? mtrU[idx + MTR_COLS] : 0;
-          const lap = (l + ri + up + dn) * 0.25 - mtrU[idx];
-          mtrV[idx] = (mtrV[idx] + lap * 0.34) * 0.92;
-          mtrNextU[idx] = Math.max(-1.2, Math.min(1.2, mtrU[idx] + mtrV[idx]));
-        }
-      }
-      for (let i = 0; i < MTR_N; i++) mtrU[i] = mtrNextU[i];
-
-      const mtrPower = activeSignal ? (0.95 + Math.min(0.45, frame.energy * 0.55)) : 1.0;
-      const mtrSpd = 1.25;
-      if (mtrMode === 'spectrum') {
-        const beat = Math.pow(Math.max(0, Math.sin(t * 4.2 * mtrSpd)), 5);
-        for (let c = 0; c < MTR_COLS; c++) {
-          const specIdx = Math.min(23, Math.floor((c / MTR_COLS) * 24));
-          const liveBar = activeSignal && !frame.stemMuted.drums
-            ? Math.min(1, frame.spectrum24[specIdx] * (0.95 + 0.35 * gainScale))
-            : (Math.sin(c * 0.65 + t * 3.0 * mtrSpd) * 0.5 + 0.5) * (0.46 + beat * 0.50);
-          mtrSpecCols[c] = Math.max(liveBar, mtrSpecCols[c] * 0.92);
-        }
-      }
-
-      const mCx = mtrPointerIn ? mtrPx : 0.5 + Math.cos(t * 0.7 * mtrSpd) * 0.28;
-      const mCy = mtrPointerIn ? mtrPy : 0.5 + Math.sin(t * 0.9 * mtrSpd) * 0.26;
-
-      for (let r = 0; r < MTR_ROWS; r++) {
-        const ny = (r + 0.5) / MTR_ROWS;
-        for (let c = 0; c < MTR_COLS; c++) {
-          const idx = r * MTR_COLS + c;
-          const nx = (c + 0.5) / MTR_COLS;
-          const specIdx = Math.min(23, Math.floor((c / MTR_COLS) * 24));
-          const specBoost = activeSignal && !frame.stemMuted.drums
-            ? frame.spectrum24[specIdx] * (0.36 + 0.22 * gainScale) * (1 - Math.abs(ny - 0.5) * 0.65)
-            : 0;
-          let v = 0.25;
-
-          if (mtrMode === 'tsunami') {
-            const swell = Math.sin(nx * 5 - t * 2.4 * mtrSpd) * Math.cos(ny * 4 + t * 1.7 * mtrSpd) * 0.26;
-            const crestDist = Math.hypot(nx - mCx, ny - mCy);
-            const crest = Math.exp(-crestDist * 3.4) * 0.32;
-            v = 0.38 + swell + crest + specBoost + mtrU[idx] * 0.65 * mtrPower;
-          } else if (mtrMode === 'volcano') {
-            const terrain =
-              (Math.sin(nx * 6.5 + t * 0.7 * mtrSpd) * Math.cos(ny * 5.2 - t * 0.5 * mtrSpd)) * 0.24 +
-              Math.sin((nx + ny) * 8 - t * 1.1 * mtrSpd) * 0.14;
-            const dist = Math.hypot(nx - mCx, ny - mCy);
-            const peak = Math.exp(-dist * 4.0) * 0.68 * mtrPower;
-            v = 0.26 + terrain + peak + specBoost * 0.4 + mtrU[idx] * 0.35;
-          } else if (mtrMode === 'spectrum') {
-            const h = mtrSpecCols[c] * mtrPower;
-            const rowFromBottom = (MTR_ROWS - 1 - r) / (MTR_ROWS - 1);
-            if (rowFromBottom <= h) {
-              v = 0.18 + (rowFromBottom / Math.max(0.15, h)) * 0.78;
-            } else {
-              v = Math.max(0.05, 0.18 - (rowFromBottom - h) * 0.45);
-            }
-          } else {
-            const dx = nx - mCx;
-            const dy = ny - mCy;
-            const d = Math.hypot(dx, dy);
-            const ang = Math.atan2(dy, dx);
-            const arm = Math.sin(ang * 2 + d * 12 - t * 3.2 * mtrSpd) * 0.5 + 0.5;
-            v = 0.16 + arm * Math.exp(-d * 1.15) * 0.85 * mtrPower + specBoost * 0.35 + mtrU[idx] * 0.3;
-          }
-
-          v = Math.max(0.04, Math.min(0.98, v));
-          const qVal = Math.round(v * 50);
-          const zPx = state.isoMode ? Math.round(v * 68) : 0;
-          const m = meterNodes[idx];
-
-          if (qVal !== lastMeterVal[idx]) {
-            m.value = qVal / 50;
-            m.style.setProperty('--sy', (0.78 + (qVal / 50) * 0.46).toFixed(2));
-            lastMeterVal[idx] = qVal;
-            state.domOpsThisSec++;
-          }
-          if (zPx !== lastMeterZ[idx]) {
-            m.style.setProperty('--z', zPx + 'px');
-            lastMeterZ[idx] = zPx;
-            state.domOpsThisSec++;
-          }
+        if (zPx !== lastMeterZ[i]) {
+          m.style.setProperty('--z', zPx + 'px');
+          lastMeterZ[i] = zPx;
+          state.domOpsThisSec++;
         }
       }
 

@@ -3467,8 +3467,8 @@
       if (this.djActive) {
         const x = clamp(normX, 0, 1);
         const y = clamp(normY, 0, 1);
-        const cutoff = 240 * Math.pow(16000 / 240, x);
-        const qVal = 1.0 + y * 10.0;
+        const cutoff = 180 * Math.pow(14500 / 180, x);
+        const qVal = 1.8 + y * 11.2;
         const panVal = (x * 2 - 1) * 0.78;
 
         freqParam.cancelScheduledValues(now);
@@ -4594,7 +4594,12 @@
         this._midiChromaBoost[base % 12] = Math.max(this._midiChromaBoost[base % 12], vel);
       } else if (s === 'bass') {
         playedMidi = clamp(36 + root + (idx >= 5 ? 12 : 0) + semi, 33, 55);
-        this._playBassNote(playedMidi, vel, 0.38, now, this._improvBus);
+        this._playBassNote(playedMidi, vel, 0.42, now, this._improvBus);
+        // 放歌合奏时叠加高八度清脆挑弦泛音（Slap / Octave Pop），确保贝斯即兴穿透伴奏低频清晰可辨
+        if (this.playing) {
+          const popMidi = clamp(playedMidi + 12, 48, 72);
+          this._playBassNote(popMidi, clamp(vel * 0.72, 0.25, 0.95), 0.22, now + 0.006, this._improvBus);
+        }
         this._midiChromaBoost[playedMidi % 12] = Math.max(this._midiChromaBoost[playedMidi % 12], vel);
       } else {
         // 12 键打击乐套装
