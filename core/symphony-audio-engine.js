@@ -3169,6 +3169,12 @@
       this._maxVoices = 64;
       this._activeLeadNodes = new Set();
       this._activeMidiVoices = new Set();
+      this._activeStemVoices = {
+        lead: new Set(),
+        chord: new Set(),
+        bass: new Set(),
+        drums: new Set()
+      };
 
       // 真实多点采样乐器库（18 套真实乐器按需惰性解码）+ 曲目动态乐团编配
       this.stemTimbre = {
@@ -3188,6 +3194,7 @@
 
       this._instrumentBuffers = new Map(); // instId -> { kind, buffers: Map, midis: number[], source }
       this._instrumentPromises = new Map();
+      this._instrumentFailed = new Set();
       this._instrumentStateListeners = new Set();
       this._activeOpenHatCancel = null;
 
@@ -3902,6 +3909,13 @@
           this._instrumentPromises.delete(id);
         }
       }
+      this._instrumentFailed.clear();
+      for (const s of STEM_KEYS) {
+        const m = INSTRUMENT_CATALOG[this.stemTimbre[s]];
+        if (m && !m.local && !m.selfHosted && m.kind === 'melodic') {
+          this._fadeOutStemVoices(s);
+        }
+      }
       if (this.ctx) this.preloadActiveEnsemble();
       return target;
     }
@@ -4383,7 +4397,11 @@
 
       for (const s of STEM_KEYS) {
         const cfg = this.ensemble.stems[s];
+        const prevInst = this.stemTimbre[s];
         this.stemTimbre[s] = cfg.instrument;
+        if (prevInst !== cfg.instrument) {
+          this._fadeOutStemVoices(s);
+        }
         this.stemActive[s] = cfg.active;
         if (resetVolumes) {
           this.stemVolumes[s] = 1.0;
@@ -4436,6 +4454,7 @@
         return Promise.resolve({ instId, state: 'idle', source: '等待交互' });
       }
 
+      this._instrumentFailed.delete(instId);
       this._emitInstrumentState(instId, 'loading', meta.local ? '解码本地真采样…' : '云端拉取真采样…');
 
       const promise = (async () => {
@@ -4565,6 +4584,7 @@
         }
 
         if (buffers.size > 0) {
+          this._instrumentFailed.delete(instId);
           const midis = meta.kind === 'melodic'
             ? Array.from(buffers.keys()).sort((a, b) => a - b)
             : [];
@@ -4578,8 +4598,9 @@
           return { instId, state: 'ready', source: sourceLabel || '本地真采样包', count: buffers.size };
         }
 
-        // 断网拉取云端扩展乐器失败时，自动加载同家族本地真乐器兜底，保证依然真乐器发声
+        // 断网拉取云端扩展乐器失败时，记录失败态并加载同家族本地真乐器兜底，保证依然真乐器发声
         this._instrumentPromises.delete(instId);
+        this._instrumentFailed.add(instId);
         if (meta.fallbackId) {
           await this.ensureInstrumentLoaded(meta.fallbackId);
         }
@@ -4625,16 +4646,34 @@
     setStemTimbre(stem, timbreId) {
       if (!STEM_KEYS.includes(stem)) return this.stemTimbre[stem];
       if (!INSTRUMENT_CATALOG[timbreId]) return this.stemTimbre[stem];
+      const prev = this.stemTimbre[stem];
       this.stemTimbre[stem] = timbreId;
+      if (prev !== timbreId) {
+        // 立刻平滑淡出并取消该声部正在延音及已提前 lookahead 排队的旧乐器音符，杜绝原音色残留
+        this._fadeOutStemVoices(stem);
+      }
       if (this.ctx && timbreId !== 'synth') {
+        this._instrumentFailed.delete(timbreId);
         this.ensureInstrumentLoaded(timbreId);
-        const meta = INSTRUMENT_CATALOG[timbreId];
-        if (meta && !meta.local && meta.fallbackId) {
-          this.ensureInstrumentLoaded(meta.fallbackId);
-        }
       }
       this._emitEnsembleChange();
       return this.stemTimbre[stem];
+    }
+
+    async previewStemTimbreWhenReady(stem = 'lead', expectedTimbreId = null) {
+      if (!STEM_KEYS.includes(stem)) return false;
+      const targetId = expectedTimbreId || this.stemTimbre[stem];
+      this.ensureContext();
+      if (targetId && targetId !== 'synth') {
+        try {
+          await this.ensureInstrumentLoaded(targetId);
+        } catch (_) {}
+      }
+      // 若期间用户已切换到其他乐器或已开始正式播放歌曲，放弃过期试听，防止串音
+      if (this.playing || this.stemTimbre[stem] !== targetId) return false;
+      this._fadeOutStemVoices(stem);
+      this.previewStemTimbre(stem);
+      return true;
     }
 
     getStemTimbre(stem) {
@@ -4680,7 +4719,8 @@
           new Promise((resolve) => setTimeout(resolve, Math.max(80, timeoutMs)))
         ]);
       } catch (_) {}
-      return Boolean(this._resolveInstrumentBank(instId));
+      const r = this._resolveInstrumentBank(instId);
+      return Boolean(r && r.bank);
     }
 
     playSoloNote(instId, freqOrMidi, opts = {}) {
@@ -4807,8 +4847,22 @@
       }
     }
 
-    _resolveInstrumentBank(instId) {
-      let cur = instId;
+    _resolveInstrumentBank(instId, allowFallbackWhileLoading = false) {
+      const direct = this._instrumentBuffers.get(instId);
+      if (direct && direct.buffers.size > 0) {
+        return { bank: direct, meta: INSTRUMENT_CATALOG[instId] || INSTRUMENT_CATALOG.piano };
+      }
+      // 新乐器正在下载/解码中且尚未确认失败：禁止用 fallback 替身或旧合成器冒充发声，静默等待真音色就绪
+      const isFailed = instId === 'piano'
+        ? this.pianoState === 'fallback'
+        : this._instrumentFailed.has(instId);
+      if (!allowFallbackWhileLoading && !isFailed && INSTRUMENT_CATALOG[instId] && INSTRUMENT_CATALOG[instId].kind !== 'synth') {
+        if (this.ctx && !this._instrumentPromises.has(instId) && !(instId === 'piano' && this._pianoLoadPromise)) {
+          this.ensureInstrumentLoaded(instId);
+        }
+        return { loading: true };
+      }
+      let cur = INSTRUMENT_CATALOG[instId] ? INSTRUMENT_CATALOG[instId].fallbackId : null;
       for (let hop = 0; hop < 3 && cur; hop++) {
         const bank = this._instrumentBuffers.get(cur);
         if (bank && bank.buffers.size > 0) {
@@ -4853,7 +4907,9 @@
 
     _playMelodicSampleNote(instId, role, midi, velocity, duration, when, dest) {
       if (!this.ctx || this._activeVoiceCount >= this._maxVoices) return false;
-      const resolved = this._resolveInstrumentBank(instId);
+      const resolved = this._resolveInstrumentBank(instId, false);
+      // 正在加载新采样时返回 true（由调用方直接跳过，不降级到旧合成器或原音色）
+      if (resolved && resolved.loading) return true;
       if (!resolved || resolved.bank.kind !== 'melodic') return false;
       const match = this._findNearestSampleInBank(resolved.bank, midi);
       if (!match) return false;
@@ -4951,16 +5007,22 @@
       }
 
       this._activeVoiceCount++;
-      const unregister = dest === this._improvBus
-        ? null
-        : this._registerMidiVoice((now) => {
-            env.gain.cancelScheduledValues(now);
-            env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
-            env.gain.linearRampToValueAtTime(0.0001, now + 0.026);
-            const cutAt = Math.max(now + 0.030, when + 0.001);
-            try { src.stop(cutAt); } catch (_) {}
-            try { if (shapeOsc) shapeOsc.stop(cutAt); } catch (_) {}
-          });
+      const voiceStem = (role === 'lead' || role === 'chord' || role === 'bass') ? role : null;
+      const unregister = this._registerMidiVoice((now) => {
+        env.gain.cancelScheduledValues(now);
+        if (when > now + 0.002) {
+          // 尚未起音的未来 lookahead 音符直接压零并立即停止，零泄音
+          env.gain.setValueAtTime(0.0001, now);
+          try { src.stop(when); } catch (_) {}
+          try { if (shapeOsc) shapeOsc.stop(when); } catch (_) {}
+        } else {
+          env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
+          env.gain.linearRampToValueAtTime(0.0001, now + 0.016);
+          const cutAt = now + 0.020;
+          try { src.stop(cutAt); } catch (_) {}
+          try { if (shapeOsc) shapeOsc.stop(cutAt); } catch (_) {}
+        }
+      }, voiceStem, dest === this._improvBus);
 
       src.onended = () => {
         this._activeVoiceCount = Math.max(0, this._activeVoiceCount - 1);
@@ -4989,7 +5051,8 @@
 
     _playRealDrumNote(kitId, midi, velocity, when, dest) {
       if (!this.ctx || this._activeVoiceCount >= this._maxVoices) return false;
-      const resolved = this._resolveInstrumentBank(kitId);
+      const resolved = this._resolveInstrumentBank(kitId, false);
+      if (resolved && resolved.loading) return true;
       if (!resolved || resolved.bank.kind !== 'drums') return false;
       const map = resolved.bank.buffers;
 
@@ -5069,9 +5132,14 @@
 
       const chokeFn = (atTime) => {
         env.gain.cancelScheduledValues(atTime);
-        env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), atTime);
-        env.gain.linearRampToValueAtTime(0.0001, atTime + 0.024);
-        try { src.stop(atTime + 0.028); } catch (_) {}
+        if (when > atTime + 0.002) {
+          env.gain.setValueAtTime(0.0001, atTime);
+          try { src.stop(when); } catch (_) {}
+        } else {
+          env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), atTime);
+          env.gain.linearRampToValueAtTime(0.0001, atTime + 0.016);
+          try { src.stop(atTime + 0.020); } catch (_) {}
+        }
       };
       if (piece === 'openhat') {
         this._activeOpenHatCancel = chokeFn;
@@ -5080,7 +5148,7 @@
       this._activeVoiceCount++;
       const unregister = dest === this._improvBus
         ? null
-        : this._registerMidiVoice((now) => chokeFn(now));
+        : this._registerMidiVoice((now) => chokeFn(now), 'drums');
 
       src.onended = () => {
         this._activeVoiceCount = Math.max(0, this._activeVoiceCount - 1);
@@ -5362,16 +5430,40 @@
       this._fadeOutActiveMidiVoices();
     }
 
-    _registerMidiVoice(cancelFn) {
-      this._activeMidiVoices.add(cancelFn);
+    _registerMidiVoice(cancelFn, stem = null, improvOnly = false) {
+      if (!improvOnly) {
+        this._activeMidiVoices.add(cancelFn);
+      }
+      const bucket = stem && this._activeStemVoices && this._activeStemVoices[stem] ? this._activeStemVoices[stem] : null;
+      if (bucket) bucket.add(cancelFn);
       return () => {
-        this._activeMidiVoices.delete(cancelFn);
+        if (!improvOnly) this._activeMidiVoices.delete(cancelFn);
+        if (bucket) bucket.delete(cancelFn);
       };
+    }
+
+    _fadeOutStemVoices(stem) {
+      const bucket = stem && this._activeStemVoices && this._activeStemVoices[stem] ? this._activeStemVoices[stem] : null;
+      if (!this.ctx || !bucket || bucket.size === 0) {
+        if (bucket) bucket.clear();
+        return;
+      }
+      const now = this.ctx.currentTime;
+      for (const cancelFn of Array.from(bucket)) {
+        try {
+          cancelFn(now);
+        } catch (_) {}
+        this._activeMidiVoices.delete(cancelFn);
+      }
+      bucket.clear();
     }
 
     _fadeOutActiveMidiVoices() {
       if (!this.ctx || this._activeMidiVoices.size === 0) {
         this._activeMidiVoices.clear();
+        if (this._activeStemVoices) {
+          for (const s of STEM_KEYS) this._activeStemVoices[s].clear();
+        }
         return;
       }
       const now = this.ctx.currentTime;
@@ -5381,6 +5473,9 @@
         } catch (_) {}
       }
       this._activeMidiVoices.clear();
+      if (this._activeStemVoices) {
+        for (const s of STEM_KEYS) this._activeStemVoices[s].clear();
+      }
     }
 
     // ------------------------------------------------------------------------
@@ -5523,12 +5618,18 @@
         ? null
         : this._registerMidiVoice((now) => {
             env.gain.cancelScheduledValues(now);
-            env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
-            env.gain.linearRampToValueAtTime(0.0001, now + 0.02);
-            const cutAt = Math.max(now + 0.024, when + 0.001);
-            try { osc.stop(cutAt); } catch (_) {}
-            try { if (osc2) osc2.stop(cutAt); } catch (_) {}
-          });
+            if (when > now + 0.002) {
+              env.gain.setValueAtTime(0.0001, now);
+              try { osc.stop(when); } catch (_) {}
+              try { if (osc2) osc2.stop(when); } catch (_) {}
+            } else {
+              env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
+              env.gain.linearRampToValueAtTime(0.0001, now + 0.016);
+              const cutAt = now + 0.020;
+              try { osc.stop(cutAt); } catch (_) {}
+              try { if (osc2) osc2.stop(cutAt); } catch (_) {}
+            }
+          }, 'lead');
 
       osc.onended = () => {
         this._activeVoiceCount = Math.max(0, this._activeVoiceCount - 1);
@@ -5612,12 +5713,18 @@
         ? null
         : this._registerMidiVoice((now) => {
             env.gain.cancelScheduledValues(now);
-            env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
-            env.gain.linearRampToValueAtTime(0.0001, now + 0.022);
-            const cutAt = Math.max(now + 0.026, when + 0.001);
-            try { oscA.stop(cutAt); } catch (_) {}
-            try { oscB.stop(cutAt); } catch (_) {}
-          });
+            if (when > now + 0.002) {
+              env.gain.setValueAtTime(0.0001, now);
+              try { oscA.stop(when); } catch (_) {}
+              try { oscB.stop(when); } catch (_) {}
+            } else {
+              env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
+              env.gain.linearRampToValueAtTime(0.0001, now + 0.016);
+              const cutAt = now + 0.020;
+              try { oscA.stop(cutAt); } catch (_) {}
+              try { oscB.stop(cutAt); } catch (_) {}
+            }
+          }, 'chord');
       oscA.onended = () => {
         this._activeVoiceCount = Math.max(0, this._activeVoiceCount - 1);
         if (unregister) unregister();
@@ -5685,12 +5792,18 @@
         ? null
         : this._registerMidiVoice((now) => {
             env.gain.cancelScheduledValues(now);
-            env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
-            env.gain.linearRampToValueAtTime(0.0001, now + 0.018);
-            const cutAt = Math.max(now + 0.022, when + 0.001);
-            try { oscMain.stop(cutAt); } catch (_) {}
-            try { oscSub.stop(cutAt); } catch (_) {}
-          });
+            if (when > now + 0.002) {
+              env.gain.setValueAtTime(0.0001, now);
+              try { oscMain.stop(when); } catch (_) {}
+              try { oscSub.stop(when); } catch (_) {}
+            } else {
+              env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
+              env.gain.linearRampToValueAtTime(0.0001, now + 0.016);
+              const cutAt = now + 0.020;
+              try { oscMain.stop(cutAt); } catch (_) {}
+              try { oscSub.stop(cutAt); } catch (_) {}
+            }
+          }, 'bass');
       oscMain.onended = () => {
         this._activeVoiceCount = Math.max(0, this._activeVoiceCount - 1);
         if (unregister) unregister();
