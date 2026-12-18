@@ -101,7 +101,32 @@
     'https://fastly.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM/',
     'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM/'
   ]);
-  let preferredFluidBase = null;
+  const SOUNDFONT_BANKS = Object.freeze({
+    musyng: {
+      id: 'musyng',
+      label: 'MusyngKite 高清',
+      shortLabel: '高清',
+      bases: Object.freeze([
+        'https://gcore.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/MusyngKite/',
+        'https://gleitz.github.io/midi-js-soundfonts/MusyngKite/',
+        'https://fastly.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/MusyngKite/',
+        'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/MusyngKite/'
+      ])
+    },
+    fluid: {
+      id: 'fluid',
+      label: 'FluidR3 经典',
+      shortLabel: '经典',
+      bases: FLUID_CDN_BASES
+    }
+  });
+  const DRUM_MACHINE_CDN_BASES = Object.freeze([
+    'https://gcore.jsdelivr.net/gh/smpldsnds/drum-machines@main/',
+    'https://fastly.jsdelivr.net/gh/smpldsnds/drum-machines@main/',
+    'https://cdn.jsdelivr.net/gh/smpldsnds/drum-machines@main/'
+  ]);
+  let preferredBankBase = Object.create(null);
+  let preferredDrumBase = null;
 
   async function fetchWithTimeout(url, options, timeoutMs = 4500) {
     if (typeof AbortController !== 'function') {
@@ -484,6 +509,83 @@
       panSpread: preset.panSpread
     };
   }
+  // 3 套真·中国民乐 CC0 实录多点采样（托管于同源 ./samples/folk_*/，国内毫秒秒开，无需登录）
+  const FOLK_INSTRUMENT_DEFS = [
+    {
+      id: 'folk_erhu', name: '真·二胡 (CC0实录)', shortName: '真·二胡',
+      kind: 'melodic', family: 'bowed', gmGroup: 'folk', roles: ['lead', 'chord'],
+      local: false, selfHosted: true, localHttpBase: './samples/folk_erhu/',
+      localHttpMidis: [50, 53, 56, 59, 63, 66, 69], fallbackId: 'violin',
+      attack: 0.032, relLow: 0.42, relHigh: 0.26, reverb: 0.30,
+      gainLead: 0.84, gainChord: 0.44, gainBass: 0.56, brightMin: 2400, brightMax: 11800, panSpread: 0.22
+    },
+    {
+      id: 'folk_guzheng', name: '真·古筝 (CC0实录)', shortName: '真·古筝',
+      kind: 'melodic', family: 'plucked', gmGroup: 'folk', roles: ['lead', 'chord'],
+      local: false, selfHosted: true, localHttpBase: './samples/folk_guzheng/',
+      localHttpMidis: [38, 43, 45, 50, 53, 55, 57, 60, 62, 65, 67, 72, 74, 79, 86], fallbackId: 'guitar_steel',
+      attack: 0.0025, relLow: 0.62, relHigh: 0.30, reverb: 0.30,
+      gainLead: 0.88, gainChord: 0.46, gainBass: 0.58, brightMin: 2600, brightMax: 13800, panSpread: 0.30
+    },
+    {
+      id: 'folk_xiao', name: '洞箫 · 箫韵 (CC0)', shortName: '洞箫 · 箫韵',
+      kind: 'melodic', family: 'wind', gmGroup: 'folk', roles: ['lead'],
+      local: false, selfHosted: true, localHttpBase: './samples/folk_xiao/',
+      localHttpMidis: [41, 43, 45, 47, 50, 53, 55, 57, 59, 62, 66, 68, 71, 72], fallbackId: 'flute',
+      attack: 0.038, relLow: 0.38, relHigh: 0.24, reverb: 0.34,
+      gainLead: 0.82, gainChord: 0.40, gainBass: 0.50, brightMin: 2000, brightMax: 9600, panSpread: 0.22
+    }
+  ];
+  for (let i = 0; i < FOLK_INSTRUMENT_DEFS.length; i++) {
+    INSTRUMENT_CATALOG[FOLK_INSTRUMENT_DEFS[i].id] = FOLK_INSTRUMENT_DEFS[i];
+  }
+
+  // 6 套经典云端鼓机（来自 smpldsnds/drum-machines，m4a 全平台兼容含 iOS/Android/桌面）
+  const CLOUD_DRUM_KITS = [
+    {
+      id: 'drums_808', name: 'Roland TR-808 经典电鼓', shortName: 'TR-808 电鼓',
+      kit: 'TR-808', ext: 'm4a', reverb: 0.08,
+      map: { kick: 'kick/bd5050', snare: 'snare/sd5050', rim: 'rimshot/rs', clap: 'clap/cp', closedhat: 'hihat-close/ch', openhat: 'hihat-open/oh50', crash: 'cymbal/cy0050', cowbell: 'cowbell/cb', tom1: 'tom-low/lt50', tom2: 'mid-tom/mt50', tom3: 'tom-hi/ht50' }
+    },
+    {
+      id: 'drums_linn', name: 'LinnDrum LM-2 复古流行鼓', shortName: 'LinnDrum LM-2',
+      kit: 'LM-2', ext: 'm4a', reverb: 0.12,
+      map: { kick: 'kick', snare: 'snare-m', clap: 'clap', closedhat: 'hhclosed', openhat: 'hhopen', crash: 'crash', ride: 'ride', cowbell: 'cowbell', tom1: 'tom-l', tom2: 'tom-m', tom3: 'tom-h' }
+    },
+    {
+      id: 'drums_cr8000', name: 'Roland CR-8000 模拟鼓机', shortName: 'CR-8000 模拟鼓',
+      kit: 'Roland-CR-8000', ext: 'm4a', reverb: 0.10,
+      map: { kick: 'kick', snare: 'snare', rim: 'rimshot', clap: 'clap', closedhat: 'hihat-closed', openhat: 'hihat-open', crash: 'cymball', cowbell: 'cowbell', tom1: 'tom-low', tom2: 'tom-low', tom3: 'tom-high' }
+    },
+    {
+      id: 'drums_mfb512', name: 'MFB-512 德系电子鼓', shortName: 'MFB-512 电子鼓',
+      kit: 'MFB-512', ext: 'm4a', reverb: 0.08,
+      map: { kick: 'kick', snare: 'snare', clap: 'clap', closedhat: 'hihat-closed', openhat: 'hihat-open', crash: 'cymbal', tom1: 'tom-low', tom2: 'tom-mid', tom3: 'tom-hi' }
+    },
+    {
+      id: 'drums_rz1', name: 'Casio RZ-1 复古采样鼓', shortName: 'Casio RZ-1',
+      kit: 'Casio-RZ1', ext: 'm4a', reverb: 0.10,
+      map: { kick: 'kick', snare: 'snare', clap: 'clap', closedhat: 'hihat-closed', openhat: 'hihat-open', crash: 'crash', ride: 'ride', cowbell: 'cowbell', tom1: 'tom-1', tom2: 'tom-2', tom3: 'tom-3' }
+    },
+    {
+      id: 'drums_drumtraks', name: 'Drumtraks 80s 摇滚电子鼓', shortName: 'Drumtraks 鼓机',
+      kit: 'Sequential-Circuits-Drumtraks', ext: 'm4a', reverb: 0.11,
+      map: { kick: 'DT_Kick', snare: 'DT_Snare', rim: 'DT_Rimshot', clap: 'DT_Clap', closedhat: 'DT_Closedhat', openhat: 'DT_Openhat', crash: 'DT_Crash', ride: 'DT_Ride', cowbell: 'DT_Cowbell', tom1: 'DT_Tom01', tom2: 'DT_Tom01', tom3: 'DT_Tom02' }
+    }
+  ];
+  for (let i = 0; i < CLOUD_DRUM_KITS.length; i++) {
+    const d = CLOUD_DRUM_KITS[i];
+    INSTRUMENT_CATALOG[d.id] = {
+      id: d.id, name: d.name, shortName: d.shortName,
+      kind: 'drums', family: 'drums', roles: ['drums'],
+      local: false, fallbackId: 'drums_acoustic',
+      drumCdnKit: d.kit, drumCdnExt: d.ext, drumCdnMap: d.map,
+      reverb: d.reverb
+    };
+  }
+  const CLOUD_DRUM_IDS = Object.freeze(CLOUD_DRUM_KITS.map((d) => d.id));
+  const FOLK_IDS = Object.freeze(FOLK_INSTRUMENT_DEFS.map((f) => f.id));
+
   Object.freeze(GM_PROGRAM_TO_ID);
   Object.freeze(INSTRUMENT_CATALOG);
 
@@ -493,16 +595,26 @@
   function gmProgramToInstrumentId(program, stem, trackName) {
     const name = String(trackName || '');
     if (stem === 'drums') {
-      if (/jazz|brush|swing|bossa|爵士|刷鼓/i.test(name)) return 'drums_jazz';
+      if (/808|trap|hip.?hop/i.test(name)) return 'drums_808';
+      if (/linn|80s|synth.?pop|disco|retro/i.test(name)) return 'drums_linn';
+      if (/lo.?fi|city.?pop|cr.?8000|bossa/i.test(name)) return 'drums_cr8000';
+      if (/techno|electro|edm|house|rave/i.test(name)) return 'drums_mfb512';
+      if (/rz.?1|casio|12.?bit/i.test(name)) return 'drums_rz1';
+      if (/jazz|brush|swing|爵士|刷鼓/i.test(name)) return 'drums_jazz';
       return 'drums_acoustic';
     }
+
+    // 中文/民乐明确轨名优先匹配同源 CC0 实录民乐
+    if (/erhu|二胡/i.test(name)) return 'folk_erhu';
+    if (/guzheng|古筝/i.test(name)) return 'folk_guzheng';
+    if (/洞箫|dongxiao|\bxiao\b/i.test(name)) return 'folk_xiao';
 
     if (Number.isFinite(program) && program >= 0 && program <= 127) {
       const exactId = GM_PROGRAM_TO_ID[Math.round(program)];
       if (exactId && INSTRUMENT_CATALOG[exactId]) return exactId;
     }
 
-    if (/guzheng|koto|zheng|古筝/i.test(name)) return 'koto';
+    if (/koto|zheng|筝/i.test(name)) return 'koto';
     if (/pipa|shamisen|琵琶|三味线/i.test(name)) return 'gm_106';
     if (/erhu|fiddle|二胡/i.test(name)) return 'gm_110';
     if (/suona|shanai|唢呐/i.test(name)) return 'gm_111';
@@ -2877,6 +2989,7 @@
       this.bpm = 120;
       this.loop = true;
       this._endedListeners = new Set();
+      this.soundfontBank = 'musyng';
       this.masterVolume = 0.85;
       this.muted = false;
       this.mixRatio = 0.0; // audio: 0原曲..1纯表单重演 | midi: 0温暖管弦..1机械8-bit
@@ -3625,6 +3738,31 @@
       }
     }
 
+    getSoundfontBank() {
+      return this.soundfontBank || 'musyng';
+    }
+
+    setSoundfontBank(bankId) {
+      const target = SOUNDFONT_BANKS[bankId] ? bankId : 'musyng';
+      if (this.soundfontBank === target) return target;
+      this.soundfontBank = target;
+      // 仅清理云端 GM 旋律音色缓存，保留本地 9 套离线、同源民乐实录与鼓组
+      for (const [id] of Array.from(this._instrumentBuffers.entries())) {
+        const m = INSTRUMENT_CATALOG[id];
+        if (m && !m.local && !m.selfHosted && m.kind === 'melodic') {
+          this._instrumentBuffers.delete(id);
+        }
+      }
+      for (const [id] of Array.from(this._instrumentPromises.entries())) {
+        const m = INSTRUMENT_CATALOG[id];
+        if (m && !m.local && !m.selfHosted && m.kind === 'melodic') {
+          this._instrumentPromises.delete(id);
+        }
+      }
+      if (this.ctx) this.preloadActiveEnsemble();
+      return target;
+    }
+
     onEnded(fn) {
       if (typeof fn !== 'function') return () => {};
       this._endedListeners.add(fn);
@@ -4178,33 +4316,97 @@
           }));
         }
 
-        // L2: 联网拉取开源 FluidR3_GM 云端真采样（断网跳过零报错；优先命中已成功 CDN + 超时快速切换）
+        // L1.5: 同源托管实录采样（如 ./samples/folk_erhu/<midi>.mp3，国内毫秒秒开，无需外网）
+        const isHttp = typeof window === 'undefined' || (window.location && window.location.protocol !== 'file:');
+        if (buffers.size === 0 && isHttp && meta.localHttpBase && Array.isArray(meta.localHttpMidis) && typeof fetch === 'function') {
+          await Promise.all(meta.localHttpMidis.map(async (midi) => {
+            try {
+              const res = await fetchWithTimeout(meta.localHttpBase + midi + '.mp3', {}, 6000);
+              if (!res.ok) return;
+              const ab = await res.arrayBuffer();
+              const decoded = await this._decodeAudioBufferSafe(ab);
+              buffers.set(midi, decoded);
+              if (!sourceLabel) sourceLabel = '同源 CC0 实录';
+            } catch (_) {}
+          }));
+        }
+
+        // L1.8: 云端经典鼓机（smpldsnds/drum-machines，m4a 全平台兼容）
         const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+        if (buffers.size === 0 && isOnline && meta.kind === 'drums' && meta.drumCdnKit && meta.drumCdnMap && typeof fetch === 'function') {
+          const orderedDrumBases = preferredDrumBase
+            ? [preferredDrumBase, ...DRUM_MACHINE_CDN_BASES.filter((b) => b !== preferredDrumBase)]
+            : DRUM_MACHINE_CDN_BASES;
+          const ext = meta.drumCdnExt || 'm4a';
+          const entries = Object.entries(meta.drumCdnMap);
+          let activeDrumBase = null;
+          if (entries.length > 0) {
+            const [firstPiece, firstPath] = entries[0];
+            for (let i = 0; i < orderedDrumBases.length; i++) {
+              try {
+                const res = await fetchWithTimeout(`${orderedDrumBases[i]}${meta.drumCdnKit}/${firstPath}.${ext}`, { mode: 'cors' }, 3500);
+                if (!res.ok) continue;
+                const ab = await res.arrayBuffer();
+                buffers.set(firstPiece, await this._decodeAudioBufferSafe(ab));
+                activeDrumBase = orderedDrumBases[i];
+                preferredDrumBase = activeDrumBase;
+                sourceLabel = '经典鼓机 CDN';
+                break;
+              } catch (_) {}
+            }
+            if (activeDrumBase) {
+              const backupDrumBase = orderedDrumBases.find((b) => b !== activeDrumBase) || null;
+              await Promise.all(entries.slice(1).map(async ([piece, relPath]) => {
+                const tryList = backupDrumBase ? [activeDrumBase, backupDrumBase] : [activeDrumBase];
+                for (let k = 0; k < tryList.length; k++) {
+                  try {
+                    const res = await fetchWithTimeout(`${tryList[k]}${meta.drumCdnKit}/${relPath}.${ext}`, { mode: 'cors' }, 4500);
+                    if (!res.ok) continue;
+                    const ab = await res.arrayBuffer();
+                    buffers.set(piece, await this._decodeAudioBufferSafe(ab));
+                    return;
+                  } catch (_) {}
+                }
+              }));
+            }
+          }
+        }
+
+        // L2: 联网拉取开源 GM 双引擎云端真采样（默认 MusyngKite 高清，失败自动回退 FluidR3_GM 经典 + 跨节点重试）
         if (buffers.size === 0 && isOnline && meta.kind === 'melodic' && meta.cdnFolder && Array.isArray(meta.cdnMidis) && meta.cdnMidis.length > 0 && typeof fetch === 'function') {
-          let activeBase = null;
-          const orderedBases = preferredFluidBase
-            ? [preferredFluidBase, ...FLUID_CDN_BASES.filter((b) => b !== preferredFluidBase)]
-            : FLUID_CDN_BASES;
+          const bankId = this.getSoundfontBank();
+          const altBankId = bankId === 'musyng' ? 'fluid' : 'musyng';
+          const primaryBank = SOUNDFONT_BANKS[bankId] || SOUNDFONT_BANKS.musyng;
+          const altBank = SOUNDFONT_BANKS[altBankId];
+          const buildOrder = (b) => preferredBankBase[b.id]
+            ? [preferredBankBase[b.id], ...b.bases.filter((x) => x !== preferredBankBase[b.id])]
+            : Array.from(b.bases);
+          const candidateBases = [
+            ...buildOrder(primaryBank).map((base) => ({ bank: primaryBank, base })),
+            ...buildOrder(altBank).map((base) => ({ bank: altBank, base }))
+          ];
+          let activeEntry = null;
           const firstMidi = meta.cdnMidis[0];
           const firstFile = midiToFluidFile(firstMidi);
-          for (let i = 0; i < orderedBases.length; i++) {
+          for (let i = 0; i < candidateBases.length; i++) {
+            const entry = candidateBases[i];
             try {
-              const res = await fetchWithTimeout(orderedBases[i] + meta.cdnFolder + '/' + firstFile, { mode: 'cors' }, 3200);
+              const res = await fetchWithTimeout(entry.base + meta.cdnFolder + '/' + firstFile, { mode: 'cors' }, 3200);
               if (!res.ok) continue;
               const ab = await res.arrayBuffer();
               const decoded = await this._decodeAudioBufferSafe(ab);
               buffers.set(firstMidi, decoded);
-              activeBase = orderedBases[i];
-              preferredFluidBase = activeBase;
-              sourceLabel = '公开CDN真采样';
+              activeEntry = entry;
+              preferredBankBase[entry.bank.id] = entry.base;
+              sourceLabel = entry.bank.label;
               break;
             } catch (_) {}
           }
-          if (activeBase) {
-            const fallbackBase = orderedBases.find((b) => b !== activeBase) || null;
+          if (activeEntry) {
+            const fallbackEntry = candidateBases.find((e) => e.base !== activeEntry.base) || null;
             await Promise.all(meta.cdnMidis.slice(1).map(async (midi) => {
               const file = midiToFluidFile(midi);
-              const tryList = fallbackBase ? [activeBase, fallbackBase] : [activeBase];
+              const tryList = fallbackEntry ? [activeEntry.base, fallbackEntry.base] : [activeEntry.base];
               for (let k = 0; k < tryList.length; k++) {
                 try {
                   const res = await fetchWithTimeout(tryList[k] + meta.cdnFolder + '/' + file, { mode: 'cors' }, 4500);
@@ -6331,7 +6533,35 @@
       sel.appendChild(grpLocal);
     }
 
+    if (stem === 'drums' || stem === 'solo') {
+      const drumCloud = CLOUD_DRUM_IDS.filter((id) => INSTRUMENT_CATALOG[id]);
+      if (drumCloud.length > 0) {
+        const grpDrums = document.createElement('optgroup');
+        grpDrums.label = `云端 · 经典鼓机（${drumCloud.length}套）`;
+        for (const id of drumCloud) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = INSTRUMENT_CATALOG[id].name;
+          grpDrums.appendChild(opt);
+        }
+        sel.appendChild(grpDrums);
+      }
+    }
+
     if (stem !== 'drums') {
+      const folkList = FOLK_IDS.filter((id) => INSTRUMENT_CATALOG[id]);
+      if (folkList.length > 0) {
+        const grpFolk = document.createElement('optgroup');
+        grpFolk.label = `中国民乐 CC0 实录（${folkList.length}套 · 秒开）`;
+        for (const id of folkList) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = INSTRUMENT_CATALOG[id].shortName;
+          grpFolk.appendChild(opt);
+        }
+        sel.appendChild(grpFolk);
+      }
+
       const familyOrder = stem === 'bass'
         ? ['bass', 'string', 'brass', 'reed', 'piano', 'organ', 'guitar', 'ensem', 'pipe', 'lead', 'pad', 'ethnic', 'perc', 'chrom', 'sfx', 'fx']
         : GM_FAMILIES.map((f) => f.key);
@@ -6380,6 +6610,9 @@
   SymphonyAudioEngine.detectPitchNSDF = detectPitchNSDF;
   SymphonyAudioEngine.transcribeAudioBufferToScore = transcribeAudioBufferToScore;
   SymphonyAudioEngine.INSTRUMENT_CATALOG = INSTRUMENT_CATALOG;
+  SymphonyAudioEngine.SOUNDFONT_BANKS = SOUNDFONT_BANKS;
+  SymphonyAudioEngine.CLOUD_DRUM_IDS = CLOUD_DRUM_IDS;
+  SymphonyAudioEngine.FOLK_IDS = FOLK_IDS;
   SymphonyAudioEngine.GM_FAMILIES = GM_FAMILIES;
   SymphonyAudioEngine.GM_PROGRAM_TO_ID = GM_PROGRAM_TO_ID;
   SymphonyAudioEngine.populateInstrumentSelect = populateInstrumentSelect;

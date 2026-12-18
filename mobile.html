@@ -2932,7 +2932,10 @@
             <div class="m-card-title" id="mx-ens-label">80s 复古流行真乐队</div>
             <div class="m-card-sub" id="mx-ens-reason">每首曲目独立锁定默认编制，改动后可随时一键还原</div>
           </div>
-          <button type="button" class="btn-restore" id="m-btn-default-inst">↺ 还原</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" class="btn-restore" id="m-btn-sf-bank" style="background:#EFF6FF;border-color:rgba(59,130,246,.38);color:#1D4ED8;" title="切换云端 GM 128 音色库">音色·高清</button>
+            <button type="button" class="btn-restore" id="m-btn-default-inst">↺ 还原</button>
+          </div>
         </div>
 
         <div class="preset-grid">
@@ -3234,7 +3237,7 @@
 <div id="m-ice-shave-layer" aria-hidden="true"></div>
 
 <!-- 共享音频/曲谱内核（立即可交互） + 云端静态分片曲库 + 离线真采样包异步后台流式加载（秒开首屏零阻塞） -->
-<script src="./core/symphony-audio-engine.js?v=20261218.1"></script>
+<script src="./core/symphony-audio-engine.js?v=20261218.2"></script>
 <script>SymphonyAudioEngine.preloadLocalBanks();</script>
 <script src="./core/symphony-director-pack.js"></script>
 <script src="./core/midi-cloud-catalog.js?v=20261215.2"></script>
@@ -5044,6 +5047,25 @@
   if (typeof audio.onEnded === 'function') {
     audio.onEnded(() => {
       if (appState.autoShuffle) playRandomCloudMobile(true);
+    });
+  }
+
+  const mBtnSfBank = document.getElementById('m-btn-sf-bank');
+  if (mBtnSfBank && typeof audio.setSoundfontBank === 'function') {
+    const syncMobSf = () => {
+      const isFluid = audio.getSoundfontBank() === 'fluid';
+      mBtnSfBank.textContent = isFluid ? '音色·经典' : '音色·高清';
+      mBtnSfBank.style.background = isFluid ? '#FBF7EE' : '#EFF6FF';
+      mBtnSfBank.style.borderColor = isFluid ? 'rgba(114,76,26,.32)' : 'rgba(59,130,246,.38)';
+      mBtnSfBank.style.color = isFluid ? '#6B4A1E' : '#1D4ED8';
+    };
+    syncMobSf();
+    mBtnSfBank.addEventListener('click', () => {
+      audio.ensureContext();
+      const next = audio.getSoundfontBank() === 'musyng' ? 'fluid' : 'musyng';
+      audio.setSoundfontBank(next);
+      syncMobSf();
+      showToast(next === 'musyng' ? '已切换 MusyngKite 高清音色' : '已切换 FluidR3 经典音色');
     });
   }
   if (mCloudClose) mCloudClose.addEventListener('click', () => mCloudSheet.classList.remove('open'));

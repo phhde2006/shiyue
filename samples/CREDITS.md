@@ -18,3 +18,9 @@
 
 ## 4. 联网按需扩展真乐器库（FluidR3_GM · MIT）
 - 尼龙古典吉他、清音电吉他、爵士原声贝斯、中音萨克斯、西洋长笛、东方古筝(Koto)、交响竖琴、钢片琴/水晶八音盒、交响小号/铜管。
+
+## 2026-12-18 新增开源免费音色与采样署名
+- **MusyngKite General MIDI SoundFont (128 GM)**: CC-BY 3.0, hosted via `gleitz/midi-js-soundfonts` (`MusyngKite`).
+- **Classic Drum Machines (TR-808, LM-2, Roland-CR-8000, MFB-512, Casio-RZ1, Sequential-Circuits-Drumtraks)**: via `smpldsnds/drum-machines` (open web drum machine collection).
+- **真·二胡 (`samples/folk_erhu/`)**: `sfzinstruments/aliexpress-erhu`, CC0 1.0 Universal (Public Domain).
+- **真·古筝 (`samples/folk_guzheng/`) & 洞箫·箫韵 (`samples/folk_xiao/`)**: `sparklecatta-lang/XSXB-Band-Samples`, CC0 1.0 Universal (Public Domain).

@@ -995,6 +995,25 @@
     box-shadow: 0 0 0 2px rgba(109, 74, 255, 0.14);
   }
 
+  .orch-sf-btn {
+    border: 1px solid rgba(37, 99, 235, 0.34);
+    background: linear-gradient(180deg, #F5F9FF 0%, #E8F1FF 100%);
+    color: #1D4ED8;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, border-color .15s;
+  }
+  .orch-sf-btn:hover { background: #DCEBFF; border-color: #2563EB; }
+  .orch-sf-btn.is-fluid {
+    border-color: rgba(114, 76, 26, 0.32);
+    background: #FBF7EE;
+    color: #6B4A1E;
+  }
+
   .orch-mix-label {
     font-size: 11px;
     font-weight: 700;
@@ -5326,11 +5345,14 @@
                 </div>
               </div>
 
-              <div class="orch-mix-box" id="orch-mix-box" title="在真乐器与 8-bit 机械（或原曲与重演）间自由滑移 · 快捷键 M">
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button type="button" class="orch-sf-btn" id="btn-sf-bank" title="切换云端 GM 128 音色库：MusyngKite 高清 ↔ FluidR3 经典">音色 · 高清</button>
+                <div class="orch-mix-box" id="orch-mix-box" title="在真乐器与 8-bit 机械（或原曲与重演）间自由滑移 · 快捷键 M">
                 <span class="orch-mix-label" id="orch-mix-label">真乐器 ↔ 8-bit</span>
                 <input type="range" class="orch-mix-slider" id="orch-mix-slider" min="0" max="100" value="0" data-orch-role="交叉推子">
                 <span class="orch-mix-val" id="orch-mix-val">0%</span>
                 <span class="orch-kbd">M</span>
+                </div>
               </div>
             </div>
 
@@ -5959,7 +5981,7 @@
 </div>
 
 <!-- 共享核心模块 1：音频 DSP、MIDI 解析、18 套真实乐器与黑胶离线母带引擎 (SymphonyAudioEngine) -->
-<script src="./core/symphony-audio-engine.js?v=20261218.1"></script>
+<script src="./core/symphony-audio-engine.js?v=20261218.2"></script>
 <script>SymphonyAudioEngine.preloadLocalBanks();</script>
 
 <!-- 共享核心模块 2：内置曲谱库与演出导演 (SymphonyDirectorPack) -->
@@ -7761,6 +7783,30 @@
           if (autoShuffle) {
             playNextRandomTrack(true);
           }
+        });
+      }
+
+      const btnSfBank = document.getElementById('btn-sf-bank');
+      if (btnSfBank && typeof symphonyAudio.setSoundfontBank === 'function') {
+        const syncSfBtn = () => {
+          const cur = symphonyAudio.getSoundfontBank();
+          const isFluid = cur === 'fluid';
+          btnSfBank.textContent = isFluid ? '音色 · 经典' : '音色 · 高清';
+          btnSfBank.classList.toggle('is-fluid', isFluid);
+        };
+        syncSfBtn();
+        btnSfBank.addEventListener('click', () => {
+          symphonyAudio.ensureContext();
+          const next = symphonyAudio.getSoundfontBank() === 'musyng' ? 'fluid' : 'musyng';
+          symphonyAudio.setSoundfontBank(next);
+          syncSfBtn();
+          emitDirectorEvent({
+            type: 'custom',
+            text: next === 'musyng' ? '已切换至 MusyngKite 高清音色库' : '已切换至 FluidR3 经典音色库',
+            tag: next === 'musyng' ? '高清音色' : '经典音色',
+            tone: 'info',
+            force: true
+          });
         });
       }
 
