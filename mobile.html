@@ -3234,7 +3234,7 @@
 <div id="m-ice-shave-layer" aria-hidden="true"></div>
 
 <!-- 共享音频/曲谱内核（立即可交互） + 云端静态分片曲库 + 离线真采样包异步后台流式加载（秒开首屏零阻塞） -->
-<script src="./core/symphony-audio-engine.js?v=20261216.1"></script>
+<script src="./core/symphony-audio-engine.js?v=20261218.1"></script>
 <script>SymphonyAudioEngine.preloadLocalBanks();</script>
 <script src="./core/symphony-director-pack.js"></script>
 <script src="./core/midi-cloud-catalog.js?v=20261215.2"></script>
@@ -3286,6 +3286,7 @@
     soundEnabled: true,
     rawMode: false,
     loop: true,
+    autoShuffle: false,
     volume: 84,
     currentScoreId: 'never_gonna',
     sourceOrigin: 'builtin',
@@ -4498,43 +4499,15 @@
     if (stemVolRows[stem]) stemVolRows[stem].classList.toggle('is-zero', pct <= 0);
   }
 
-  function populateSelectOptions(sel, idList, includeOrig) {
-    sel.innerHTML = '';
-    const localIds = idList.filter((id) => catalog[id] && catalog[id].local);
-    const cloudIds = idList.filter((id) => catalog[id] && !catalog[id].local);
-    if (localIds.length) {
-      const g = document.createElement('optgroup');
-      g.label = '本地离线真乐器';
-      localIds.forEach((id) => {
-        const o = document.createElement('option');
-        o.value = id;
-        o.textContent = catalog[id].shortName;
-        g.appendChild(o);
-      });
-      sel.appendChild(g);
+  function populateSelectOptions(sel, idList, includeOrig, stemKey) {
+    const populate = window.SymphonyAudioEngine && window.SymphonyAudioEngine.populateInstrumentSelect;
+    if (populate && sel) {
+      populate(sel, { stem: stemKey || 'solo', includeOrig: Boolean(includeOrig) });
     }
-    if (cloudIds.length) {
-      const g = document.createElement('optgroup');
-      g.label = '云端扩展真乐器';
-      cloudIds.forEach((id) => {
-        const o = document.createElement('option');
-        o.value = id;
-        o.textContent = catalog[id].name;
-        g.appendChild(o);
-      });
-      sel.appendChild(g);
-    }
-    const gEx = document.createElement('optgroup');
-    gEx.label = '经典对照';
-    const oSyn = document.createElement('option');
-    oSyn.value = includeOrig ? 'orig' : 'synth';
-    oSyn.textContent = includeOrig ? '1.0 原味波形/物理声效' : '旧版合成器 (对比)';
-    gEx.appendChild(oSyn);
-    sel.appendChild(gEx);
   }
 
   for (const s of STEMS) {
-    populateSelectOptions(stemSelects[s], STEM_ORDER_LIST[s], false);
+    populateSelectOptions(stemSelects[s], STEM_ORDER_LIST[s], false, s);
   }
 
   function setGateProgrammatic(stem, shouldOpen) {
@@ -4682,6 +4655,14 @@
 
   btnLoop.addEventListener('click', () => {
     appState.loop = !appState.loop;
+    if (appState.loop) {
+      appState.autoShuffle = false;
+      const rc = document.getElementById('m-chip-rand');
+      if (rc) {
+        rc.classList.remove('active');
+        rc.textContent = '随机';
+      }
+    }
     audio.setLoop(appState.loop);
     btnLoop.classList.toggle('active', appState.loop);
     showToast(appState.loop ? '已开启单曲循环' : '已切换单次播放');
@@ -5027,18 +5008,26 @@
     runMobileCloudSearch();
   }
 
-  async function playRandomCloudMobile() {
+  async function playRandomCloudMobile(fromAuto) {
     if (!window.ShiyueCloudCatalog || mCloudState.busyId) return;
     if (window.location.protocol === 'file:') {
-      showToast('请通过在线地址或本地 HTTP 服务使用云曲库');
+      if (!fromAuto) showToast('请通过在线地址或本地 HTTP 服务使用云曲库');
       return;
     }
     mCloudState.busyId = 'random';
     try {
-      audio.ensureContext();
-      const rand = await window.ShiyueCloudCatalog.getRandomTrack(mCloudState.category, currentCloudTrack ? currentCloudTrack.id : '');
+      if (!fromAuto) audio.ensureContext();
+      const rand = await window.ShiyueCloudCatalog.getRandomTrack(fromAuto ? 'all' : mCloudState.category, currentCloudTrack ? currentCloudTrack.id : '');
       if (!rand) return;
       mCloudState.busyId = rand.id;
+      appState.autoShuffle = true;
+      appState.loop = false;
+      audio.setLoop(false);
+      btnLoop.classList.remove('active');
+      if (mChipRand) {
+        mChipRand.classList.add('active');
+        mChipRand.textContent = '随机·自动';
+      }
       const ok = await loadCloudTrackMobile(rand, true, false);
       if (ok && mCloudSheet) mCloudSheet.classList.remove('open');
     } catch (_) {
@@ -5050,8 +5039,13 @@
 
   if (mBtnCloudLib) mBtnCloudLib.addEventListener('click', openMobileCloudSheet);
   if (mChipCloud) mChipCloud.addEventListener('click', openMobileCloudSheet);
-  if (mChipRand) mChipRand.addEventListener('click', playRandomCloudMobile);
-  if (mCloudRand) mCloudRand.addEventListener('click', playRandomCloudMobile);
+  if (mChipRand) mChipRand.addEventListener('click', () => playRandomCloudMobile(false));
+  if (mCloudRand) mCloudRand.addEventListener('click', () => playRandomCloudMobile(false));
+  if (typeof audio.onEnded === 'function') {
+    audio.onEnded(() => {
+      if (appState.autoShuffle) playRandomCloudMobile(true);
+    });
+  }
   if (mCloudClose) mCloudClose.addEventListener('click', () => mCloudSheet.classList.remove('open'));
   if (mCloudSheet) {
     mCloudSheet.addEventListener('click', (e) => {
@@ -5355,7 +5349,7 @@
     'piano', 'guitar_steel', 'epiano', 'strings', 'violin', 'cello', 'bass_finger', 'drums_acoustic', 'drums_jazz',
     'guitar_nylon', 'guitar_clean', 'bass_acoustic', 'sax', 'flute', 'koto', 'harp', 'celesta', 'brass'
   ];
-  populateSelectOptions(soloInstSel, ALL_SOLO_INST_IDS, true);
+  populateSelectOptions(soloInstSel, ALL_SOLO_INST_IDS, true, 'solo');
 
   let soloNodes = [];
   let soloPointer = { down: false, nx: 0.5, ny: 0.5, rippleT: 0, rippleX: 0.5, rippleY: 0.5 };
