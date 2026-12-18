@@ -5981,7 +5981,7 @@
 </div>
 
 <!-- 共享核心模块 1：音频 DSP、MIDI 解析、18 套真实乐器与黑胶离线母带引擎 (SymphonyAudioEngine) -->
-<script src="./core/symphony-audio-engine.js?v=20261218.2"></script>
+<script src="./core/symphony-audio-engine.js?v=20261218.3"></script>
 <script>SymphonyAudioEngine.preloadLocalBanks();</script>
 
 <!-- 共享核心模块 2：内置曲谱库与演出导演 (SymphonyDirectorPack) -->
@@ -7047,7 +7047,7 @@
       mixBox.classList.toggle('is-pure', symphonyAudio.mixRatio >= 0.85);
     }
 
-    // 从音频引擎的全量 130 套真实乐器目录（9 本地 + 121 云端 GM 0~127）为 4 个声部席位动态构建分组 <select>
+    // 从音频引擎的全量 154 套真实乐器目录（9 本地 + 18 同源 CC0/CC-BY + 121 双库 GM + 6 鼓机）为 4 个声部席位动态构建分组 <select>
     function populateAllInstrumentSelects() {
       const populate = window.SymphonyAudioEngine && window.SymphonyAudioEngine.populateInstrumentSelect;
       for (const stem of STEMS) {

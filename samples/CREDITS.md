@@ -24,3 +24,7 @@
 - **Classic Drum Machines (TR-808, LM-2, Roland-CR-8000, MFB-512, Casio-RZ1, Sequential-Circuits-Drumtraks)**: via `smpldsnds/drum-machines` (open web drum machine collection).
 - **真·二胡 (`samples/folk_erhu/`)**: `sfzinstruments/aliexpress-erhu`, CC0 1.0 Universal (Public Domain).
 - **真·古筝 (`samples/folk_guzheng/`) & 洞箫·箫韵 (`samples/folk_xiao/`)**: `sparklecatta-lang/XSXB-Band-Samples`, CC0 1.0 Universal (Public Domain).
+- **真·竹笛 C 调 (`samples/folk_dizi/`)**: Freesound `Hypnotriod` Pack #21613 (*Flute Dizi C*), CC0 1.0 Universal (Public Domain).
+- **真·古琴散音 (`samples/folk_guqin/`)**: Freesound `RafaelCaro` Sound #176266 (*Guqin-open-strings.wav*), [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)（按作者署名，从原始七弦空弦录音中切分校音）。
+- **东亚钢弦筝 / 真·陶笛 / 卡林巴拇指琴 / 布鲁斯口琴 / 水晶玻璃琴 / 施坦威 B 三角钢琴 / 音乐会竖琴 / 软槌颤音琴 / 交响马林巴 (`samples/folk_dantranh|folk_ocarina|world_*|orch_steinway|orch_harp|orch_vibes|orch_marimba/`)**: Versilian Community Sample Library (`sgossner/VCSL`), CC0 1.0 Universal (Public Domain).
+- **交响小提琴群 / 交响大提琴群 / 交响长笛 / 交响圆号 (`samples/orch_violin|orch_cello|orch_flute|orch_horn/`)**: Versilian Studios Chamber Orchestra 2 Community Edition (`sgossner/VSCO-2-CE`), CC0 1.0 Universal (Public Domain).

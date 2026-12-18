@@ -147,7 +147,7 @@
     return `${NOTE_NAMES_FLAT[m % 12]}${oct}.mp3`;
   }
 
-  // 全套 130 套真实录音室采样乐器注册表（9 套本地离线 + 121 套 FluidR3_GM 云端按需扩展，1:1 覆盖 GM 0~127）+ 1 旧合成器对照
+  // 全套 154 套真实录音室采样乐器注册表（9 本地离线 + 18 同源 CC0/CC-BY 录音棚实录 + 121 双库 GM 0~127 + 6 云端经典鼓机）+ 1 旧合成器对照
   const INSTRUMENT_CATALOG = {
     piano: {
       id: 'piano', name: '大三角钢琴 (Salamander)', shortName: '大三角钢琴',
@@ -509,7 +509,7 @@
       panSpread: preset.panSpread
     };
   }
-  // 3 套真·中国民乐 CC0 实录多点采样（托管于同源 ./samples/folk_*/，国内毫秒秒开，无需登录）
+  // 7 套真·中国民乐实录多点采样（托管于同源 ./samples/folk_*/，国内毫秒秒开，全部 CC0 / CC-BY 合规授权）
   const FOLK_INSTRUMENT_DEFS = [
     {
       id: 'folk_erhu', name: '真·二胡 (CC0实录)', shortName: '真·二胡',
@@ -528,16 +528,150 @@
       gainLead: 0.88, gainChord: 0.46, gainBass: 0.58, brightMin: 2600, brightMax: 13800, panSpread: 0.30
     },
     {
+      id: 'folk_dizi', name: '真·竹笛 C调 (CC0实录)', shortName: '真·竹笛',
+      kind: 'melodic', family: 'wind', gmGroup: 'folk', roles: ['lead'],
+      local: false, selfHosted: true, localHttpBase: './samples/folk_dizi/',
+      localHttpMidis: [77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 88, 91], fallbackId: 'flute',
+      attack: 0.022, relLow: 0.30, relHigh: 0.20, reverb: 0.30,
+      gainLead: 0.82, gainChord: 0.38, gainBass: 0.48, brightMin: 2800, brightMax: 12800, panSpread: 0.22
+    },
+    {
       id: 'folk_xiao', name: '洞箫 · 箫韵 (CC0)', shortName: '洞箫 · 箫韵',
       kind: 'melodic', family: 'wind', gmGroup: 'folk', roles: ['lead'],
       local: false, selfHosted: true, localHttpBase: './samples/folk_xiao/',
       localHttpMidis: [41, 43, 45, 47, 50, 53, 55, 57, 59, 62, 66, 68, 71, 72], fallbackId: 'flute',
       attack: 0.038, relLow: 0.38, relHigh: 0.24, reverb: 0.34,
       gainLead: 0.82, gainChord: 0.40, gainBass: 0.50, brightMin: 2000, brightMax: 9600, panSpread: 0.22
+    },
+    {
+      id: 'folk_guqin', name: '真·古琴散音 (CC-BY实录)', shortName: '真·古琴',
+      kind: 'melodic', family: 'plucked', gmGroup: 'folk', roles: ['lead', 'chord', 'bass'],
+      local: false, selfHosted: true, licenseLabel: '同源 CC-BY 实录', localHttpBase: './samples/folk_guqin/',
+      localHttpMidis: [36, 38, 41, 43, 45], fallbackId: 'guitar_nylon',
+      attack: 0.004, relLow: 0.68, relHigh: 0.38, reverb: 0.32,
+      gainLead: 0.88, gainChord: 0.50, gainBass: 0.80, brightMin: 1800, brightMax: 9200, panSpread: 0.24
+    },
+    {
+      id: 'folk_dantranh', name: '东亚钢弦筝 (VCSL CC0)', shortName: '东亚钢弦筝',
+      kind: 'melodic', family: 'plucked', gmGroup: 'folk', roles: ['lead', 'chord'],
+      local: false, selfHosted: true, localHttpBase: './samples/folk_dantranh/',
+      localHttpMidis: [47, 49, 54, 56, 59, 63, 66, 71, 73, 75, 80, 83], fallbackId: 'folk_guzheng',
+      attack: 0.0025, relLow: 0.58, relHigh: 0.28, reverb: 0.28,
+      gainLead: 0.84, gainChord: 0.44, gainBass: 0.56, brightMin: 2800, brightMax: 14000, panSpread: 0.30
+    },
+    {
+      id: 'folk_ocarina', name: '真·陶笛颤音 (VCSL CC0)', shortName: '真·陶笛',
+      kind: 'melodic', family: 'wind', gmGroup: 'folk', roles: ['lead'],
+      local: false, selfHosted: true, localHttpBase: './samples/folk_ocarina/',
+      localHttpMidis: [69, 72, 73, 75, 76, 78, 80, 81, 82, 84], fallbackId: 'flute',
+      attack: 0.026, relLow: 0.30, relHigh: 0.20, reverb: 0.32,
+      gainLead: 0.80, gainChord: 0.38, gainBass: 0.48, brightMin: 2200, brightMax: 10200, panSpread: 0.22
     }
   ];
   for (let i = 0; i < FOLK_INSTRUMENT_DEFS.length; i++) {
     INSTRUMENT_CATALOG[FOLK_INSTRUMENT_DEFS[i].id] = FOLK_INSTRUMENT_DEFS[i];
+  }
+
+  // 3 套世界特色真录（VCSL CC0 1.0，托管于同源 ./samples/world_*/）
+  const WORLD_STUDIO_DEFS = [
+    {
+      id: 'world_kalimba', name: '卡林巴拇指琴 (VCSL CC0)', shortName: '卡林巴拇指琴',
+      kind: 'melodic', family: 'plucked', gmGroup: 'world_studio', roles: ['lead', 'chord'],
+      local: false, selfHosted: true, localHttpBase: './samples/world_kalimba/',
+      localHttpMidis: [59, 61, 63, 66, 68, 73, 75, 78, 81, 83], fallbackId: 'celesta',
+      attack: 0.002, relLow: 0.52, relHigh: 0.26, reverb: 0.30,
+      gainLead: 0.84, gainChord: 0.44, gainBass: 0.54, brightMin: 2600, brightMax: 13500, panSpread: 0.28
+    },
+    {
+      id: 'world_harmonica', name: '布鲁斯口琴 (VCSL CC0)', shortName: '布鲁斯口琴',
+      kind: 'melodic', family: 'wind', gmGroup: 'world_studio', roles: ['lead', 'chord'],
+      local: false, selfHosted: true, localHttpBase: './samples/world_harmonica/',
+      localHttpMidis: [60, 64, 67, 72, 76, 79, 84, 88, 91, 96], fallbackId: 'sax',
+      attack: 0.020, relLow: 0.28, relHigh: 0.18, reverb: 0.26,
+      gainLead: 0.80, gainChord: 0.40, gainBass: 0.52, brightMin: 2400, brightMax: 11200, panSpread: 0.20
+    },
+    {
+      id: 'world_glass', name: '水晶玻璃琴 (VCSL CC0)', shortName: '水晶玻璃琴',
+      kind: 'melodic', family: 'keys', gmGroup: 'world_studio', roles: ['lead', 'chord'],
+      local: false, selfHosted: true, localHttpBase: './samples/world_glass/',
+      localHttpMidis: [75, 78, 82, 86], fallbackId: 'celesta',
+      attack: 0.085, relLow: 0.72, relHigh: 0.45, reverb: 0.42,
+      gainLead: 0.74, gainChord: 0.40, gainBass: 0.48, brightMin: 2600, brightMax: 13800, panSpread: 0.36
+    }
+  ];
+  for (let i = 0; i < WORLD_STUDIO_DEFS.length; i++) {
+    INSTRUMENT_CATALOG[WORLD_STUDIO_DEFS[i].id] = WORLD_STUDIO_DEFS[i];
+  }
+
+  // 8 套录音棚交响真录（VCSL & VSCO-2-CE CC0 1.0，托管于同源 ./samples/orch_*/）
+  const ORCH_STUDIO_DEFS = [
+    {
+      id: 'orch_steinway', name: '施坦威 B 三角钢琴 (CC0)', shortName: '施坦威 B 钢琴',
+      kind: 'melodic', family: 'keys', gmGroup: 'orch_studio', roles: ['lead', 'chord', 'bass'],
+      local: false, selfHosted: true, localHttpBase: './samples/orch_steinway/',
+      localHttpMidis: [24, 30, 36, 42, 48, 54, 60, 68, 74, 80, 86, 92, 98, 104], fallbackId: 'piano',
+      attack: 0.0025, relLow: 0.58, relHigh: 0.30, reverb: 0.28,
+      gainLead: 0.86, gainChord: 0.46, gainBass: 0.66, brightMin: 2400, brightMax: 14500, panSpread: 0.36
+    },
+    {
+      id: 'orch_harp', name: '音乐会竖琴 (VCSL CC0)', shortName: '音乐会竖琴',
+      kind: 'melodic', family: 'plucked', gmGroup: 'orch_studio', roles: ['lead', 'chord', 'bass'],
+      local: false, selfHosted: true, localHttpBase: './samples/orch_harp/',
+      localHttpMidis: [28, 35, 41, 48, 55, 62, 69, 76, 83, 89, 95, 101], fallbackId: 'harp',
+      attack: 0.003, relLow: 0.68, relHigh: 0.34, reverb: 0.34,
+      gainLead: 0.84, gainChord: 0.46, gainBass: 0.64, brightMin: 2600, brightMax: 13500, panSpread: 0.34
+    },
+    {
+      id: 'orch_violin', name: '交响小提琴群 (VSCO CC0)', shortName: '交响小提琴群',
+      kind: 'melodic', family: 'bowed', gmGroup: 'orch_studio', roles: ['lead', 'chord'],
+      local: false, selfHosted: true, localHttpBase: './samples/orch_violin/',
+      localHttpMidis: [55, 57, 59, 62, 66, 72, 76, 79, 83, 86], fallbackId: 'strings',
+      attack: 0.055, relLow: 0.56, relHigh: 0.36, reverb: 0.36,
+      gainLead: 0.76, gainChord: 0.40, gainBass: 0.52, brightMin: 2400, brightMax: 11800, panSpread: 0.34
+    },
+    {
+      id: 'orch_cello', name: '交响大提琴群 (VSCO CC0)', shortName: '交响大提琴群',
+      kind: 'melodic', family: 'bowed', gmGroup: 'orch_studio', roles: ['bass', 'chord', 'lead'],
+      local: false, selfHosted: true, localHttpBase: './samples/orch_cello/',
+      localHttpMidis: [36, 40, 47, 50, 53, 60, 64, 67, 74, 77], fallbackId: 'cello',
+      attack: 0.048, relLow: 0.52, relHigh: 0.32, reverb: 0.28,
+      gainLead: 0.78, gainChord: 0.44, gainBass: 0.80, brightMin: 1600, brightMax: 8400, panSpread: 0.22
+    },
+    {
+      id: 'orch_flute', name: '交响长笛 (VSCO CC0)', shortName: '交响长笛',
+      kind: 'melodic', family: 'wind', gmGroup: 'orch_studio', roles: ['lead'],
+      local: false, selfHosted: true, localHttpBase: './samples/orch_flute/',
+      localHttpMidis: [60, 64, 69, 72, 76, 81, 84, 88, 93, 96], fallbackId: 'flute',
+      attack: 0.032, relLow: 0.34, relHigh: 0.22, reverb: 0.32,
+      gainLead: 0.80, gainChord: 0.38, gainBass: 0.48, brightMin: 2800, brightMax: 12400, panSpread: 0.24
+    },
+    {
+      id: 'orch_horn', name: '交响圆号 (VSCO CC0)', shortName: '交响圆号',
+      kind: 'melodic', family: 'wind', gmGroup: 'orch_studio', roles: ['lead', 'chord', 'bass'],
+      local: false, selfHosted: true, localHttpBase: './samples/orch_horn/',
+      localHttpMidis: [33, 36, 39, 43, 46, 53, 57, 60, 74, 77], fallbackId: 'brass',
+      attack: 0.042, relLow: 0.42, relHigh: 0.26, reverb: 0.34,
+      gainLead: 0.78, gainChord: 0.42, gainBass: 0.74, brightMin: 1600, brightMax: 8800, panSpread: 0.24
+    },
+    {
+      id: 'orch_vibes', name: '软槌颤音琴 (VCSL CC0)', shortName: '软槌颤音琴',
+      kind: 'melodic', family: 'keys', gmGroup: 'orch_studio', roles: ['lead', 'chord'],
+      local: false, selfHosted: true, localHttpBase: './samples/orch_vibes/',
+      localHttpMidis: [53, 57, 60, 64, 67, 74, 77, 81, 84, 88], fallbackId: 'epiano',
+      attack: 0.002, relLow: 0.62, relHigh: 0.34, reverb: 0.34,
+      gainLead: 0.82, gainChord: 0.44, gainBass: 0.56, brightMin: 2200, brightMax: 11800, panSpread: 0.30
+    },
+    {
+      id: 'orch_marimba', name: '交响马林巴 (VCSL CC0)', shortName: '交响马林巴',
+      kind: 'melodic', family: 'keys', gmGroup: 'orch_studio', roles: ['lead', 'chord', 'bass'],
+      local: false, selfHosted: true, localHttpBase: './samples/orch_marimba/',
+      localHttpMidis: [41, 48, 55, 59, 65, 72, 79, 83, 89, 96], fallbackId: 'piano',
+      attack: 0.002, relLow: 0.42, relHigh: 0.22, reverb: 0.26,
+      gainLead: 0.84, gainChord: 0.44, gainBass: 0.68, brightMin: 2000, brightMax: 11200, panSpread: 0.28
+    }
+  ];
+  for (let i = 0; i < ORCH_STUDIO_DEFS.length; i++) {
+    INSTRUMENT_CATALOG[ORCH_STUDIO_DEFS[i].id] = ORCH_STUDIO_DEFS[i];
   }
 
   // 6 套经典云端鼓机（来自 smpldsnds/drum-machines，m4a 全平台兼容含 iOS/Android/桌面）
@@ -585,6 +719,8 @@
   }
   const CLOUD_DRUM_IDS = Object.freeze(CLOUD_DRUM_KITS.map((d) => d.id));
   const FOLK_IDS = Object.freeze(FOLK_INSTRUMENT_DEFS.map((f) => f.id));
+  const WORLD_STUDIO_IDS = Object.freeze(WORLD_STUDIO_DEFS.map((w) => w.id));
+  const ORCH_STUDIO_IDS = Object.freeze(ORCH_STUDIO_DEFS.map((o) => o.id));
 
   Object.freeze(GM_PROGRAM_TO_ID);
   Object.freeze(INSTRUMENT_CATALOG);
@@ -604,10 +740,17 @@
       return 'drums_acoustic';
     }
 
-    // 中文/民乐明确轨名优先匹配同源 CC0 实录民乐
+    // 中文/民乐/特色明确轨名优先匹配同源 CC0/CC-BY 实录乐器
     if (/erhu|二胡/i.test(name)) return 'folk_erhu';
     if (/guzheng|古筝/i.test(name)) return 'folk_guzheng';
+    if (/dizi|竹笛|笛子/i.test(name)) return 'folk_dizi';
     if (/洞箫|dongxiao|\bxiao\b/i.test(name)) return 'folk_xiao';
+    if (/guqin|古琴/i.test(name)) return 'folk_guqin';
+    if (/dan.?tranh|越筝|钢弦筝/i.test(name)) return 'folk_dantranh';
+    if (/ocarina|陶笛/i.test(name)) return 'folk_ocarina';
+    if (/kalimba|mbira|卡林巴|拇指琴/i.test(name)) return 'world_kalimba';
+    if (/wine.?glass|玻璃琴|水晶杯/i.test(name)) return 'world_glass';
+    if (/steinway|施坦威/i.test(name)) return 'orch_steinway';
 
     if (Number.isFinite(program) && program >= 0 && program <= 127) {
       const exactId = GM_PROGRAM_TO_ID[Math.round(program)];
@@ -663,7 +806,7 @@
     if (activeIds.length > 0 && activeIds.every((id) => id === 'piano')) {
       return '音乐厅大三角钢琴独奏';
     }
-    if (uniq.has('koto')) {
+    if (uniq.has('koto') || uniq.has('folk_erhu') || uniq.has('folk_guzheng') || uniq.has('folk_dizi') || uniq.has('folk_xiao') || uniq.has('folk_guqin') || uniq.has('folk_dantranh')) {
       return hasDrums ? '新国风融合乐团' : '东方国风室内雅集';
     }
     if (uniq.has('sax') || uniq.has('drums_jazz') || uniq.has('bass_acoustic')) {
@@ -4326,7 +4469,7 @@
               const ab = await res.arrayBuffer();
               const decoded = await this._decodeAudioBufferSafe(ab);
               buffers.set(midi, decoded);
-              if (!sourceLabel) sourceLabel = '同源 CC0 实录';
+              if (!sourceLabel) sourceLabel = meta.licenseLabel || '同源 CC0 实录';
             } catch (_) {}
           }));
         }
@@ -6552,7 +6695,7 @@
       const folkList = FOLK_IDS.filter((id) => INSTRUMENT_CATALOG[id]);
       if (folkList.length > 0) {
         const grpFolk = document.createElement('optgroup');
-        grpFolk.label = `中国民乐 CC0 实录（${folkList.length}套 · 秒开）`;
+        grpFolk.label = `中国民乐实录（${folkList.length}套 · 秒开）`;
         for (const id of folkList) {
           const opt = document.createElement('option');
           opt.value = id;
@@ -6560,6 +6703,32 @@
           grpFolk.appendChild(opt);
         }
         sel.appendChild(grpFolk);
+      }
+
+      const worldList = WORLD_STUDIO_IDS.filter((id) => INSTRUMENT_CATALOG[id]);
+      if (worldList.length > 0) {
+        const grpWorld = document.createElement('optgroup');
+        grpWorld.label = `世界特色 CC0 真录（${worldList.length}套 · 秒开）`;
+        for (const id of worldList) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = INSTRUMENT_CATALOG[id].shortName;
+          grpWorld.appendChild(opt);
+        }
+        sel.appendChild(grpWorld);
+      }
+
+      const orchList = ORCH_STUDIO_IDS.filter((id) => INSTRUMENT_CATALOG[id]);
+      if (orchList.length > 0) {
+        const grpOrch = document.createElement('optgroup');
+        grpOrch.label = `录音棚交响 CC0 真录（${orchList.length}套 · 秒开）`;
+        for (const id of orchList) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = INSTRUMENT_CATALOG[id].shortName;
+          grpOrch.appendChild(opt);
+        }
+        sel.appendChild(grpOrch);
       }
 
       const familyOrder = stem === 'bass'
@@ -6613,6 +6782,8 @@
   SymphonyAudioEngine.SOUNDFONT_BANKS = SOUNDFONT_BANKS;
   SymphonyAudioEngine.CLOUD_DRUM_IDS = CLOUD_DRUM_IDS;
   SymphonyAudioEngine.FOLK_IDS = FOLK_IDS;
+  SymphonyAudioEngine.WORLD_STUDIO_IDS = WORLD_STUDIO_IDS;
+  SymphonyAudioEngine.ORCH_STUDIO_IDS = ORCH_STUDIO_IDS;
   SymphonyAudioEngine.GM_FAMILIES = GM_FAMILIES;
   SymphonyAudioEngine.GM_PROGRAM_TO_ID = GM_PROGRAM_TO_ID;
   SymphonyAudioEngine.populateInstrumentSelect = populateInstrumentSelect;
