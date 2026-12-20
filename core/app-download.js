@@ -9,12 +9,14 @@
 (function (global) {
   'use strict';
 
+  var RELEASE_VERSION = 'v2.0.0';
+  var RELEASE_URL = 'https://github.com/phhde2006/shiyue/releases/tag/' + RELEASE_VERSION;
   var CDN_BASE = 'https://square-skunk-d0gab3zbhc73fea03-1558121591.tcloudbaseapp.com/shiyue/downloads/';
   var PACKAGES = {
     windows: {
       id: 'windows',
       name: 'Windows 电脑版',
-      version: 'v1.0.0',
+      version: RELEASE_VERSION,
       size: '1.30 MB',
       meta: 'Win 10 / 11 · 单文件免安装',
       filename: '视乐_Windows.exe',
@@ -25,7 +27,7 @@
     android: {
       id: 'android',
       name: 'Android 安卓版',
-      version: 'v1.0.0',
+      version: RELEASE_VERSION,
       size: '325 KB',
       meta: 'Android 7.0+ · 正式签名 APK',
       filename: '视乐_Android.apk',
@@ -134,7 +136,9 @@
       '.sy-dl-copy{margin-top:12px;width:100%;border:1px solid #DFD8C8;background:#F5F2EA;color:#3E3930;border-radius:11px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}',
       '.sy-dl-copy:hover{background:#ECE6D8;border-color:#CFC6B2;}',
       '.sy-dl-copy.copied{background:#E6F6EF;border-color:#7AD0AE;color:#116B49;}',
-      '.sy-dl-foot{margin-top:10px;font-size:11.5px;color:#7E7668;text-align:center;line-height:1.5;}'
+      '.sy-dl-foot{margin-top:10px;font-size:11.5px;color:#7E7668;text-align:center;line-height:1.5;}',
+      '.sy-dl-foot a{color:#4B5563;text-decoration:underline;text-underline-offset:2px;}',
+      '.sy-dl-foot a:hover{color:#181715;}'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -158,7 +162,7 @@
       '          <span class="sy-dl-name">' + pkg.name + '</span>',
       isRec ? '          <span class="sy-dl-pill">当前设备推荐</span>' : '',
       '        </div>',
-      '        <div class="sy-dl-meta">' + pkg.meta + ' · ' + pkg.size + '</div>',
+      '        <div class="sy-dl-meta">' + pkg.version + ' · ' + pkg.meta + ' · ' + pkg.size + '</div>',
       '      </div>',
       '    </div>',
       '    <div class="sy-dl-act">',
@@ -209,8 +213,8 @@
       '  <div class="sy-dl-hd">',
       '    <img class="sy-dl-icon" src="' + state.assetBase + 'shiyue-icon-192.png" alt="视乐图标">',
       '    <div>',
-      '      <div class="sy-dl-title" id="sy-dl-title">下载视乐客户端</div>',
-      '      <div class="sy-dl-sub">与线上网页实时同步 · 16,795+ 首曲库免重装</div>',
+      '      <div class="sy-dl-title" id="sy-dl-title">下载视乐客户端 ' + RELEASE_VERSION + '</div>',
+      '      <div class="sy-dl-sub">与线上网页实时同步 · 154 套真乐器 · 16,795 首曲库免重装</div>',
       '    </div>',
       '  </div>',
       warnHtml,
@@ -218,7 +222,7 @@
       listHtml,
       '  </div>',
       '  <button type="button" class="sy-dl-copy" id="sy-dl-copy-link">复制下载页网址（发给朋友或电脑）</button>',
-      '  <div class="sy-dl-foot">轻量联网版 · 后续新歌与界面更新打开即同步</div>',
+      '  <div class="sy-dl-foot">轻量联网版 · 后续新歌与界面更新打开即同步 · <a href="' + RELEASE_URL + '" target="_blank" rel="noopener">GitHub ' + RELEASE_VERSION + ' 更新说明</a></div>',
       '</div>'
     ].join('\n');
 
@@ -281,6 +285,7 @@
   }
 
   global.ShiyueDownload = {
+    version: RELEASE_VERSION,
     open: open,
     close: close,
     packages: PACKAGES
