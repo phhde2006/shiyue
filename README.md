@@ -176,3 +176,7 @@ shiyue/
 ## 采样许可说明
 
 全部音频采样素材的开源协议与署名详见 [samples/CREDITS.md](./samples/CREDITS.md)。
+
+## 许可 / License
+
+本仓库中由 phhde2006 持有版权的原创内容采用 [MITNC-1.0](LICENSE)（MIT + NO CLAUDE）。第三方代码、依赖、数据和素材仍按原许可使用，原有署名与声明保留。
