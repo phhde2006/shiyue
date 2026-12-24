@@ -464,8 +464,13 @@
     align-items: center;
     gap: 6px;
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
-    padding: 1px 0;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
+    padding: 1px 12px 1px 0;
   }
   .score-strip::-webkit-scrollbar { display: none; }
 
@@ -1722,7 +1727,13 @@
     display: flex;
     gap: 6px;
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
+    padding-right: 12px;
   }
   .solo-tabs::-webkit-scrollbar { display: none; }
 
@@ -2456,11 +2467,29 @@
     align-items: center;
     gap: 6px;
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
     flex-shrink: 0;
-    padding: 1px 0;
+    padding: 1px 14px 1px 0;
   }
   .m-cloud-strip::-webkit-scrollbar { display: none; }
+  .m-hscroll-strip.is-h-dragging { cursor: grabbing; }
+  .m-hscroll-strip.has-fade-r {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent 100%);
+  }
+  .m-hscroll-strip.has-fade-l {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+  }
+  .m-hscroll-strip.has-fade-l.has-fade-r {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 22px), transparent 100%);
+  }
 
   .m-cloud-pill {
     flex: 0 0 auto;
@@ -3618,7 +3647,7 @@
 <script src="./core/symphony-director-pack.js"></script>
 <script src="./core/midi-cloud-catalog.js?v=20261224.2"></script>
 <script src="./core/user-library.js?v=20261224.2"></script>
-<script src="./core/instrument-picker.js?v=20261224.2"></script>
+<script src="./core/instrument-picker.js?v=20261224.3"></script>
 <script src="./core/vinyl-export-sheet.js"></script>
 <script src="./core/community-feedback.js?v=20261224.2"></script>
 <script src="./core/app-download.js?v=20261224.2"></script>
@@ -3679,6 +3708,133 @@
   };
 
   // ==================== Toast 工具 ====================
+  // 统一横向胶囊条手势增强：支持鼠标/指针左划拖拽+惯性滑行、滚轮转横移、触控 pan-x 隔离、边缘淡出提示与点击自动居中
+  function enableHScrollStrip(el) {
+    if (!el || el.__syHScrollBound) return;
+    el.__syHScrollBound = true;
+    el.classList.add('m-hscroll-strip');
+
+    let dragging = false;
+    let moved = false;
+    let ptrId = null;
+    let startX = 0;
+    let startScroll = 0;
+    let suppressUntil = 0;
+    let samples = [];
+    let coastRaf = 0;
+
+    const updateFade = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 2) {
+        el.classList.remove('has-fade-l', 'has-fade-r');
+        return;
+      }
+      el.classList.toggle('has-fade-l', el.scrollLeft > 4);
+      el.classList.toggle('has-fade-r', el.scrollLeft < maxScroll - 4);
+    };
+    const stopCoast = () => {
+      if (coastRaf) { cancelAnimationFrame(coastRaf); coastRaf = 0; }
+    };
+
+    el.addEventListener('dragstart', (e) => e.preventDefault());
+    el.addEventListener('scroll', updateFade, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      try { new ResizeObserver(updateFade).observe(el); } catch (_) {}
+    }
+    if (typeof MutationObserver !== 'undefined') {
+      try { new MutationObserver(() => requestAnimationFrame(updateFade)).observe(el, { childList: true }); } catch (_) {}
+    }
+
+    el.addEventListener('wheel', (e) => {
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey) {
+        stopCoast();
+        el.scrollLeft += e.deltaY;
+        e.preventDefault();
+        updateFade();
+      }
+    }, { passive: false });
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      stopCoast();
+      dragging = true;
+      moved = false;
+      ptrId = e.pointerId;
+      startX = e.clientX;
+      startScroll = el.scrollLeft;
+      samples = [{ t: performance.now(), s: el.scrollLeft }];
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== ptrId) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true;
+        el.classList.add('is-h-dragging');
+      }
+      if (!moved) return;
+      el.scrollLeft = startScroll - dx;
+      const now = performance.now();
+      samples.push({ t: now, s: el.scrollLeft });
+      while (samples.length > 5 && now - samples[0].t > 110) samples.shift();
+      updateFade();
+    });
+
+    const finishDrag = (e) => {
+      if (!dragging || (e && e.pointerId !== ptrId)) return;
+      const wasMoved = moved;
+      dragging = false;
+      moved = false;
+      ptrId = null;
+      el.classList.remove('is-h-dragging');
+      if (!wasMoved) return;
+      suppressUntil = performance.now() + 260;
+      if (samples.length >= 2) {
+        const a = samples[0];
+        const b = samples[samples.length - 1];
+        const dt = Math.max(12, b.t - a.t);
+        let vel = (b.s - a.s) / dt;
+        if (Math.abs(vel) > 0.08) {
+          let lastT = performance.now();
+          const step = (now) => {
+            const frameDt = Math.min(32, Math.max(4, now - lastT));
+            lastT = now;
+            el.scrollLeft += vel * frameDt;
+            vel *= Math.exp(-0.0065 * frameDt);
+            updateFade();
+            if (Math.abs(vel) > 0.025) coastRaf = requestAnimationFrame(step);
+            else coastRaf = 0;
+          };
+          coastRaf = requestAnimationFrame(step);
+        }
+      }
+    };
+
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+
+    el.addEventListener('click', (e) => {
+      if (performance.now() < suppressUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (btn && el.contains(btn)) {
+        try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (_) {}
+      }
+    }, true);
+
+    el.__syUpdateFade = updateFade;
+    requestAnimationFrame(updateFade);
+  }
+
+  ['m-score-strip', 'm-cloud-cats', 'm-cloud-hots', 'm-solo-tabs', 'm-solo-modes'].forEach((id) => {
+    enableHScrollStrip(document.getElementById(id));
+  });
+  document.querySelectorAll('.stage-bar').forEach(enableHScrollStrip);
+
   const toastEl = document.getElementById('m-toast');
   let toastTimer = null;
   function showToast(msg) {
