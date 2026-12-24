@@ -3197,6 +3197,7 @@
       this._instrumentFailed = new Set();
       this._instrumentStateListeners = new Set();
       this._activeOpenHatCancel = null;
+      this.transposeSemitones = 0;
 
       // 向后兼容旧钢琴状态字段
       this._pianoBuffers = new Map();
@@ -3780,6 +3781,7 @@
       this.duration = normalized.duration;
       this._pauseOffset = 0;
       this._nextNoteIndex = 0;
+      this.transposeSemitones = 0;
       this._keyChromaAccum.fill(0);
       this._keyChromaBase.fill(0);
 
@@ -3946,6 +3948,56 @@
         const target = this.muted ? 0 : this.masterVolume;
         this._masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.018);
       }
+    }
+
+    getTranspose() {
+      return this.transposeSemitones || 0;
+    }
+
+    setTranspose(semitones) {
+      const next = Math.round(clamp(Number(semitones) || 0, -6, 6));
+      if (next === this.transposeSemitones) return next;
+      this.transposeSemitones = next;
+      // 升降调瞬间淡出正在延音的旋律/和弦/贝斯旧音符，避免与新调性撞音不协和
+      this._fadeOutStemVoices('lead');
+      this._fadeOutStemVoices('chord');
+      this._fadeOutStemVoices('bass');
+      this._emitEnsembleChange();
+      return this.transposeSemitones;
+    }
+
+    isAccompanimentMode() {
+      return Boolean(this.stemMuted.lead && (!this.stemMuted.chord || !this.stemMuted.bass || !this.stemMuted.drums));
+    }
+
+    setAccompanimentMode(enabled) {
+      const on = !!enabled;
+      if (on) {
+        this.setStemMute('lead', true);
+        // 确保伴奏声部中本曲有音符的声部保持发声
+        for (const s of ['chord', 'bass', 'drums']) {
+          const recActive = this.ensemble && this.ensemble.stems && this.ensemble.stems[s]
+            ? this.ensemble.stems[s].active !== false
+            : this.stemActive[s];
+          if (recActive && this.stemMuted[s]) {
+            this.setStemMute(s, false);
+          }
+        }
+      } else {
+        this.setStemMute('lead', false);
+      }
+      this._emitEnsembleChange();
+      return this.isAccompanimentMode();
+    }
+
+    getInstrumentLoadState(instId) {
+      if (!instId || instId === 'synth') return 'ready';
+      const cached = this._instrumentBuffers.get(instId);
+      if (cached && cached.buffers.size > 0) return 'ready';
+      if (instId === 'piano') return this.pianoState || 'idle';
+      if (this._instrumentPromises.has(instId)) return 'loading';
+      if (this._instrumentFailed.has(instId)) return 'fallback';
+      return 'idle';
     }
 
     // ------------------------------------------------------------------------
@@ -4421,6 +4473,7 @@
     }
 
     resetToTrackEnsemble() {
+      this.transposeSemitones = 0;
       if (!this.ensemble) return this.getEnsembleState();
       return this.applyEnsemble(this.ensemble, { respectRest: true, resetVolumes: true });
     }
@@ -5242,7 +5295,7 @@
       const vel = clamp(Number(intensity) || 0.85, 0.15, 1.0);
       const now = ctx.currentTime + 0.004;
 
-      const root = this._detectPentatonicRoot();
+      const root = (this._detectPentatonicRoot() + (this.transposeSemitones || 0) + 12) % 12;
       const oct = Math.floor(idx / 5);
       const deg = idx % 5;
       const semi = MAJOR_PENTATONIC[deg];
@@ -5498,14 +5551,17 @@
       // 即使该声部静音或音量为 0，也跳过发声不浪费复音配额
       if (this.stemMuted[stem] || (this.stemVolumes[stem] != null && this.stemVolumes[stem] <= 0.001)) return;
 
+      const shift = stem === 'drums' ? 0 : (this.transposeSemitones || 0);
+      const effMidi = shift ? clamp(midi + shift, 21, 108) : midi;
+
       if (stem === 'lead') {
-        this._playLeadNote(midi, velocity, duration, when, targetBus);
-        this._activeMidiLeadMidi = midi;
+        this._playLeadNote(effMidi, velocity, duration, when, targetBus);
+        this._activeMidiLeadMidi = effMidi;
         this._activeMidiLeadAt = when;
       } else if (stem === 'chord') {
-        this._playChordNote(midi, velocity, duration, when, targetBus);
+        this._playChordNote(effMidi, velocity, duration, when, targetBus);
       } else if (stem === 'bass') {
-        this._playBassNote(midi, velocity, duration, when, targetBus);
+        this._playBassNote(effMidi, velocity, duration, when, targetBus);
       } else if (stem === 'drums') {
         this._playDrumNote(midi, velocity, when, targetBus);
       }
@@ -5514,7 +5570,7 @@
       const envBoost = clamp(velocity, 0.2, 1);
       this._synthEnvEnergy[stem] = Math.min(1, Math.max(this._synthEnvEnergy[stem], envBoost));
       if (stem !== 'drums') {
-        const pc = ((midi % 12) + 12) % 12;
+        const pc = ((effMidi % 12) + 12) % 12;
         this._midiChromaBoost[pc] = Math.min(1, Math.max(this._midiChromaBoost[pc], envBoost * 0.9));
       } else {
         if (midi === 35 || midi === 36) this._kickOnset = Math.max(this._kickOnset, envBoost);
@@ -6559,7 +6615,8 @@
         const stemVol = clamp(Number.isFinite(this.stemVolumes[stem]) ? this.stemVolumes[stem] : 1.0, 0, 1.5);
         if (stemVol <= 0.001) return;
         const finalWeight = weightScale * stemVol;
-        const midi = n.midi;
+        const shift = stem === 'drums' ? 0 : (this.transposeSemitones || 0);
+        const midi = shift ? clamp(n.midi + shift, 21, 108) : n.midi;
         const vel = clamp(n.velocity, 0.08, 1.0);
         const dur = clamp(n.duration || 0.35, 0.06, 4.5);
         const timbre = this.stemTimbre[stem];
@@ -6567,8 +6624,8 @@
 
         if (stem === 'drums') {
           if (chip < 0.65 && timbre !== 'synth') {
-            const resolved = this._resolveInstrumentBank(timbre);
-            if (resolved && resolved.bank.kind === 'drums') {
+            const resolved = this._resolveInstrumentBank(timbre, true);
+            if (resolved && resolved.bank && resolved.bank.kind === 'drums') {
               let piece = 'closedhat';
               let gScale = 0.68;
               let revAmt = 0.16;
@@ -6598,8 +6655,8 @@
 
         // 旋律 / 和弦 / 低音声部
         if (chip < 0.60 && timbre !== 'synth') {
-          const resolved = this._resolveInstrumentBank(timbre);
-          if (resolved && resolved.bank.kind === 'melodic') {
+          const resolved = this._resolveInstrumentBank(timbre, true);
+          if (resolved && resolved.bank && resolved.bank.kind === 'melodic') {
             const targetMidi = stem === 'bass' ? clamp(midi, 26, 64) : midi;
             const match = this._findNearestSampleInBank(resolved.bank, targetMidi);
             if (match && match.buffer) {

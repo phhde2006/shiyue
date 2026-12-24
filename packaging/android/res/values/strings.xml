@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">视乐</string>
+    <string name="shortcut_search_short">搜歌播放</string>
+    <string name="shortcut_search_long">搜索 16,795 首云曲库</string>
+    <string name="shortcut_shuffle_short">随机来一首</string>
+    <string name="shortcut_shuffle_long">立刻随机播放一首歌</string>
+    <string name="shortcut_feedback_short">点歌与建议</string>
+    <string name="shortcut_feedback_long">打开视乐共享建议与闲聊表</string>
+</resources>

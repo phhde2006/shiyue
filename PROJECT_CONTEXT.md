@@ -153,7 +153,7 @@ c:\Users\smart\Desktop\反重力\shiyue\
 ### 仓库外关联本地资产（不入 Git）
 - `D:\MIDI_Curated\`（33,804 首）与 `D:\MIDI_Curated_Extra\`：白名单安全解压（0 `.exe`）的纯 MIDI 母库。
 - `D:\Videos\shiyue\`：抖音 9:16 宣发成品视频（`shiyue_douyin_promo_9x16.mp4`）、封面与瑞克摇梗图。
-- `D:\Releases\shiyue\`：可分发客户端成品（`视乐_Windows.exe` 1.30 MB 单文件桌面程序、`视乐_Android.apk` 325 KB 正式签名安卓包及持久化本地签名密钥 `keystore/shiyue-release.jks`，不入 Git）。
+- `D:\Releases\shiyue\`：可分发客户端成品（`视乐_Windows.exe` 1.30 MB 单文件桌面程序、`视乐_Android.apk` 337 KB `v2.1.0` 正式签名安卓包及持久化本地签名密钥 `keystore/shiyue-release.jks`，不入 Git）。
 - `C:\Users\smart\.gemini\antigravity\brain\c2b33a88-7cda-4e41-8e35-6768836cb282\scratch\`：构建与验证脚本库及安卓真机截屏证据。
 
 ---

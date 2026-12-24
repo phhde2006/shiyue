@@ -82,8 +82,8 @@ if ($LASTEXITCODE -ne 0) { throw "aapt2 compile 失败" }
     --java $GenDir `
     --min-sdk-version 24 `
     --target-sdk-version 35 `
-    --version-code 1 `
-    --version-name '1.0.0' `
+    --version-code 2 `
+    --version-name '2.1.0' `
     $CompiledRes
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link 失败" }
 

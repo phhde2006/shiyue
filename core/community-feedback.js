@@ -10,7 +10,8 @@
 
   var GROUP_NUMBER = '1140338577';
   var GROUP_NAME = '视乐 · 玩家交流与建议群';
-  var DISMISS_KEY = 'shiyue_community_nudge_dismissed_v1';
+  var DISMISS_KEY = 'shiyue_community_nudge_dismissed_v2';
+  var DISMISS_TTL_MS = 30 * 24 * 3600 * 1000; // 关闭后 30 天内不再主动弹出打扰
 
   var state = {
     mounted: false,
@@ -112,8 +113,8 @@
       '.sy-comm-copy-btn:active{transform:scale(.97);}',
       '.sy-comm-copy-btn.copied{background:#169C6B;box-shadow:0 4px 12px rgba(22,156,107,.24);}',
       '.sy-comm-foot{margin-top:11px;font-size:11.5px;color:#7E7668;text-align:center;line-height:1.5;}',
-      /* 温和轻量提醒胶囊（桌面右下角 / 手机底栏上方居中，绝不挡操作） */
-      '.sy-comm-nudge{position:fixed;right:18px;bottom:66px;z-index:9940;display:none;align-items:center;gap:8px;padding:7px 8px 7px 11px;border-radius:999px;background:rgba(252,251,247,.96);border:1px solid rgba(167,130,59,.45);box-shadow:0 10px 28px rgba(20,19,17,.14);color:#1E1D1A;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-size:12px;backdrop-filter:blur(8px);max-width:calc(100vw - 24px);}',
+      /* 温和轻量提醒胶囊（桌面左下角避让 A-K 迷你键盘 / 手机底栏上方居中，绝不挡操作） */
+      '.sy-comm-nudge{position:fixed;left:18px;right:auto;bottom:56px;z-index:9940;display:none;align-items:center;gap:8px;padding:7px 8px 7px 11px;border-radius:999px;background:rgba(252,251,247,.96);border:1px solid rgba(167,130,59,.45);box-shadow:0 10px 28px rgba(20,19,17,.14);color:#1E1D1A;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-size:12px;backdrop-filter:blur(8px);max-width:calc(100vw - 24px);}',
       '.sy-comm-nudge.show{display:inline-flex;animation:syCommUp .24s ease-out;}',
       '@media (max-width:640px){.sy-comm-nudge{left:50%;right:auto;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:6px 7px 6px 10px;font-size:11.5px;white-space:nowrap;}}',
       '.sy-comm-nudge-av{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid #C8A25A;flex-shrink:0;}',
@@ -259,14 +260,20 @@
   }
 
   function isDismissed() {
-    try { return sessionStorage.getItem(DISMISS_KEY) === '1'; } catch (_) { return false; }
+    try {
+      var ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+      if (ts > 0 && (Date.now() - ts) < DISMISS_TTL_MS) return true;
+      if (localStorage.getItem('shiyue_comm_nudge_perm_v1') === '1') return true;
+      return sessionStorage.getItem('shiyue_community_nudge_dismissed_v1') === '1';
+    } catch (_) { return false; }
   }
 
   function hideNudge(persist) {
     var nudge = document.getElementById('sy-comm-nudge');
     if (nudge) nudge.classList.remove('show');
     if (persist) {
-      try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (_) {}
+      try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (_) {}
+      try { sessionStorage.setItem('shiyue_community_nudge_dismissed_v1', '1'); } catch (_) {}
     }
   }
 
@@ -275,8 +282,12 @@
       var selectors = [
         '.guide-backdrop.open',
         '.sheet-backdrop.open',
+        '#cloud-lib-backdrop.open',
+        '#midi-finder-backdrop.open',
         '.sy-vexp-backdrop.open',
-        '.sy-comm-backdrop.open'
+        '.sy-comm-backdrop.open',
+        '.sy-dl-backdrop.open',
+        '.sy-ipick-bd.open'
       ];
       for (var i = 0; i < selectors.length; i++) {
         if (document.querySelector(selectors[i])) return true;

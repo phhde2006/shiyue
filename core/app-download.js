@@ -9,7 +9,7 @@
 (function (global) {
   'use strict';
 
-  var RELEASE_VERSION = 'v2.0.0';
+  var RELEASE_VERSION = 'v2.1.0';
   var RELEASE_URL = 'https://github.com/phhde2006/shiyue/releases/tag/' + RELEASE_VERSION;
   var CDN_BASE = 'https://square-skunk-d0gab3zbhc73fea03-1558121591.tcloudbaseapp.com/shiyue/downloads/';
   var PACKAGES = {
@@ -28,12 +28,12 @@
       id: 'android',
       name: 'Android 安卓版',
       version: RELEASE_VERSION,
-      size: '325 KB',
+      size: '337 KB',
       meta: 'Android 7.0+ · 正式签名 APK',
       filename: '视乐_Android.apk',
       url: CDN_BASE + 'shiyue-android.apk',
       btnText: '下载 .apk',
-      tip: '安装时请允许浏览器「安装未知应用」；支持直接导出黑胶 WAV 到手机下载目录。'
+      tip: '支持返回键关弹窗、锁屏/通知栏播控、微信/QQ .mid 乐谱直开与离线缓存；安装时允许「安装未知应用」。'
     }
   };
 
@@ -269,7 +269,27 @@
     state.isOpen = false;
   }
 
+  function isInsideNativeApp() {
+    try {
+      if (global.ShiYueAndroid || global.__SY_IS_ANDROID_APP__) return true;
+      var ua = (navigator && navigator.userAgent) || '';
+      if (/ShiYueAndroid|ShiYueDesktop/i.test(ua)) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function hideDownloadTriggersIfApp() {
+    if (!isInsideNativeApp()) return;
+    try {
+      var nodes = document.querySelectorAll('[data-open-download]');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].style.display = 'none';
+      }
+    } catch (_) {}
+  }
+
   function bindTriggers() {
+    hideDownloadTriggersIfApp();
     document.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('[data-open-download]') : null;
       if (!btn) return;

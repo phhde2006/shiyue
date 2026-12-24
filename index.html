@@ -3108,7 +3108,7 @@
     padding: 4px 10px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.14s ease;
+    transition: background-color 0.1s ease, border-color 0.1s ease;
   }
 
   .cloud-pill-btn:hover {
@@ -3116,7 +3116,9 @@
     color: var(--accent);
   }
 
-  .cloud-pill-btn.active {
+  .cloud-pill-btn.active,
+  .cloud-pill-btn.active:hover,
+  .cloud-pill-btn.active:focus-visible {
     background: var(--ink);
     border-color: var(--ink);
     color: #FFFFFF;
@@ -5189,6 +5191,113 @@
   body.raw-mode .ice-shave-layer {
     display: none !important;
   }
+
+  /* v2.1 桌面端收藏、一键伴奏、无损升降调与声部加载态 */
+  .orch-fav-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(220, 52, 69, 0.34);
+    background: rgba(255, 255, 255, 0.72);
+    color: #9A404B;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+  }
+  .orch-fav-btn.show { display: inline-flex; }
+  .orch-fav-btn:hover { background: #FFF0F2; border-color: #DC3445; color: #DC3445; }
+  .orch-fav-btn.is-fav { background: #DC3445; border-color: #DC3445; color: #FFFFFF; }
+
+  .orch-accomp-btn {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(20, 138, 94, 0.36);
+    background: rgba(20, 138, 94, 0.08);
+    color: #0E7850;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .orch-accomp-btn:hover { background: rgba(20, 138, 94, 0.16); }
+  .orch-accomp-btn.active { background: #148A5E; border-color: #148A5E; color: #FFFFFF; }
+
+  .orch-key-stepper {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: #FFFFFF;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .orch-key-stepper.is-shifted {
+    border-color: rgba(109, 74, 255, 0.48);
+    background: rgba(109, 74, 255, 0.08);
+  }
+  .orch-key-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    width: 20px;
+    height: 100%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .orch-key-btn:hover { background: rgba(0, 0, 0, 0.06); }
+  .orch-key-val {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 0 4px;
+    height: 100%;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .orch-key-stepper.is-shifted .orch-key-val { color: #5B38F5; }
+
+  .stem-status.is-loading {
+    background: rgba(37, 99, 235, 0.16) !important;
+    color: #1D4ED8 !important;
+    border-color: rgba(37, 99, 235, 0.36) !important;
+    animation: deskStemLoad 1.1s ease-in-out infinite;
+  }
+  @keyframes deskStemLoad {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.52; }
+  }
+
+  .cloud-row-fav {
+    height: 28px;
+    width: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: #FFFFFF;
+    color: #8B7D72;
+    font-size: 13.5px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .cloud-row-fav:hover { border-color: #DC3445; color: #DC3445; }
+  .cloud-row-fav.is-fav { border-color: rgba(220, 52, 69, 0.42); background: rgba(220, 52, 69, 0.10); color: #DC3445; }
 </style>
 </head>
 <body class="engine-orchestra">
@@ -5306,6 +5415,7 @@
               <div class="deck-info">
                 <div class="song-line">
                   <span class="orch-track-title" id="orch-track-title">Never Gonna Give You Up</span>
+                  <button type="button" class="orch-fav-btn" id="orch-btn-fav" aria-label="收藏此曲" title="收藏或取消收藏当前曲目">♡</button>
                   <button type="button" class="orch-share-btn" id="orch-btn-share-track" title="复制本曲直达链接发给朋友（手机打开自动进移动版直播）">分享</button>
                   <span class="orch-bpm-pill" id="orch-bpm">118 BPM</span>
                 </div>
@@ -5346,6 +5456,12 @@
               </div>
 
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button type="button" class="orch-accomp-btn" id="orch-btn-accomp" title="一键消去主旋律，保留和弦/贝斯/鼓组纯伴奏">伴奏</button>
+                <div class="orch-key-stepper" id="orch-key-stepper" title="无损升降调（-6 到 +6 半音，导出黑胶同步生效）">
+                  <button type="button" class="orch-key-btn" id="orch-key-down" aria-label="降半音">−</button>
+                  <button type="button" class="orch-key-val" id="orch-key-val" title="点击回到原调">原调</button>
+                  <button type="button" class="orch-key-btn" id="orch-key-up" aria-label="升半音">+</button>
+                </div>
                 <button type="button" class="orch-sf-btn" id="btn-sf-bank" title="切换云端 GM 128 音色库：MusyngKite 高清 ↔ FluidR3 经典">音色 · 高清</button>
                 <div class="orch-mix-box" id="orch-mix-box" title="在真乐器与 8-bit 机械（或原曲与重演）间自由滑移 · 快捷键 M">
                 <span class="orch-mix-label" id="orch-mix-label">真乐器 ↔ 8-bit</span>
@@ -5792,29 +5908,29 @@
         </div>
       </section>
 
-      <!-- 3. 18 套真乐器 -->
+      <!-- 3. 154 套真乐器 -->
       <section class="guide-pane" data-guide-pane="instruments">
-        <p class="guide-lead">9 套本地采样，9 套联网加载。离线时自动改用同类乐器。</p>
+        <p class="guide-lead">全库 154 套真实采样乐器：9 套本地离线秒开 + 18 套同源 CC0/CC-BY 录音棚实录 + 121 套云端 GM 双库热切 + 6 套经典鼓机。</p>
         <div class="guide-list">
           <div class="guide-step">
             <div class="guide-num">A</div>
             <div class="guide-step-body">
-              <strong>自动配器</strong>
-              <span>导入 MIDI 后，视乐按乐器编号、鼓道和音域分配声部。没用到的声部显示「休止」。</span>
+              <strong>自动配器与无残留切换</strong>
+              <span>导入 MIDI 后按乐器编号与轨名自动编配；切换声部乐器时即时止音并等待真采样就绪，绝不残留原乐器声音。</span>
             </div>
           </div>
           <div class="guide-step">
             <div class="guide-num">B</div>
             <div class="guide-step-body">
-              <strong>可选乐器</strong>
-              <span>本地有钢琴、钢弦吉他、电钢、弦乐、小提琴、大提琴、电贝斯和两套鼓。<br>联网可选尼龙吉他、电吉他、原声贝斯、萨克斯、长笛、古筝、竖琴、钢片琴和小号。</span>
+              <strong>中国民乐与录音棚真录（同源秒开）</strong>
+              <span>内置竹笛、古琴、钢弦筝、陶笛、二胡、古筝、洞箫 7 套中国民乐，以及卡林巴、布鲁斯口琴、水晶玻璃琴、施坦威 B 三角、竖琴、交响弦乐/长笛/圆号/颤音琴/马林巴。</span>
             </div>
           </div>
           <div class="guide-step">
             <div class="guide-num">C</div>
             <div class="guide-step-body">
-              <strong>还原配器</strong>
-              <span>点曲名下的「还原」，恢复本曲默认乐器和声部开关。</span>
+              <strong>一键伴奏与升降调</strong>
+              <span>点「伴奏」一键消主旋律练唱，用「− 原调 +」无损升降 -6 到 +6 半音，点「还原」一键复原。</span>
             </div>
           </div>
         </div>
@@ -5980,22 +6096,23 @@
   </div>
 </div>
 
-<!-- 共享核心模块 1：音频 DSP、MIDI 解析、18 套真实乐器与黑胶离线母带引擎 (SymphonyAudioEngine) -->
-<script src="./core/symphony-audio-engine.js?v=20261218.4"></script>
+<!-- 共享核心模块 1：音频 DSP、MIDI 解析、154 套真实乐器与黑胶离线母带引擎 (SymphonyAudioEngine) -->
+<script src="./core/symphony-audio-engine.js?v=20261224.1"></script>
 <script>SymphonyAudioEngine.preloadLocalBanks();</script>
 
 <!-- 共享核心模块 2：内置曲谱库与演出导演 (SymphonyDirectorPack) -->
 <script src="./core/symphony-director-pack.js"></script>
 
-<!-- 共享核心模块 3：静态分片云端 MIDI 曲库引擎 (ShiyueCloudCatalog) -->
-<script src="./core/midi-cloud-catalog.js?v=20261214.1"></script>
+<!-- 共享核心模块 3：静态分片云端 MIDI 曲库引擎 & 本地收藏历史库 -->
+<script src="./core/midi-cloud-catalog.js?v=20261224.2"></script>
+<script src="./core/user-library.js?v=20261224.2"></script>
 
 <!-- 共享核心模块 4：黑胶导出交付中心（系统分享/另存选目录/现场试听/精准文件定位指引） -->
 <script src="./core/vinyl-export-sheet.js"></script>
 
-<!-- 共享核心模块 5：建议收集共享表 & QQ 交流群 (1140338577) -->
-<script src="./core/community-feedback.js"></script>
-<script src="./core/app-download.js?v=20261220.1"></script>
+<!-- 共享核心模块 5：建议收集共享表 & QQ 交流群 (1140338577) & 客户端下载 -->
+<script src="./core/community-feedback.js?v=20261224.2"></script>
+<script src="./core/app-download.js?v=20261224.2"></script>
 
 <!-- 内联模块 3：1 号总装架构 · 交响厅舞台 + 原 5 大独奏引擎 + 全局协同 -->
 <script>
@@ -7092,18 +7209,26 @@
           const shouldOpen = !info.muted;
           setGateOpenProgrammatic(s, shouldOpen);
           if (stemStatus[s]) {
-            if (!info.active && !shouldOpen) {
+            const loadSt = typeof symphonyAudio.getInstrumentLoadState === 'function'
+              ? symphonyAudio.getInstrumentLoadState(info.instrument)
+              : 'ready';
+            stemStatus[s].classList.remove('is-rest', 'is-loading');
+            if (loadSt === 'loading') {
+              stemStatus[s].textContent = '载入…';
+              stemStatus[s].classList.add('is-loading');
+            } else if (!info.active && !shouldOpen) {
               stemStatus[s].textContent = '休止';
               stemStatus[s].classList.add('is-rest');
             } else {
               stemStatus[s].textContent = shouldOpen ? 'ON' : '静音';
-              stemStatus[s].classList.remove('is-rest');
             }
           }
           if (quadEls[s]) quadEls[s].classList.toggle('stem-muted', !shouldOpen || vol <= 0.001);
         }
         syncStemVolumeUI(s, vol);
       }
+
+      if (typeof syncDeskAccompAndKeyUI === 'function') syncDeskAccompAndKeyUI();
 
       const defaultComboText = defaultSummaryParts.join(' · ');
       if (ensemblePill) {
@@ -7166,6 +7291,14 @@
       }
       if (btnShareTrack) {
         btnShareTrack.classList.toggle('show', sourceOrigin === 'cloud' && Boolean(currentCloudTrack));
+      }
+      const btnFavTrack = document.getElementById('orch-btn-fav');
+      if (btnFavTrack) {
+        const isCloud = sourceOrigin === 'cloud' && Boolean(currentCloudTrack);
+        btnFavTrack.classList.toggle('show', isCloud);
+        const fav = isCloud && window.ShiyueUserLibrary && window.ShiyueUserLibrary.isFavorite(currentCloudTrack.id);
+        btnFavTrack.classList.toggle('is-fav', Boolean(fav));
+        btnFavTrack.textContent = fav ? '♥' : '♡';
       }
       scoreBtns.forEach((b) => {
         b.classList.toggle('active', sourceOrigin === 'builtin' && b.dataset.score === currentScoreId);
@@ -7298,6 +7431,7 @@
         currentScoreId = '';
         currentCloudTrack = track;
         sourceOrigin = 'cloud';
+        if (window.ShiyueUserLibrary) window.ShiyueUserLibrary.recordRecent(track);
         symphonyAudio.setMixRatio(0);
         syncTrackHeader();
         syncEnsembleStageUI(symphonyAudio.getEnsembleState(), true);
@@ -7887,22 +8021,119 @@
         syncEnsembleStageUI(ensState, true);
       });
 
+      const btnDeskAccomp = document.getElementById('orch-btn-accomp');
+      const deskKeyStepper = document.getElementById('orch-key-stepper');
+      const deskKeyDown = document.getElementById('orch-key-down');
+      const deskKeyUp = document.getElementById('orch-key-up');
+      const deskKeyVal = document.getElementById('orch-key-val');
+      const btnDeskFav = document.getElementById('orch-btn-fav');
+
+      function syncDeskAccompAndKeyUI() {
+        const on = typeof symphonyAudio.isAccompanimentMode === 'function'
+          ? symphonyAudio.isAccompanimentMode()
+          : Boolean(symphonyAudio.stemMuted && symphonyAudio.stemMuted.lead);
+        if (btnDeskAccomp) {
+          btnDeskAccomp.classList.toggle('active', on);
+          btnDeskAccomp.textContent = on ? '伴奏中' : '伴奏';
+        }
+        const semi = typeof symphonyAudio.getTranspose === 'function' ? symphonyAudio.getTranspose() : 0;
+        if (deskKeyVal) deskKeyVal.textContent = semi === 0 ? '原调' : (semi > 0 ? `+${semi}音` : `${semi}音`);
+        if (deskKeyStepper) deskKeyStepper.classList.toggle('is-shifted', semi !== 0);
+      }
+
+      if (btnDeskAccomp) {
+        btnDeskAccomp.addEventListener('click', () => {
+          symphonyAudio.ensureContext();
+          const next = !(typeof symphonyAudio.isAccompanimentMode === 'function' && symphonyAudio.isAccompanimentMode());
+          if (typeof symphonyAudio.setAccompanimentMode === 'function') symphonyAudio.setAccompanimentMode(next);
+          else symphonyAudio.setStemMute('lead', next);
+          syncEnsembleStageUI(symphonyAudio.getEnsembleState(), true);
+          emitDirectorEvent({
+            type: 'custom',
+            text: next ? '已开启伴奏模式（静音主旋律，保留和弦/贝斯/鼓组）。' : '已恢复主旋律发声。',
+            tag: next ? '伴奏模式' : '完整合奏',
+            tone: next ? 'special' : 'info',
+            force: true
+          });
+        });
+      }
+      if (deskKeyDown) {
+        deskKeyDown.addEventListener('click', () => {
+          symphonyAudio.ensureContext();
+          const semi = symphonyAudio.setTranspose((symphonyAudio.getTranspose() || 0) - 1);
+          syncDeskAccompAndKeyUI();
+          emitDirectorEvent({
+            type: 'custom',
+            text: semi === 0 ? '已回到原调。' : `已无损移调至 ${semi > 0 ? '+' : ''}${semi} 半音。`,
+            tag: '升降调',
+            tone: 'info',
+            force: true
+          });
+        });
+      }
+      if (deskKeyUp) {
+        deskKeyUp.addEventListener('click', () => {
+          symphonyAudio.ensureContext();
+          const semi = symphonyAudio.setTranspose((symphonyAudio.getTranspose() || 0) + 1);
+          syncDeskAccompAndKeyUI();
+          emitDirectorEvent({
+            type: 'custom',
+            text: semi === 0 ? '已回到原调。' : `已无损移调至 ${semi > 0 ? '+' : ''}${semi} 半音。`,
+            tag: '升降调',
+            tone: 'info',
+            force: true
+          });
+        });
+      }
+      if (deskKeyVal) {
+        deskKeyVal.addEventListener('click', () => {
+          if ((symphonyAudio.getTranspose() || 0) !== 0) {
+            symphonyAudio.setTranspose(0);
+            syncDeskAccompAndKeyUI();
+            emitDirectorEvent({ type: 'custom', text: '已恢复原调。', tag: '原调', tone: 'info', force: true });
+          }
+        });
+      }
+      if (btnDeskFav) {
+        btnDeskFav.addEventListener('click', () => {
+          if (!currentCloudTrack || !window.ShiyueUserLibrary) return;
+          const added = window.ShiyueUserLibrary.toggleFavorite(currentCloudTrack);
+          syncTrackHeader();
+          emitDirectorEvent({
+            type: 'custom',
+            text: added ? `已收藏《${currentCloudTrack.title}》。` : `已取消收藏《${currentCloudTrack.title}》。`,
+            tag: added ? '已收藏' : '取消收藏',
+            tone: added ? 'special' : 'info',
+            force: true
+          });
+        });
+      }
+
       symphonyAudio.onInstrumentStateChange((ev) => {
         if (!ev || !ev.meta) return;
+        syncEnsembleStageUI(symphonyAudio.getEnsembleState(), true);
         if (ev.state === 'loading' && !ev.meta.local) {
           emitDirectorEvent({
             type: 'custom',
-            text: `正在加载${ev.meta.shortName}，暂用本地音色。`,
-            tag: '拉取云端乐器',
+            text: `正在加载「${ev.meta.shortName}」真采样…`,
+            tag: '载入乐器',
             tone: 'info',
             force: true
           });
         } else if (ev.state === 'ready' && !ev.meta.local) {
           emitDirectorEvent({
             type: 'custom',
-            text: `${ev.meta.shortName}已就绪。`,
+            text: `「${ev.meta.shortName}」音色已就绪。`,
             tag: '真乐器就绪',
             tone: 'special',
+            force: true
+          });
+        } else if (ev.state === 'fallback') {
+          emitDirectorEvent({
+            type: 'custom',
+            text: `网络受限，「${ev.meta.shortName}」已切换离线同类真乐器。`,
+            tag: '离线兜底',
+            tone: 'warn',
             force: true
           });
         }
@@ -12707,17 +12938,26 @@
   function renderCloudFilters(categories, hotQueries, totalCatalogTracks, activeCategory) {
     const activeCat = activeCategory || cloudState.category;
     if (cloudSub) {
-      cloudSub.textContent = `${totalCatalogTracks} 首 · ${categories.length} 个分类`;
+      const favCnt = window.ShiyueUserLibrary ? window.ShiyueUserLibrary.getFavorites().length : 0;
+      const recCnt = window.ShiyueUserLibrary ? window.ShiyueUserLibrary.getRecents().length : 0;
+      cloudSub.textContent = `${totalCatalogTracks} 首 · 收藏 ${favCnt} · 最近 ${recCnt}`;
     }
     if (cloudCatTabs) {
       if (!cloudState.booted) {
         cloudCatTabs.innerHTML = '';
-        const allBtn = document.createElement('button');
-        allBtn.type = 'button';
-        allBtn.className = 'cloud-pill-btn' + (activeCat === 'all' ? ' active' : '');
-        allBtn.dataset.cat = 'all';
-        allBtn.textContent = `全部`;
-        cloudCatTabs.appendChild(allBtn);
+        const localTabs = [
+          { id: '_favs', name: '♡ 收藏' },
+          { id: '_recents', name: '🕘 最近' },
+          { id: 'all', name: '全部' }
+        ];
+        for (const lt of localTabs) {
+          const lb = document.createElement('button');
+          lb.type = 'button';
+          lb.className = 'cloud-pill-btn' + (activeCat === lt.id ? ' active' : '');
+          lb.dataset.cat = lt.id;
+          lb.textContent = lt.name;
+          cloudCatTabs.appendChild(lb);
+        }
         for (const c of (categories || [])) {
           const b = document.createElement('button');
           b.type = 'button';
@@ -12732,8 +12972,10 @@
         });
       }
     }
+    const isLocalTab = activeCat === '_favs' || activeCat === '_recents';
+    if (cloudHotRow) cloudHotRow.style.display = isLocalTab ? 'none' : 'flex';
     const hotKey = activeCat + '|' + (hotQueries || []).join(',');
-    if (cloudHotRow && cloudState.lastHotKey !== hotKey) {
+    if (!isLocalTab && cloudHotRow && cloudState.lastHotKey !== hotKey) {
       cloudState.lastHotKey = hotKey;
       cloudHotRow.innerHTML = '<span>热搜</span>';
       for (const h of (hotQueries || [])) {
@@ -12757,6 +12999,7 @@
   function createCloudTrackRow(track) {
     const cur = OrchestraEngine.getCurrentCloudTrack && OrchestraEngine.getCurrentCloudTrack();
     const isActive = Boolean(cur && cur.id === track.id);
+    const isFav = Boolean(window.ShiyueUserLibrary && window.ShiyueUserLibrary.isFavorite(track.id));
     const row = document.createElement('div');
     row.className = 'cloud-track-row' + (isActive ? ' is-active' : '');
     row.dataset.trackId = track.id;
@@ -12786,13 +13029,33 @@
     const meta = document.createElement('div');
     meta.className = 'cloud-track-meta';
     const durStr = window.ShiyueCloudCatalog.formatDuration(track.dur);
-    meta.textContent = `${durStr} · ${track.bpm} BPM · ${track.notes} 音符`;
+    meta.textContent = `${durStr} · ${track.bpm} BPM${track.notes ? ' · ' + track.notes + ' 音符' : ''}`;
 
     main.appendChild(top);
     main.appendChild(meta);
 
     const actions = document.createElement('div');
     actions.className = 'cloud-track-actions';
+
+    const favBtn = document.createElement('button');
+    favBtn.type = 'button';
+    favBtn.className = 'cloud-row-fav' + (isFav ? ' is-fav' : '');
+    favBtn.title = isFav ? '取消收藏' : '收藏此曲';
+    favBtn.textContent = isFav ? '♥' : '♡';
+    favBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!window.ShiyueUserLibrary) return;
+      const added = window.ShiyueUserLibrary.toggleFavorite(track);
+      favBtn.classList.toggle('is-fav', added);
+      favBtn.textContent = added ? '♥' : '♡';
+      const curT = OrchestraEngine.getCurrentCloudTrack && OrchestraEngine.getCurrentCloudTrack();
+      const topFav = document.getElementById('orch-btn-fav');
+      if (topFav && curT && curT.id === track.id) {
+        topFav.classList.toggle('is-fav', added);
+        topFav.textContent = added ? '♥' : '♡';
+      }
+      if (cloudState.category === '_favs') renderDesktopLocalLibrary('_favs');
+    });
 
     const shareBtn = document.createElement('button');
     shareBtn.type = 'button';
@@ -12809,6 +13072,7 @@
     playBtn.className = 'cloud-row-play' + (isActive ? ' is-playing' : '');
     playBtn.textContent = cloudState.busyId === track.id ? '加载中…' : (isActive ? '重播 ♪' : '▶ 播放');
 
+    actions.appendChild(favBtn);
     actions.appendChild(shareBtn);
     actions.appendChild(playBtn);
     row.appendChild(main);
@@ -12832,11 +13096,58 @@
     return row;
   }
 
-  const runCloudSearch = window.ShiyueCloudCatalog.bindSearchView({
+  function renderDesktopLocalLibrary(tabId) {
+    if (!cloudListWrap || !cloudStatus) return;
+    const rawList = window.ShiyueUserLibrary
+      ? (tabId === '_favs' ? window.ShiyueUserLibrary.getFavorites() : window.ShiyueUserLibrary.getRecents())
+      : [];
+    const q = cloudQueryInput ? cloudQueryInput.value.trim() : '';
+    const items = window.ShiyueUserLibrary ? window.ShiyueUserLibrary.filterList(rawList, q) : rawList;
+    if (cloudHotRow) cloudHotRow.style.display = 'none';
+    if (cloudCatTabs) {
+      cloudCatTabs.querySelectorAll('.cloud-pill-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.cat === tabId);
+      });
+    }
+    cloudListWrap.innerHTML = '';
+    if (!items.length) {
+      const box = document.createElement('div');
+      box.className = 'cloud-empty-box';
+      box.textContent = tabId === '_favs'
+        ? (q ? `收藏夹里未找到「${q}」` : '还没有收藏曲目，点任意歌曲旁的 ♡ 即可加入收藏。')
+        : (q ? `最近播放里未找到「${q}」` : '还没有听过云曲目，先从分类里挑一首歌播放吧！');
+      cloudListWrap.appendChild(box);
+      cloudStatus.textContent = tabId === '_favs' ? '我的收藏 0 首' : '最近播放 0 首';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const t of items) frag.appendChild(createCloudTrackRow(t));
+    cloudListWrap.appendChild(frag);
+    cloudStatus.textContent = (tabId === '_favs' ? '我的收藏 ' : '最近播放 ') + items.length + ' 首 · 点击即播';
+  }
+
+  const runCloudSearchRaw = window.ShiyueCloudCatalog.bindSearchView({
     state: cloudState, input: cloudQueryInput, list: cloudListWrap, status: cloudStatus,
     renderFilters: renderCloudFilters, createRow: createCloudTrackRow,
     moreClass: 'cloud-load-more'
   });
+
+  function runCloudSearch() {
+    if (cloudState.category === '_favs' || cloudState.category === '_recents') {
+      if (typeof runCloudSearchRaw.cancel === 'function') runCloudSearchRaw.cancel();
+      renderDesktopLocalLibrary(cloudState.category);
+      return;
+    }
+    runCloudSearchRaw();
+  }
+
+  if (cloudQueryInput) {
+    cloudQueryInput.addEventListener('input', () => {
+      if (cloudState.category === '_favs' || cloudState.category === '_recents') {
+        renderDesktopLocalLibrary(cloudState.category);
+      }
+    });
+  }
 
   function setCloudLibOpen(open) {
     if (!cloudBackdrop) return;
@@ -12876,7 +13187,8 @@
       try {
         OrchestraEngine.getAudioEngine().ensureContext();
         const cur = OrchestraEngine.getCurrentCloudTrack();
-        const rand = await window.ShiyueCloudCatalog.getRandomTrack(cloudState.category, cur ? cur.id : '');
+        const randCat = (cloudState.category === '_favs' || cloudState.category === '_recents') ? 'all' : cloudState.category;
+        const rand = await window.ShiyueCloudCatalog.getRandomTrack(randCat, cur ? cur.id : '');
         if (!rand) return;
         cloudState.busyId = rand.id;
         const ok = await OrchestraEngine.loadCloudTrack(rand, true);

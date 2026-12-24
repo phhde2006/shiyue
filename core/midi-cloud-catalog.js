@@ -817,9 +817,19 @@
       list.appendChild(button);
     }
 
+    function isLocalCategory() {
+      return Boolean(state && typeof state.category === 'string' && state.category.charAt(0) === '_');
+    }
+
+    function cancel() {
+      ++revision;
+      clearTimeout(timer);
+    }
+
     async function run(offset = 0, previousButton = null) {
       clearTimeout(timer);
       const current = ++revision;
+      if (isLocalCategory()) return;
       const query = input.value.trim();
       if (window.location.protocol === 'file:') {
         message('本地双击模式可播放内置曲目。请通过在线地址或本地 HTTP 服务打开云曲库。');
@@ -836,7 +846,7 @@
           query, category: state.category, sort: state.sort,
           limit: state.limit, offset, autoExpandAll: true
         });
-        if (current !== revision) return;
+        if (current !== revision || isLocalCategory()) return;
         state.category = result.effectiveCategory;
         renderFilters(result.categories, result.hotQueries, result.totalCatalogTracks, state.category);
         if (!result.total) {
@@ -853,7 +863,7 @@
         const shown = offset + result.items.length;
         if (result.hasMore) {
           action(`加载更多（${shown} / ${result.total}）`, (button) => {
-            if (current === revision) run(shown, button);
+            if (current === revision && !isLocalCategory()) run(shown, button);
           });
         }
         const category = result.categories.find((c) => c.id === state.category);
@@ -863,17 +873,17 @@
           ? `${expanded}${scope}命中 ${result.total} 首 · 点击即播`
           : `${scope}已显示 ${shown} / ${result.total} 首 · 点击即播`;
       } catch (err) {
-        if (current !== revision) return;
+        if (current !== revision || isLocalCategory()) return;
         status.textContent = '云曲库加载失败，请重试';
         if (previousButton) {
           previousButton.remove();
           action('重新加载更多', (button) => {
-            if (current === revision) run(offset, button);
+            if (current === revision && !isLocalCategory()) run(offset, button);
           });
         } else {
           message('云曲库加载失败：' + (err.message || '网络异常'));
           action('重新加载', () => {
-            if (current === revision) run();
+            if (!isLocalCategory()) run();
           });
         }
       }
@@ -882,17 +892,20 @@
     function schedule(event) {
       ++revision; // 输入一变化就淘汰旧请求，包括防抖等待期间返回的响应。
       clearTimeout(timer);
-      if (!event.isComposing) timer = setTimeout(() => run(), 150);
+      if (isLocalCategory()) return;
+      if (!event.isComposing) timer = setTimeout(() => { if (!isLocalCategory()) run(); }, 150);
     }
     input.addEventListener('input', schedule);
     input.addEventListener('compositionend', schedule);
     input.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
-      run();
+      if (!isLocalCategory()) run();
       if (mobile) input.blur();
     });
-    return () => run();
+    const trigger = () => run();
+    trigger.cancel = cancel;
+    return trigger;
   }
 
   function buildShareUrl(trackId) {
